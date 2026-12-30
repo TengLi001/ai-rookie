@@ -2,36 +2,37 @@
 
 # ai-rookie
 
-### 给聪明的非计算机背景读者：从 Claude 深度用户到生产级 AI Agent 工程师
+### 从重度 AI 对话用户到生产级 AI Agent 工程师的交互式视觉读本
 
-**Scrollytelling 滚动叙事 × 30+ 可调参视觉实验室 × 144 词条互动词典 × 2025–2026 前沿综述与面试通关**
+**Scrollytelling 滚动叙事 × 30+ 可调参视觉实验室 × 144 词条互动词典 × 2025–2026 LLM & Agent 前沿综述**
 
 [![Chapters](https://img.shields.io/badge/课程体量-8_章_·_5_大阶段-1D4ED8?style=flat-square)](#完整课程地图)
 [![Labs](https://img.shields.io/badge/交互实验-30+_实时可调实验室-0F766E?style=flat-square)](#视觉与交互实验一览)
-[![Glossary](https://img.shields.io/badge/非科班词典-144_词条点击即查-B45309?style=flat-square)](#专为非科班设计的四大细节)
-[![Zero Build](https://img.shields.io/badge/构建依赖-零构建_·_纯_HTML_%2B_Python_标准库-6D28D9?style=flat-square)](#快速开始与密钥配置)
+[![Glossary](https://img.shields.io/badge/互动词典-144_词条点击即查-B45309?style=flat-square)](#四大体验设计)
+[![Zero Build](https://img.shields.io/badge/运行依赖-零构建_·_HTML_%2B_Python_标准库-6D28D9?style=flat-square)](#快速开始与密钥配置)
+[![License: MIT](https://img.shields.io/badge/License-MIT-44403C?style=flat-square)](LICENSE)
 
 </div>
 
 <p align="center">
   <img src="docs/screenshots/01-portal-glossary.png" alt="ai-rookie 暖白典藏杂志风首页与点击钉住术语小抄" width="100%" />
   <br />
-  <sub>暖白典藏纸排版 · 零默认计算机前提 · 任意带虚线下划线的术语均可悬停预览、点击钉住或打开 144 词条全站搜索词典</sub>
+  <sub>暖白典藏纸排版 · 循序渐进的视觉拆解 · 任意带虚线下划线的术语均可悬停预览、点击钉住或打开 144 词条全站搜索词典</sub>
 </p>
 
 ---
 
 ## 为什么做 `ai-rookie`？
 
-很多人每天都在用 Claude / ChatGPT 写方案、理逻辑、改代码，对大模型已经有极好的手感；但一旦想真正转入 **AI 应用与 AI Agent 工程工作**，或者准备相关岗位面试，立刻会被两类内容劝退：
+很多人每天都在用 Claude / ChatGPT 写方案、理逻辑、改代码，对大模型已经有极好的使用手感；但一旦想真正迈入 **AI 应用与 AI Agent 工程开发**，往往会在两类资料之间卡壳：
 
-- **太浅的科普博客**：只讲宏大概念，不讲工程真相，看完依然写不出生产代码、答不上系统设计题；
-- **太硬的科班文档**：第一屏就甩出 `HTTP / JSON / O(N²) / Logits / KV Cache / BM25 / MCP / GRPO`，没有前因后果，对非计算机专业的聪明读者极不友好。
+- **过于浅层的科普文章**：只讲宏观概念，不拆解工程真相，读完依然不知道系统底层怎么运作；
+- **堆满术语的参考手册**：一上来就抛出 `HTTP / JSON / O(N²) / Logits / KV Cache / BM25 / MCP / GRPO`，缺少前因后果与直观建立，读起来既晦涩又割裂。
 
-**`ai-rookie` 借鉴 Bartosz Ciechanowski 与 3Blue1Brown 的「一眼看透本质」可视化理念**：
-1. **绝不「随便提一嘴」**：每一节都从熟悉的生活类比与真实业务痛点讲起，先亲手调参数看懂物理与直觉，再自然引出专业名词与工程代码。
-2. **先实战，再向深处走**：前 6 章彻底打通 AI 应用工程落地（无状态 API、上下文工程、企业级 RAG、ReAct/MCP Agent、Multi-Agent 编排、Evals 与可观测性）；第 7–8 章延伸至 **LLM 底层原理与 2025–2026 Agent 技术全景综述**，最后落脚到系统设计面试白板与作品集路线图。
-3. **代码全部采用行业最泛用的 OpenAI SDK 标准**：`from openai import OpenAI` 配逐行大白话注释——换一行 `base_url` 即可直连 OpenAI、DeepSeek、通义千问、Kimi、vLLM 等所有主流兼容模型。
+**`ai-rookie` 借鉴 Bartosz Ciechanowski 与 3Blue1Brown 的「一眼看透本质」交互式可视化理念**：
+1. **由浅入深、讲清前因后果**：每一节都从熟悉的生活类比与真实工程问题切入，先亲手调参数看懂规律，再自然过渡到专业概念、数学直觉与落地代码。
+2. **从工程实战一路延伸至前沿综述**：前 6 章系统拆解 AI 应用工程落地（无状态 API、上下文工程、企业级 RAG、ReAct/MCP Agent、Multi-Agent 编排、Evals 与可观测性）；第 7–8 章向深处延展至 **LLM 底层原理与 2025–2026 Agent 技术全景综述**，并落脚到系统设计实战白板与 30 天项目路线图。
+3. **代码统一采用行业通用的 OpenAI SDK 标准**：`from openai import OpenAI` 配逐行中文白话注释——只需换一行 `base_url`，即可无缝直连 OpenAI、DeepSeek、通义千问、Kimi、vLLM 等主流兼容模型。
 
 ---
 
@@ -70,8 +71,8 @@
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <img src="docs/screenshots/08-agent-whiteboard.png" alt="AI 工程师系统设计面试实战白板" width="88%" />
-      <p align="center"><b>第 08 章 · AI 工程师系统设计面试白板 + 28 节点 2022–2026 Agent 演进谱系</b><br /><sub>在 4 套真实大厂系统设计题中亲手拼装架构积木、拖拽 SLA/预算/风控约束，实时获取首席工程师点评与 6 维面试就绪度雷达</sub></p>
+      <img src="docs/screenshots/08-agent-whiteboard.png" alt="AI Agent 架构系统设计实战白板" width="88%" />
+      <p align="center"><b>第 08 章 · AI 系统设计实战白板 + 28 节点 2022–2026 Agent 演进谱系</b><br /><sub>在 4 套真实企业业务场景中亲手拼装架构积木、调节 SLA / 预算 / 风控约束，实时获得架构评分与 6 维能力自测雷达</sub></p>
     </td>
   </tr>
 </table>
@@ -80,7 +81,7 @@
 
 ## 完整课程地图
 
-全书按 **「工程直觉 → 知识检索 → Agent 闭环 → 编排与上线 → 技术综述与面试」** 分为 5 个阶段、共 8 章：
+全书按 **「推理直觉 → 上下文与检索 → Agent 闭环 → 编排与生产 → 技术综述与系统设计」** 分为 5 个阶段、共 8 章：
 
 | 阶段 | 章节 | 核心主题与代表性交互实验室 | 2025–2026 前沿扩展 |
 | :--- | :--- | :--- | :--- |
@@ -91,22 +92,22 @@
 | **Phase III · Agent 实战** | **第 05 章**<br />`chapters/05-workflows-multiagent.html` | D3 六种 Agentic 架构实时形变图谱、Canvas 复利误差定律（$p^N$）粒子物理模拟器、Durable Execution 状态机与断点审批回滚 | **MCP × A2A** 协议分工全景、Git Worktree 并行 Coding Swarm、Deep Research 与长程 Watchdog 蓝图 |
 | **Phase IV · 生产落地** | **第 06 章**<br />`chapters/06-evals-production.html` | D3 OpenTelemetry Trace 瀑布图性能诊断、`pass@k` vs `pass^k` 可靠性鸿沟、LLM-as-a-Judge 混淆矩阵与 Cohen's $\kappa$ 校准、成本-延迟-质量 Pareto 前沿 | **Trajectory 轨迹评估**、线上 Bad Case 数据飞轮、旗舰到小模型**蒸馏（Distillation）**降本、PII 护栏与红队攻防 |
 | **Phase V · 深度综述** | **第 07 章**<br />`chapters/07-llm-internals-survey.html` | **Three.js 3D 自注意力与 RoPE 时钟**、Chinchilla vs Test-Time Compute 双引擎扩展法则、GRPO 后训练分布塑形与 vLLM PagedAttention 显存解剖 | **1M 上下文 KV 显存实验室**（MHA/GQA/MLA/Hybrid SSM/NSA）、RLVR（ORM vs PRM）、合成数据蒸馏、PD 分离部署、**10 篇经典论文精读地图** |
-| **Phase V · 综述与面试** | **第 08 章**<br />`chapters/08-agent-survey-interview.html` | 28 节点 2022–2026 Agent 技术演进谱系、4 大场景系统设计面试白板、16 题高频面试总题库 + 6 维能力雷达、30 天作品集路线图 | Wave 6 前沿（Agentic RL / Harness / A2A / Procedural Memory / VLA / Terminal-Bench / BrowseComp）、**The Bitter Lesson 边界**、非科班 STAR 简历工作台 |
+| **Phase V · 综述与系统设计** | **第 08 章**<br />`chapters/08-agent-survey-interview.html` | 28 节点 2022–2026 Agent 技术演进谱系、4 大场景系统设计白板模拟器、工程进阶题库 + 6 维能力自测雷达、30 天实战项目路线图 | Wave 6 前沿（Agentic RL / Harness / A2A / Procedural Memory / VLA / Terminal-Bench / BrowseComp）、**The Bitter Lesson 边界**与工程实战表达 |
 
 ---
 
-## 专为非科班设计的四大细节
+## 四大体验设计
 
-- **144 词条互动术语系统**：文中所有带虚线下划线的计算机/AI 术语支持悬停预览、点击钉住卡片（含分类徽标、大白话释义、生活类比、直达精讲章节链接）；顶栏常驻极简 **「词典」** 抽屉支持中英文实时检索，并内置安全的正文首现自动标注器。
-- **低单屏负载 + 分层深潜**：每章先立生活类比和因果背景，绝不第一屏甩公式；硬核数学推导与底层硬件细节收进可折叠的 **「进阶深潜」** 抽屉，按需展开。
-- **非科班逐行白话注释代码**：所有工程代码提供「30 秒看懂架构导读 + 逐行中文白话注释」，均基于通用 OpenAI Python SDK。
-- **可选的「实操实验台」（Live AI Lab）**：启动内置的零依赖 Python 代理后端后，每章右下角都会激活贴合本章内容的真实 API 实验抽屉（如第 1 章实测真实 SSE/TTFT/原始报文、第 4 章真实跑通 Native Function Calling ReAct 闭环、第 6 章真实跑 LLM-as-a-Judge、第 8 章 AI 资深面试官追问打分）。
+- **144 词条互动术语系统**：文中所有带虚线下划线的技术术语均支持悬停预览、点击钉住卡片（含分类徽标、通俗释义、生活类比、直达精讲章节链接）；顶栏常驻极简 **「词典」** 抽屉支持中英文实时检索，并内置安全的正文首现自动标注器。
+- **低单屏负载 + 分层深潜**：每章先立生活类比与因果脉络，把复杂数学推导与底层硬件细节收进可折叠的 **「进阶深潜」** 抽屉，顺滑建立直觉的同时保留完整工程深度。
+- **逐行白话注释的通用工程代码**：所有代码示例均采用 OpenAI Python SDK 标准写法，并附带「30 秒架构导读 + 逐行中文注释」。
+- **可选的「实操实验台」（Live AI Lab）**：启动内置零依赖 Python 代理后端后，每章右下角都会激活贴合本章内容的真实 API 实验抽屉（如第 1 章实测真实 SSE / TTFT / 原始报文、第 4 章真实跑通 Native Function Calling ReAct 闭环、第 6 章真实跑 LLM-as-a-Judge 评分等）。
 
 ---
 
 ## 快速开始与密钥配置
 
-本项目**无需 `npm install`、无需打包构建、无需安装任何 Python 第三方依赖**（前端通过 CDN 加载 Tailwind CSS / GSAP / Three.js / D3.js / p5.js / Tweakpane / KaTeX，后端仅使用 Python 3 标准库）。
+本项目**无需 `npm install`、无需打包构建、无需安装任何 Python 第三方依赖**（前端通过 CDN 加载 Tailwind CSS / GSAP / Three.js / D3.js / p5.js / Tweakpane / KaTeX，后端仅依赖 Python 3 标准库）。
 
 ### 方式一：零配置直接学习（无需 API Key）
 
@@ -124,7 +125,7 @@ python3 -m http.server 8000
 
 ### 方式二：本地启用「实操实验台」（配置自己的 API Key）
 
-如果你想在页面右下角使用真实大模型做每章配套实验，只需提供你自己的 OpenAI API Key（**密钥仅在本地服务端读取，绝不会发送给浏览器前端**）：
+如果你想在页面右下角使用真实大模型做每章配套实验，只需提供你自己的 OpenAI API Key（**密钥仅在服务端读取，绝不会下发到浏览器前端**）：
 
 #### 1. 配置 API Key（任选一种方式）
 
@@ -132,12 +133,12 @@ python3 -m http.server 8000
 # 方式 A（推荐）：通过环境变量传入
 export OPENAI_API_KEY="sk-your-openai-api-key"
 
-# 方式 B：在项目根目录新建 openai-api-key 文件（单行写入你的 Key，已被 .gitignore 自动忽略）
+# 方式 B：在项目根目录新建 openai-api-key 文件（单行写入 Key，已被 .gitignore 自动忽略）
 printf 'sk-your-openai-api-key' > openai-api-key
 ```
 
 > **接入其他 OpenAI 兼容服务（DeepSeek / 通义千问 / Kimi / OpenRouter / vLLM）**：
-> 编辑 `server.py` 顶部的 `OPENAI_CHAT_URL` 与 `MODELS_CONFIG`（将模型 ID 与接口地址改为对应服务商即可，前端无需改动）。
+> 编辑 `server.py` 顶部的 `OPENAI_CHAT_URL` 与 `MODELS_CONFIG`（替换为对应服务商的接口地址与模型 ID 即可，前端无需改动）。
 
 #### 2. 配置实验台解锁口令（可选但推荐）
 
@@ -156,13 +157,13 @@ export LAB_SESSION_SECRET="replace-with-a-random-32-byte-secret"
 python3 server.py --port 8787
 ```
 
-浏览器访问 `http://127.0.0.1:8787`，点开右下角 **「实操实验台」** 输入你配置的口令即可体验真实流式调用、Tool Calling ReAct 闭环与 AI 模拟面试官。
+浏览器访问 `http://127.0.0.1:8787`，点开右下角 **「实操实验台」** 输入你设置的口令即可体验真实流式调用与 Tool Calling 闭环实验。
 
 ---
 
 ### 方式三：自行部署到 Docker / Google Cloud Run
 
-仓库已内置轻量级 `Dockerfile`（基于 `python:3.12-slim`，镜像构建仅需约 20 秒）和 `.dockerignore`（自动排除密钥与本地临时文件）：
+仓库已内置轻量级 `Dockerfile`（基于 `python:3.12-slim`）与 `.dockerignore`（自动排除密钥与本地截图）：
 
 ```bash
 # 本地 Docker 运行示例
@@ -175,7 +176,7 @@ docker run -p 8080:8080 \
   ai-rookie
 ```
 
-部署到 Google Cloud Run 示例（请替换为你的 GCP Project ID 与真实环境变量）：
+部署到 Google Cloud Run 示例（请替换为你的 GCP 项目与真实环境变量）：
 
 ```bash
 gcloud run deploy ai-rookie \
@@ -211,11 +212,18 @@ ai-rookie/
 │   ├── 05-workflows-multiagent.html     # 第 05 章：Workflow 状态机、多智能体与 A2A
 │   ├── 06-evals-production.html         # 第 06 章：Trace、pass^k、Trajectory Evals 与飞轮
 │   ├── 07-llm-internals-survey.html     # 第 07 章：3D 注意力、MLA/SSM、RLVR 与推理综述
-│   └── 08-agent-survey-interview.html   # 第 08 章：28 节点 Agent 演进谱系与系统设计面试
+│   └── 08-agent-survey-interview.html   # 第 08 章：28 节点 Agent 演进谱系与系统设计白板
 ├── docs/screenshots/                    # README 展示截图
 ├── server.py                            # 零依赖 Python 静态服务 + 口令保护 OpenAI 代理
 ├── start.sh                             # 本地一键启动脚本
 ├── Dockerfile                           # 轻量级容器部署定义
 ├── .dockerignore                        # 严格排除密钥与本地截图
-└── .gitignore                           # 严格排除密钥与缓存文件
+├── .gitignore                           # 严格排除密钥与缓存文件
+└── LICENSE                              # MIT 开源协议
 ```
+
+---
+
+## License
+
+本项目采用 [MIT License](LICENSE) 开源协议。
