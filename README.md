@@ -140,9 +140,9 @@ printf 'sk-your-openai-api-key' > openai-api-key
 > **接入其他 OpenAI 兼容服务（DeepSeek / 通义千问 / Kimi / OpenRouter / vLLM）**：
 > 编辑 `server.py` 顶部的 `OPENAI_CHAT_URL` 与 `MODELS_CONFIG`（替换为对应服务商的接口地址与模型 ID 即可，前端无需改动）。
 
-#### 2. 配置实验台解锁口令（可选但推荐）
+#### 2. 配置实验台解锁口令（可选）
 
-后端 `server.py` 内置了服务端口令校验与频率限流，防止共享部署时 API 额度被滥用。启动前可通过环境变量指定自己的解锁口令（多个口令用英文逗号分隔）：
+如果打算部署给朋友或团队共享使用，可以通过环境变量为「实操实验台」设置解锁口令（多个口令用英文逗号分隔）：
 
 ```bash
 export LAB_PASSWORDS="your-passcode-1,your-passcode-2"
@@ -192,10 +192,9 @@ gcloud run deploy ai-rookie \
 
 ---
 
-## 安全与目录结构
+## 目录结构
 
-- `.gitignore` 与 `.dockerignore` 均已严格忽略 `openai-api-key*`、`*.textClipping`、`.env*`。
-- `server.py` 对静态路径中的密钥文件、`.env*`、源码文件返回 `HTTP 403`；对 `/api/chat` 实施 HMAC-SHA256 会话验签（`HttpOnly; SameSite=Lax` Cookie + `X-Lab-Token`）、单 IP 防爆破限流、聊天频率限流以及输出 Token 上限保护，并在异常日志中自动脱敏 `sk-...` 字符串。
+`.gitignore` 与 `.dockerignore` 默认已排除本地密钥文件（`openai-api-key*`、`*.textClipping`、`.env*`），放心提交与部署。
 
 ```text
 ai-rookie/
