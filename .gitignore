@@ -1,0 +1,15 @@
+# Secrets & API Keys (NEVER commit)
+openai-api-key
+openai-api-key*
+*.textClipping
+.env
+.env.*
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,3629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 05 章：从单兵到军团 — Workflow 状态机与多智能体协作 | ai-rookie</title>
+
+  <!-- Editorial & Scientific Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Shared CDN & Styles (exact contract) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/styles.css">
+
+  <style>
+    /* Chapter 5 Scoped Archival Editorial Styles (Zero Dark/Neon) */
+    .ch5-serif {
+      font-family: 'Noto Serif SC', 'Source Serif 4', Georgia, serif;
+    }
+    .ch5-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .ch5-prose {
+      font-size: 17px;
+      line-height: 1.85;
+      color: #3F3B36;
+    }
+
+    /* Editorial Figure Shell */
+    .ch5-figure {
+      background: #FFFFFF;
+      border: 1px solid #E6E0D5;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .ch5-figcaption {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #57534E;
+      padding: 14px 24px;
+      background: #FAF8F4;
+      border-top: 1px solid #E6E0D5;
+    }
+    .ch5-fig-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: #1C1917;
+      margin-right: 6px;
+    }
+
+    /* Quiet Spectrum Ruler inside Scrolly Stage */
+    .spectrum-ruler-track {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0F766E 0%, #1D4ED8 45%, #B45309 74%, #C2410C 100%);
+      opacity: 0.78;
+    }
+    .spectrum-ruler-thumb {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2.5px solid #1C1917;
+      box-shadow: 0 1px 4px rgba(28, 25, 23, 0.25);
+      transform: translate(-50%, -50%);
+      transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle Pattern Step Tabs */
+    .pattern-tab {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #57534E;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .pattern-tab:hover {
+      background: #F3EFE7;
+      color: #1C1917;
+    }
+    .pattern-tab.is-active {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
+      color: #1D4ED8;
+      font-weight: 600;
+    }
+
+    /* Keep Scrolly Stage crisply proportioned even on ultra-tall displays */
+    #scrolly-topology .scrolly-stage {
+      max-height: 760px;
+    }
+
+    /* D3 Topology SVG on Crisp Archival Paper */
+    #topology-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+    .topo-node {
+      cursor: pointer;
+    }
+    .topo-node:hover .topo-node-outer {
+      stroke-opacity: 0.85;
+      stroke-width: 2px;
+    }
+    .topo-tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      background: #FFFFFF;
+      border: 1px solid #D6D0C4;
+      box-shadow: 0 10px 28px rgba(28, 25, 23, 0.12);
+      z-index: 30;
+      max-width: 270px;
+    }
+    .topo-tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Lab 1: Crisp White Physics Canvas */
+    .canvas-lab-wrap {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      background: #FFFFFF;
+      border: 1px solid #E6E0D5;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    #compounding-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preset-choice {
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #E6E0D5;
+      background: #FAF8F4;
+      color: #3F3B36;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .preset-choice:hover {
+      border-color: #93C5FD;
+      background: #FFFFFF;
+    }
+    .preset-choice.is-selected {
+      border-color: #1D4ED8;
+      background: #EFF6FF;
+      color: #1E3A8A;
+    }
+
+    /* Light Tweakpane Container Sizing */
+    #tweakpane-compounding .tp-dfwv {
+      width: 100% !important;
+    }
+
+    /* Lab 2: Durable Execution State Machine on Light Paper */
+    .sm-svg-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 230px;
+      background: #FFFFFF;
+      border: 1px solid #E6E0D5;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .sm-node-group {
+      cursor: pointer;
+    }
+    .sm-node-group:hover .sm-node-box {
+      stroke-width: 2.4px;
+    }
+    .sm-pulse-ring {
+      animation: smLightPulse 1.9s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes smLightPulse {
+      0% { transform: scale(0.96); opacity: 0.78; }
+      75% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+
+    .crash-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(254, 242, 242, 0.95);
+      border: 1.5px solid #DC2626;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .crash-overlay.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .checkpoint-chip {
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid #E6E0D5;
+      background: #FAF8F4;
+      color: #44403C;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .checkpoint-chip:hover {
+      border-color: #93C5FD;
+      background: #FFFFFF;
+    }
+    .checkpoint-chip.is-inspecting {
+      border-color: #1D4ED8;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-weight: 600;
+    }
+    .checkpoint-chip.is-paused {
+      border-color: #B45309;
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    /* Archival JSON Editor & Diff Viewer */
+    .state-json-editor {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      background: #FAF8F4;
+      color: #1C1917;
+      border: 1px solid #D6D0C4;
+      border-radius: 8px;
+      resize: vertical;
+      tab-size: 2;
+    }
+    .state-json-editor:focus {
+      outline: none;
+      border-color: #1D4ED8;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.10);
+    }
+    .state-json-editor[readonly] {
+      color: #57534E;
+      background: #F7F4EE;
+      cursor: default;
+    }
+
+    .diff-line-add {
+      background: #ECFDF5;
+      border-left: 3px solid #0F766E;
+      color: #065F46;
+    }
+    .diff-line-mod {
+      background: #FFFBEB;
+      border-left: 3px solid #B45309;
+      color: #92400E;
+    }
+    .diff-line-del {
+      background: #FEF2F2;
+      border-left: 3px solid #DC2626;
+      color: #991B1B;
+    }
+    .diff-line-same {
+      color: #78716C;
+      border-left: 3px solid transparent;
+    }
+
+    /* Decision Matrix Highlight */
+    .matrix-scenario-btn {
+      border: 1px solid #E6E0D5;
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .matrix-scenario-btn:hover {
+      border-color: #93C5FD;
+    }
+    .matrix-scenario-btn.is-active {
+      border-color: #1D4ED8;
+      background: #EFF6FF;
+    }
+    .matrix-col-highlight {
+      background: #EFF6FF !important;
+      color: #1C1917;
+    }
+
+    /* Code Tabs */
+    .code-tab-btn {
+      border-bottom: 2px solid transparent;
+      color: #57534E;
+      cursor: pointer;
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .code-tab-btn:hover {
+      color: #1C1917;
+    }
+    .code-tab-btn.is-active {
+      color: #1D4ED8;
+      border-bottom-color: #1D4ED8;
+      background: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Ensure readable arithmetic progression boxes */
+    .domino-step {
+      background: #FFFFFF;
+      border: 1px solid #E6E0D5;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    /* Figure 5.4: MCP x A2A & Production Blueprint Tabs */
+    .frontier-tab-btn {
+      font-size: 13.5px;
+      padding: 11px 16px;
+      border-bottom: 2px solid transparent;
+      color: #57534E;
+      cursor: pointer;
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .frontier-tab-btn:hover {
+      color: #1C1917;
+    }
+    .frontier-tab-btn.is-active {
+      color: #1D4ED8;
+      border-bottom-color: #1D4ED8;
+      background: #FFFFFF;
+      font-weight: 600;
+    }
+    .frontier-pill {
+      font-size: 12.5px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #E6E0D5;
+      background: #FAF8F4;
+      color: #44403C;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .frontier-pill:hover {
+      border-color: #93C5FD;
+      background: #FFFFFF;
+    }
+    .frontier-pill.is-active {
+      border-color: #1D4ED8;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-weight: 600;
+    }
+    .protocol-layer {
+      transition: opacity 0.25s ease;
+    }
+    .protocol-layer.is-dimmed {
+      opacity: 0.22;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF8F4] text-[#1C1917] antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ==================== QUIET EDITORIAL CHAPTER HERO ==================== -->
+  <header class="chapter-hero">
+    <div class="chapter-kicker">第 05 章 · 协作编排与系统可靠性</div>
+
+    <h1>从单兵到军团：流水线与多智能体协作</h1>
+
+    <p class="chapter-hero-lead">
+      上一章我们刚刚给大模型装上了“双手”——只要外面包一层 30 行传菜员循环（<span class="term" data-term="react" data-tip="Reasoning + Acting：让 AI 按「思考→调工具→看结果→再思考」循环解题的基本单兵范式。">ReAct</span>），再接上统一的工具接口，一位单兵 Agent 就能自己查日志、改文件、跑测试。可当你把这位“全能单兵”派去啃更复杂的公司级任务——比如每天处理十万单难易悬殊的请求、同时研读 10 份长财报、或者帮运营修改真实生产数据库——三个新痛点立刻会找上门：<strong>简单活它也一通自由发挥又慢又贵、海量资料塞满书桌后它开始健忘、万一半路断电或误改数据根本兜不住。</strong>
+    </p>
+    <p class="ch5-prose mb-7">
+      刚遇到这些瓶颈的人，最容易本能地想“一个不够就造 5 个 AI 角色在群里互相开会”，结果不仅账单暴涨十倍，还经常把简单事聊砸。真正做过线上产品的高手，会先退一步问一个更根本的问题：<strong class="text-[#1C1917] font-semibold">这件事到底该用一条稳如老狗的「固定流水线（<span class="term" data-term="workflow" data-tip="由人提前写死固定步骤顺序与判断条件，大模型只在其中某些步骤负责理解或生成。">Workflow</span>）」，还是真的需要放手让 AI「自主探索（Agent）」甚至组建「<span class="term" data-term="multi_agent" data-tip="把一个复杂大任务交给多个拥有独立上下文或专属权限的 AI 分工协作。">多智能体（Multi-Agent）</span>」？</strong>
+    </p>
+
+    <div class="chapter-meta-line">
+      <span>阅读与动手实验约 45 分钟</span>
+      <span>·</span>
+      <span>零计算机背景可读（虚线词均可点开看人话解释）</span>
+      <span>·</span>
+      <span>含 4 个交互图谱与实验室</span>
+    </div>
+
+    <!-- Plain-language 3-question roadmap -->
+    <div class="questions-box">
+      <div class="text-sm font-semibold text-[#1C1917] mb-3">这一章，我们真正要搞懂的 3 个问题</div>
+      <ol class="space-y-2.5 text-[15.5px] leading-relaxed text-[#3F3B36] list-decimal pl-5">
+        <li>
+          <strong class="text-[#1C1917]">什么时候用固定流水线，什么时候才该上多智能体？</strong>
+          通过 6 种真实工业界协作阵型，看透为什么真正厉害的多智能体靠的不是“拟人化群聊”，而是<strong class="text-[#1C1917]">给子任务分配独立房间（上下文隔离）</strong>。
+        </li>
+        <li>
+          <strong class="text-[#1C1917]">为什么每步 95% 靠谱的 AI，连走 20 步竟然会失败超过六成？</strong>
+          亲手做「多米诺骨牌」模拟实验，直观看到误差如何滚雪球，以及如何用一道低成本的<strong class="text-[#1C1917]">独立质检重试门</strong>把成功率从 36% 救回 95%。
+        </li>
+        <li>
+          <strong class="text-[#1C1917]">如果 AI 干活干到一半断电，或者改数据库前需要老板点头怎么办？</strong>
+          像单机游戏一样给 AI 加上<strong class="text-[#1C1917]">手动存档点与人工审批闸门</strong>，实现断点暂停、改稿续传与一键读档回滚。
+        </li>
+      </ol>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-8 pb-20 space-y-24">
+
+    <!-- ==================== WARMUP ANALOGY: WORKFLOW VS AGENT ==================== -->
+    <section class="max-w-4xl mx-auto">
+      <div class="analogy-box space-y-4">
+        <div class="analogy-label">先建立一个生活直觉 · 麦当劳后厨 vs 自由发挥大厨</div>
+        <h2 class="ch5-serif text-xl sm:text-2xl font-bold text-[#1C1917]">
+          固定流水线（Workflow）和自主代理（Agent）到底差在哪？
+        </h2>
+        <p class="ch5-prose">
+          很多人把这两个词混着叫，其实区分它们只需要看一件事：<strong class="text-[#1C1917]">「下一步干什么」到底由谁拍板？</strong>
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="rounded-lg bg-[#FFFFFF] border border-[#E6E0D5] p-5">
+            <div class="text-sm font-bold text-[#0F766E] mb-1.5">固定流水线 · Workflow（像麦当劳出餐）</div>
+            <p class="text-[15px] leading-relaxed text-[#3F3B36]">
+              第一步煎肉饼、第二步放生菜、第三步测温度打包——<strong class="text-[#1C1917]">步骤和路线是工程师提前画死的</strong>。AI 只负责其中需要动脑子的环节（比如读懂顾客要求、写摘要）。优点是<strong class="text-[#0F766E]">极稳、极省钱、耗时可控</strong>。
+            </p>
+          </div>
+          <div class="rounded-lg bg-[#FFFFFF] border border-[#E6E0D5] p-5">
+            <div class="text-sm font-bold text-[#6D28D9] mb-1.5">自主代理 · Agent（像大厨打开冰箱临场做菜）</div>
+            <p class="text-[15px] leading-relaxed text-[#3F3B36]">
+              你只说“做一桌三人份川菜”，大厨自己翻冰箱、发现缺花椒就下楼买、尝一口太咸就加水补救——<strong class="text-[#1C1917]">走几步、用什么工具全由 AI 根据现场反馈临时决定</strong>。优点是<strong class="text-[#6D28D9]">能应付未知难题</strong>，代价是贵且不可预测。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 1: 6-STAGE SCROLLYTELLING TOPOLOGY ==================== -->
+    <section id="section-spectrum" class="space-y-8">
+      <div class="max-w-3xl space-y-4">
+        <div class="text-xs ch5-mono uppercase tracking-[0.14em] text-[#78716C]">第一节 · 架构演化光谱</div>
+        <h2 class="ch5-serif text-2xl sm:text-[32px] font-bold text-[#1C1917] leading-snug">
+          从组装车间到协作小队：6 种真实的协作编排阵型
+        </h2>
+        <p class="ch5-prose">
+          想象业务部门一口气扔给你四件真实差事：审核每天十万张合规发票、给全公司客服做智能分流、自动审查程序员提交的代码、以及跨十几份长财报写深度研报。如果全都丢给一个“不受约束的单兵 Agent”，发票审核会因为偶尔自由发挥而出事故，客服成本会飙升十倍，研报则会把单个书桌窗口塞到崩溃。
+        </p>
+        <p class="ch5-prose">
+          为了不拿大炮打蚊子、也不拿水果刀砍大树，Anthropic 在总结全球上百家企业实践后（<em>Building Effective Agents</em>），提炼出 6 种沿「<strong class="text-[#0F766E]">高确定性</strong> → <strong class="text-[#C2410C]">高自主性</strong>」逐级递进的真实编排阵型。下面请一边顺着生活类比往下滚动，一边看右侧<strong class="text-[#1C1917]">图 5.1</strong> 中的同一组节点如何动态变形，感受控制权是如何一步步从人移交给 AI 的。
+        </p>
+      </div>
+
+      <div id="scrolly-topology" class="scrolly-section">
+        <!-- Left Narrative Column (6 unhurried step cards) -->
+        <div class="scrolly-narrative">
+
+          <!-- Step 0 -->
+          <article class="step-card is-active" data-step="0">
+            <div class="flex items-center justify-between text-xs ch5-mono text-[#78716C] mb-2">
+              <span class="text-[#0F766E] font-semibold">阵型 01 · 顺序流水线 + 质检门</span>
+              <span>Prompt Chaining</span>
+            </div>
+            <h3 class="ch5-serif text-lg font-bold text-[#1C1917] mb-2.5">像组装车间一样，拆成小步、每步质检</h3>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              你在用 Claude 写长报告时，大概早已无师自通了这个技巧：与其一次性把 2000 字要求砸给它祈祷完美，不如第 1 轮先让它列大纲，你检查没跑偏之后，第 2 轮再按大纲扩写正文。
+            </p>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              工程上把这种固定顺序拆解叫做<strong class="text-[#1C1917]">顺序链</strong>。最关键的是中间那道菱形的<strong class="text-[#0F766E]">程序质检门（Gate）</strong>——它不是另一个 AI，而是零成本的普通代码检查（例如检查有没有漏填必填项、格式是否符合 <span class="term" data-term="schema" data-tip="提前规定好的字段清单与格式模板，像一张带必填项的表格。">Schema</span>）。只要不合格立刻打回上一步重做，绝不把残次品送到下一关。
+            </p>
+            <div class="text-[13.5px] text-[#57534E] bg-[#FAF8F4] border border-[#E6E0D5] rounded-lg px-3.5 py-2.5">
+              <strong class="text-[#1C1917]">适用信号：</strong>任务可以一眼拆成固定的“先 A、再 B、最后 C”，追求极高稳定性。
+            </div>
+          </article>
+
+          <!-- Step 1 -->
+          <article class="step-card" data-step="1">
+            <div class="flex items-center justify-between text-xs ch5-mono text-[#78716C] mb-2">
+              <span class="text-[#1D4ED8] font-semibold">阵型 02 · 医院前台分诊台</span>
+              <span>Routing</span>
+            </div>
+            <h3 class="ch5-serif text-lg font-bold text-[#1C1917] mb-2.5">简单问题找小模型，疑难杂症找专家</h3>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              去大医院看病，绝不会让所有感冒发烧的人都直接挂主任医师专家号——前台护士先花 10 秒钟分诊，普通感冒去全科快诊，复杂疑难转专家门诊，危重急诊走绿色通道。
+            </p>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              这就是<strong class="text-[#1C1917]">语义路由</strong>。入口放一个又快又便宜的小模型做分类：把 70% 的常见咨询分给低价快模型（省下约 80% 账单），20% 复杂排障交给最强推理模型，10% 涉及退钱、改权限的高危请求直接拦给人工。更重要的是，每条通道有自己专属的指令，改“技术排障”话术再也不会意外弄坏“客服礼貌度”。
+            </p>
+            <div class="text-[13.5px] text-[#57534E] bg-[#FAF8F4] border border-[#E6E0D5] rounded-lg px-3.5 py-2.5">
+              <strong class="text-[#1C1917]">适用信号：</strong>用户提问五花八门、难易悬殊，而且你在意账单与响应速度。
+            </div>
+          </article>
+
+          <!-- Step 2 -->
+          <article class="step-card" data-step="2">
+            <div class="flex items-center justify-between text-xs ch5-mono text-[#78716C] mb-2">
+              <span class="text-[#1D4ED8] font-semibold">阵型 03 · 三位审稿人同时分工</span>
+              <span>Parallelization</span>
+            </div>
+            <h3 class="ch5-serif text-lg font-bold text-[#1C1917] mb-2.5">同时干活压缩等待时间，或多路投票压低误判</h3>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              假设你要审一份 30 页合同，需要分别检查「财务条款」「违约风险」「知识产权」。如果让一个 AI 串行做三遍，每遍 4 秒，用户要傻等 12 秒；如果同时发给三个独立的并发分支一起审，最后汇总，用户只需要等<strong class="text-[#1C1917]">最慢的那一路（约 4 秒）</strong>。
+            </p>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              并发扇出还有另一种妙用叫<strong class="text-[#B45309]">多数决投票（Voting）</strong>：在极高风险的内容安全审查里，让 3 个不同视角的提示词同时独立打分，少数服从多数，能显著减少漏网之鱼与误杀。
+            </p>
+            <div class="text-[13.5px] text-[#57534E] bg-[#FAF8F4] border border-[#E6E0D5] rounded-lg px-3.5 py-2.5">
+              <strong class="text-[#1C1917]">适用信号：</strong>子任务之间互不依赖、想压低等待时间，或需要多视角交叉复核。
+            </div>
+          </article>
+
+          <!-- Step 3 -->
+          <article class="step-card" data-step="3">
+            <div class="flex items-center justify-between text-xs ch5-mono text-[#78716C] mb-2">
+              <span class="text-[#B45309] font-semibold">阵型 04 · 写手 + 审稿人打回重写</span>
+              <span>Evaluator-Optimizer</span>
+            </div>
+            <h3 class="ch5-serif text-lg font-bold text-[#1C1917] mb-2.5">引入「回头路」，用明确反馈迭代出精品</h3>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              前三种阵型都是“一往无前”的<span class="term" data-term="dag" data-tip="有向无环图（Directed Acyclic Graph）：任务只能单向往前流，不能绕圈回头。">无环图（DAG）</span>；从这里开始，我们第一次允许流程<strong class="text-[#B45309]">画一个圈走回头路</strong>。写手（Generator）交出初稿后，审稿人（Evaluator）给出具体到行的修改意见，打回重写，直到验收通过或达到硬性上限（比如最多改 3 轮）。
+            </p>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              <strong class="text-[#1C1917]">最值钱的生产经验：</strong>尽量让审稿人拿着<strong class="text-[#0F766E]">客观事实信号</strong>说话（比如自动跑单元测试的报错、代码编译器提示、数据库语法检查），而不要光让两个 AI 凭主观感觉互相点评，否则很容易陷入礼貌互夸却改不到点子上的空转。
+            </p>
+            <div class="text-[13.5px] text-[#57534E] bg-[#FAF8F4] border border-[#E6E0D5] rounded-lg px-3.5 py-2.5">
+              <strong class="text-[#1C1917]">适用信号：</strong>有清晰的打分/验收标准，且模型看到具体批评后确实能越改越好（写代码、写 SQL、文学翻译）。
+            </div>
+          </article>
+
+          <!-- Step 4 -->
+          <article class="step-card" data-step="4">
+            <div class="flex items-center justify-between text-xs ch5-mono text-[#78716C] mb-2">
+              <span class="text-[#6D28D9] font-semibold">阵型 05 · 项目经理 + 独立隔间实习生</span>
+              <span>Orchestrator-Workers</span>
+            </div>
+            <h3 class="ch5-serif text-lg font-bold text-[#1C1917] mb-2.5">重点！真正厉害的多智能体靠「房间隔离」</h3>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              如果任务太复杂，连你提前也不知道要查多少份文件怎么办？这时需要一位「项目经理（Orchestrator）」先通盘拆解任务，临时派出若干名「实习生（Worker Subagents）」分头调查，最后由汇总者整合交付。
+            </p>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              请仔细看右侧图中那三个虚线方框——这就是多智能体最杀手级的工程价值：<strong class="text-[#6D28D9]"><span class="term" data-term="context_isolation" data-tip="给每个子 Agent 单独开一个全新的空白对话上下文，让它在自己房间里消化海量原始资料，只向上级汇报简短结论，不污染主大脑。">上下文隔离（Context Isolation）</span></strong>。
+            </p>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              第 2 章我们学过，AI 的<span class="term" data-term="context_window" data-tip="AI 单次能同时看到的全部文字容量上限，就像一张大小有限的书桌。">上下文窗口</span>就像一张物理书桌，塞进 10 万字日志就会发生<span class="term" data-term="context_rot" data-tip="当对话塞满无关报错、冗长日志和旧试错记录后，模型注意力被严重稀释，推理能力断崖下降。">上下文腐烂</span>。而有了独立隔间，实习生 A 可以在自己的房间里翻烂 40,000 字源码，但只递给项目经理一张 <strong>200 字结构化便签</strong>！项目经理的书桌永远一尘不染。这正是 Claude Code 子代理架构的核心秘密。
+            </p>
+          </article>
+
+          <!-- Step 5 -->
+          <article class="step-card" data-step="5">
+            <div class="flex items-center justify-between text-xs ch5-mono text-[#78716C] mb-2">
+              <span class="text-[#C2410C] font-semibold">阵型 06 · 自由协作小队与共享黑板</span>
+              <span>Autonomous Swarm</span>
+            </div>
+            <h3 class="ch5-serif text-lg font-bold text-[#1C1917] mb-2.5">最高自由度，也伴随着最昂贵的协调账单</h3>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              光谱最右端是多个拥有独立权限的自主 Agent，通过「共享黑板（Shared Board）」和「交接棒（Handoffs）」自主认领任务、互查 Bug。
+            </p>
+            <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3.5">
+              但它绝不是默认首选。Anthropic 生产实测显示，多智能体系统的 <span class="term" data-term="token" data-tip="大模型阅读和计费的基本文字切分单位，大约 1 个汉字对应 1–2 个 Token。">Token</span> 消耗通常是普通对话的 <strong class="text-[#C2410C]">4 倍到 15 倍</strong>！而且一旦任务本身前后紧密耦合（比如写一段牵一发而动全身的核心算法），强行拆给几个 AI 互相传话，反而会因为「传话筒失真」把事情办砸。
+            </p>
+            <div class="text-[13.5px] text-[#7C2D12] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3.5 py-2.5">
+              <strong>清醒原则：</strong>只有当任务同时满足「可拆成低耦合并行块 + 海量资料超出单人书桌 + 有独立验收标准」时，协作小队才值回票价。
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Right Sticky Scientific Figure Stage (Crisp #FFFFFF Paper) -->
+        <div class="scrolly-stage">
+          <div class="stage-frame ch5-figure flex flex-col">
+            <!-- Quiet Stage Header -->
+            <div class="px-5 py-3.5 border-b border-[#E6E0D5] bg-[#FAF8F4] space-y-3 shrink-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span id="topo-step-num" class="text-xs ch5-mono font-semibold text-[#0F766E]">图 5.1 · 01/06</span>
+                  <h4 id="topo-title" class="text-[15px] font-bold text-[#1C1917]">顺序流水线 + 质检门（Prompt Chaining）</h4>
+                </div>
+                <div class="flex items-center gap-1" id="topo-pill-bar">
+                  <button type="button" class="pattern-tab is-active" data-goto="0">01 顺序</button>
+                  <button type="button" class="pattern-tab" data-goto="1">02 分诊</button>
+                  <button type="button" class="pattern-tab" data-goto="2">03 并发</button>
+                  <button type="button" class="pattern-tab" data-goto="3">04 审修</button>
+                  <button type="button" class="pattern-tab" data-goto="4">05 隔离</button>
+                  <button type="button" class="pattern-tab" data-goto="5">06 小队</button>
+                </div>
+              </div>
+
+              <!-- Calm Control Spectrum Ruler + 2 Quiet Telemetry Readouts -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                <div class="sm:col-span-7 space-y-1">
+                  <div class="flex items-center justify-between text-[11.5px] ch5-mono text-[#57534E]">
+                    <span>确定性 <strong id="meter-det" class="text-[#0F766E]">92%</strong></span>
+                    <span class="text-[#78716C]">控制权归属标尺</span>
+                    <span>自主性 <strong id="meter-auto" class="text-[#C2410C]">8%</strong></span>
+                  </div>
+                  <div class="spectrum-ruler-track">
+                    <div id="spectrum-thumb" class="spectrum-ruler-thumb" style="left: 8%;"></div>
+                  </div>
+                </div>
+                <div class="sm:col-span-5 flex flex-wrap sm:justify-end gap-3 text-[12px] ch5-mono text-[#57534E]">
+                  <span>拓扑：<strong id="badge-graph" class="text-[#1C1917]">线性无环</strong></span>
+                  <span>账单：<strong id="badge-cost" class="text-[#1D4ED8]">1.5×–2.5×</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clean White D3 SVG Canvas -->
+            <div class="relative flex-1 min-h-[320px] bg-[#FFFFFF] overflow-hidden" id="topology-canvas-wrap">
+              <svg id="topology-svg" viewBox="0 0 820 450" preserveAspectRatio="xMidYMid meet" role="img" aria-label="图 5.1：6 种 Agentic 协作架构演进拓扑图"></svg>
+              <!-- Crisp Archival Node Hover Card -->
+              <div id="topo-tooltip" class="topo-tooltip rounded-lg p-3.5 text-xs">
+                <div id="tt-title" class="font-bold text-[#1C1917] text-[13px] mb-1"></div>
+                <div id="tt-tier" class="ch5-mono text-[11px] text-[#1D4ED8] mb-1.5"></div>
+                <div id="tt-desc" class="text-[#3F3B36] leading-relaxed"></div>
+              </div>
+            </div>
+
+            <!-- Guided Prompt + Live Editorial Caption -->
+            <div class="stage-footer">
+              <div class="try-this" style="margin-top:0;">
+                <strong>动手试一试：</strong>
+                <span id="dock-guidance">把鼠标停在任意圆形/菱形节点上查看职责，再依次点上方「01→06」观察同一组节点如何从单线流水线演变为带虚线“独立隔间”的主从编排。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: INTERACTIVE LAB 1 — COMPOUNDING ERROR LAW ==================== -->
+    <section id="lab-compounding" class="space-y-8">
+      <!-- Post-Section 1 -> Pre-Lab 1 Narrative Bridge -->
+      <div class="max-w-4xl rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] px-6 py-4 text-[15.5px] leading-relaxed text-[#3F3B36]">
+        <strong class="text-[#1C1917]">顺着刚才的图 5.1 往深处想一步：</strong>看完全部 6 种阵型后，你可能会好奇——既然现在的旗舰大模型已经很聪明了，为什么架构师还要反复叮嘱“步骤尽量别拉长”“中间一定要加代码质检门”“别动不动拆成七八个 AI 互相传话”？这绝不是老派工程师的保守习惯，而是背后藏着一条极其冷酷的数学铁律。
+      </div>
+
+      <div class="max-w-4xl space-y-4">
+        <div class="text-xs ch5-mono uppercase tracking-[0.14em] text-[#78716C]">第二节 · 为什么 Demo 惊艳、上线就翻车？</div>
+        <h2 class="ch5-serif text-2xl sm:text-[32px] font-bold text-[#1C1917] leading-snug">
+          多米诺骨牌法则：95% 的准确率，连走 20 步为什么只剩 36%？
+        </h2>
+        <p class="ch5-prose">
+          很多团队在自己电脑上做 Demo 时会非常兴奋：“我测了单步工具调用，10 次里能对 9.5 次，准确率高达 95%，可以上线了吧？”<strong class="text-[#C2410C]">千万别急！</strong>真实业务往往不是一步搞定的——一旦你的 Agent 需要连续走 10 步、20 步决策，而且每一步都依赖上一步不出错，小学乘法就会给出一个反直觉的结果：
+        </p>
+
+        <!-- Concrete Worked Arithmetic Progression (Zero Scary Symbols First!) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          <div class="domino-step">
+            <div class="text-xs ch5-mono text-[#78716C] mb-1">只走 1 步</div>
+            <div class="text-2xl font-bold ch5-mono text-[#0F766E]">95.0%</div>
+            <div class="text-xs text-[#57534E] mt-1">看起来非常靠谱</div>
+          </div>
+          <div class="domino-step">
+            <div class="text-xs ch5-mono text-[#78716C] mb-1">连走 2 步 (0.95×0.95)</div>
+            <div class="text-2xl font-bold ch5-mono text-[#1D4ED8]">90.3%</div>
+            <div class="text-xs text-[#57534E] mt-1">已经悄悄掉了近 5%</div>
+          </div>
+          <div class="domino-step">
+            <div class="text-xs ch5-mono text-[#78716C] mb-1">连走 10 步</div>
+            <div class="text-2xl font-bold ch5-mono text-[#B45309]">59.9%</div>
+            <div class="text-xs text-[#57534E] mt-1">接近抛硬币碰运气</div>
+          </div>
+          <div class="domino-step border-[#FECACA] bg-[#FEF2F2]">
+            <div class="text-xs ch5-mono text-[#991B1B] mb-1">连走 20 步</div>
+            <div class="text-2xl font-bold ch5-mono text-[#DC2626]">35.8%</div>
+            <div class="text-xs text-[#991B1B] mt-1">超过六成任务半路崩盘！</div>
+          </div>
+        </div>
+
+        <p class="ch5-prose pt-1">
+          这就是 AI 工程里最残酷的<strong class="text-[#1C1917]">复利误差定律</strong>。那一线团队怎么破局？不是靠烧香祈祷下一代模型把单步准确率卷到 99.9%，而是给每一步装上<strong class="text-[#0F766E]">「独立质检重试门（Verifier Gate）」</strong>——只要这一步产出结果能被确定性规则查出毛病（例如代码跑不通测试、JSON 缺字段），就当场重做 1 次。算笔简单账：单次出错概率是 5%，<strong class="text-[#1C1917]">连续两次都刚好犯错的概率只有 5% × 5% = 0.25%</strong>，单步可靠度瞬间飙升到 <strong>99.75%</strong>！
+        </p>
+
+        <!-- Optional Deep Dive Math -->
+        <details class="deep-dive">
+          <summary>进阶深潜：展开查看复利误差、质检重试与传话筒损耗的完整数学模型</summary>
+          <div class="pt-3 space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+            <p>设单步独立成功率为 $p$，串行总步数为 $N$，当无任何校验重试时，端到端成功率为指数衰减：</p>
+            <div class="bg-[#FFFFFF] border border-[#E6E0D5] rounded-lg px-4 py-2 overflow-x-auto">
+              $$P_{\text{baseline}} = p^N$$
+            </div>
+            <p>若为每一步挂载一个能准确检出错误并允许 <strong>1 次独立重试</strong> 的确定性校验门（Verifier Gate），则单步失败必须“初试失败且重试也失败”，因此单步有效成功率跃升为：</p>
+            <div class="bg-[#FFFFFF] border border-[#E6E0D5] rounded-lg px-4 py-2 overflow-x-auto">
+              $$p_{\text{eff}} = 1 - (1 - p)^2 = 2p - p^2$$
+            </div>
+            <p>而当系统引入多智能体交接且每次移交存在上下文保真度损耗 $\delta$（经过 $H$ 次移交边界）时，整体端到端可靠度满足：</p>
+            <div class="bg-[#FFFFFF] border border-[#E6E0D5] rounded-lg px-4 py-2 overflow-x-auto">
+              $$P_{\text{e2e}} = \bigl(p_{\text{eff}}\bigr)^N \cdot (1 - \delta)^H$$
+            </div>
+            <p class="text-[13.5px] text-[#57534E]">
+              工程启示：把 $p$ 从 $0.95$ 提升到 $0.9975$ 只需要 1 次可检测重试，而盲目拆分多智能体若引入 $\delta = 15\%$ 的交接失真，哪怕只交接 4 次就会直接蒸发 $1 - 0.85^4 \approx 47.8\%$ 的端到端成功率。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Guided Experiment Callout -->
+      <div class="try-this max-w-4xl">
+        <strong>动手试一试（实验 5.2）：</strong>
+        先看默认画面「20 步无质检」，留意红色失败粒子如何像雨点一样坠落、只有约 36% 的绿点能抵达终点；接着打开右侧开关<strong>「独立质检重试门」</strong>，亲眼看琥珀色救援光环如何把端到端成功率瞬间拉回 <strong>95.1%</strong>！最后点一下<strong>「传话筒反模式」</strong>，感受过度拆成 4 个 Agent 交接失真带来的惨烈损耗。
+      </div>
+
+      <!-- Crisp White Scientific Lab Frame -->
+      <figure class="ch5-figure">
+        <!-- Restrained 3-Metric Tabular Header (Low Cognitive Load) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E0D5] bg-[#FAF8F4] border-b border-[#E6E0D5]">
+          <div class="px-6 py-4">
+            <div class="flex items-center justify-between text-xs text-[#57534E] mb-1">
+              <span>端到端成功率（理论 / 100 次实测）</span>
+              <span id="kpi-rate-tag" class="ch5-mono text-[11px] font-semibold text-[#DC2626]">高危</span>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <span id="kpi-theory-rate" class="text-2xl font-bold ch5-mono text-[#DC2626]">35.8%</span>
+              <span class="text-xs ch5-mono text-[#78716C]">实时统计 <strong id="kpi-sim-rate" class="text-[#1C1917]">--%</strong></span>
+            </div>
+            <div id="kpi-peff-note" class="text-[11.5px] ch5-mono text-[#78716C] mt-0.5">单步有效率 p_eff = 95.00%</div>
+          </div>
+
+          <div class="px-6 py-4">
+            <div class="text-xs text-[#57534E] mb-1">用户预估等待耗时（墙钟时间）</div>
+            <div class="flex items-baseline gap-2.5">
+              <span id="kpi-latency" class="text-2xl font-bold ch5-mono text-[#1C1917]">22.0 秒</span>
+              <span id="kpi-depth-note" class="text-xs ch5-mono text-[#78716C]">串行 20 步</span>
+            </div>
+            <div class="text-[11.5px] text-[#78716C] mt-0.5">增加并行工人数可压缩等待时间</div>
+          </div>
+
+          <div class="px-6 py-4">
+            <div class="text-xs text-[#57534E] mb-1">相对 Token 成本倍率</div>
+            <div class="flex items-baseline gap-2.5">
+              <span id="kpi-tokens" class="text-2xl font-bold ch5-mono text-[#1D4ED8]">1.00×</span>
+              <span id="kpi-tokens-abs" class="text-xs ch5-mono text-[#78716C]">约 36k tokens/单</span>
+            </div>
+            <div class="text-[11.5px] text-[#78716C] mt-0.5">质检重试与多路并行均会增加账单</div>
+          </div>
+        </div>
+
+        <!-- Lab Body: Left Canvas | Right Light Tweakpane & Presets -->
+        <div class="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="canvas-lab-wrap" id="compounding-canvas-wrap">
+              <canvas id="compounding-canvas"></canvas>
+            </div>
+            <!-- Quiet Pigment Legend -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#57534E] px-1">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span>一次通过 (<strong id="cnt-pass" class="ch5-mono text-[#1C1917]">0</strong>)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#B45309]"></span>质检重试救回 (<strong id="cnt-recover" class="ch5-mono text-[#1C1917]">0</strong>)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span>半路失败坠落 (<strong id="cnt-fail" class="ch5-mono text-[#1C1917]">0</strong>)</span>
+              </div>
+              <span class="ch5-mono text-[11px] text-[#78716C]">100 个任务粒子实时仿真</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 space-y-4">
+            <div id="tweakpane-compounding"></div>
+
+            <!-- 4 Clean Scenario Presets -->
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-[#57534E]">快速切换典型情景：</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" class="preset-choice is-selected" data-preset="demo-trap">
+                  <div class="font-semibold text-[#1C1917]">Demo 幻觉陷阱</div>
+                  <div class="text-[11px] ch5-mono text-[#78716C] mt-0.5">95% · 20 步 · 无质检</div>
+                </button>
+                <button type="button" class="preset-choice" data-preset="verifier-shield">
+                  <div class="font-semibold text-[#0F766E]">装上质检门</div>
+                  <div class="text-[11px] ch5-mono text-[#78716C] mt-0.5">开启重试 → 95.1%</div>
+                </button>
+                <button type="button" class="preset-choice" data-preset="telephone-game">
+                  <div class="font-semibold text-[#C2410C]">传话筒反模式</div>
+                  <div class="text-[11px] ch5-mono text-[#78716C] mt-0.5">4 人接力 · 18% 损耗</div>
+                </button>
+                <button type="button" class="preset-choice" data-preset="prod-sweetspot">
+                  <div class="font-semibold text-[#1D4ED8]">生产黄金配比</div>
+                  <div class="text-[11px] ch5-mono text-[#78716C] mt-0.5">8 步 + 质检 + 3 并行</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Calm Editorial Observation -->
+            <div class="rounded-lg bg-[#F3EFE7] border border-[#E6E0D5] p-4 text-[13.5px] leading-relaxed text-[#3F3B36]">
+              <div class="font-semibold text-[#1C1917] mb-1">观察结论</div>
+              <p id="diagnosis-text">当前正处于典型的「Demo 幻觉区」：每步 95% 看着很美，但 20 步不设防的串行链路最终只能成功约 35.8%。试着勾选「独立质检重试门」，看红点坠落如何瞬间止住。</p>
+            </div>
+          </div>
+        </div>
+
+        <figcaption class="ch5-figcaption">
+          <span class="ch5-fig-num">实验 5.2</span>
+          100 个任务粒子依次穿过 $N$ 步执行轨道的蒙特卡洛物理模拟。右下角曲线同步对比了「无校验基线 $p^k$（红色虚线）」与「当前架构真实曲线（实线）」，直观展示为什么<strong class="text-[#1C1917]">压缩链路深度 $N$ + 加装确定性校验门</strong>比盲目更换更贵模型更具杠杆效应。
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== SECTION 3: INTERACTIVE LAB 2 — DURABLE EXECUTION STATE MACHINE ==================== -->
+    <section id="lab-state-machine" class="space-y-8">
+      <!-- Post-Lab 1 -> Pre-Lab 2 Narrative Bridge -->
+      <div class="max-w-4xl rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] px-6 py-4 text-[15.5px] leading-relaxed text-[#3F3B36]">
+        <strong class="text-[#1C1917]">刚刚我们在实验 5.2 里亲眼验证了一个核心结论：</strong>通过压缩步数、加装确定性「质检重试门」和避免无意义的跨人传话，我们可以把长流程的成功率从 36% 稳稳救回 95% 以上。但是，“算得准”只解决了一半难题——当这套多步流程真正上线接管企业业务时，马上又会撞上两个让人后背发凉的新现实：<strong class="text-[#1C1917]">① 任务跑了 8 分钟突然服务器断电重启，前面花的钱难道全打水漂？② 哪怕成功率 99.75%，那剩下的 0.25% 万一正好把公司计费表改坏了怎么办？</strong>
+      </div>
+
+      <div class="max-w-4xl space-y-4">
+        <div class="text-xs ch5-mono uppercase tracking-[0.14em] text-[#78716C]">第三节 · 生产级可靠性基石</div>
+        <h2 class="ch5-serif text-2xl sm:text-[32px] font-bold text-[#1C1917] leading-snug">
+          像单机游戏一样随时存档：状态机、Checkpoint 持久化与人工审批
+        </h2>
+        <p class="ch5-prose">
+          如果一个聊天机器人只需要 3 秒钟回答一句话，断网了刷新重发就行。可一旦流程涉及<strong class="text-[#C2410C]">改写生产数据库、发起大额退款、合并核心代码</strong>，或者需要等负责人在手机上审批，普通程序放在内存里的临时变量就彻底不够用了。接下来这个实验台，将带你用 30 秒看懂工业界是如何用「持久存档」兜住这两类风险的。
+        </p>
+
+        <!-- Everyday Video Game Savepoint Analogy -->
+        <div class="analogy-box space-y-2">
+          <div class="analogy-label">生活类比 · 单机游戏的自动存档点</div>
+          <p class="text-[15.5px] leading-[1.82] text-[#3F3B36]">
+            现代编排引擎（如 LangGraph、Temporal）把 Agent 的执行做成了一张<span class="term" data-term="state_machine" data-tip="把复杂流程拆成有限个清晰站点（状态）和允许跳转的箭头，任何时刻系统都准确停在某一个站点上。">显式状态机</span>：每过一关，系统就把当前所有进度自动写入数据库存档，这就是<span class="term" data-term="checkpoint" data-tip="系统每完成一步就持久化落盘的完整进度快照，像游戏存档一样支持断电无损恢复与时间旅行回滚。">检查点（Checkpoint）</span>。进「Boss 房」（高危写库操作）之前，游戏自动暂停并通知人类来审阅（<span class="term" data-term="hitl" data-tip="Human-in-the-Loop（人在回路）：在不可逆或高风险动作执行前强制暂停，等人工批准、修改草稿或驳回后再继续。">Human-in-the-Loop</span>）——你既可以直接放行、也可以顺手改掉 AI 写得不够严谨的草稿，甚至一键读档回到第 2 关重打！
+          </p>
+        </div>
+      </div>
+
+      <!-- Guided Experiment Prompt -->
+      <div class="try-this max-w-4xl">
+        <strong>动手试一试（实验 5.3）：</strong>
+        ① 点击<strong>「运行至人工审批点」</strong>，看流程如何自动停在琥珀色审批闸门前并落盘 3 个存档；
+        ② 暂停期间，点一下<strong>「注入安全限制」</strong>（或亲自改写左下角 <span class="term" data-term="json" data-tip="一种用花括号和键值对记录数据的通用文本格式，像一张人机都看得懂的清单。">JSON</span>），观察右侧 Diff 栏如何像 Word 修订模式一样标出你的改动；
+        ③ 试试点<strong>「模拟服务器断电」</strong>验证零进度丢失，再分别体验<strong>「批准继续」</strong>和<strong>「驳回读档回 #2」</strong>！
+      </div>
+
+      <!-- Crisp White State Machine Inspector Figure -->
+      <figure class="ch5-figure">
+        <!-- Quiet Toolbar -->
+        <div class="px-5 py-4 bg-[#FAF8F4] border-b border-[#E6E0D5] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="sm-btn-run" class="px-4 py-2 rounded-lg text-[13px] font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              ▶ 运行至人工审批点
+            </button>
+            <button type="button" id="sm-btn-approve" disabled class="px-3.5 py-2 rounded-lg text-[13px] font-semibold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] hover:bg-[#CCFBF1] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              批准并继续执行
+            </button>
+            <button type="button" id="sm-btn-rollback" disabled class="px-3.5 py-2 rounded-lg text-[13px] font-semibold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] hover:bg-[#FEF3C7] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              驳回并读档回 #2
+            </button>
+            <button type="button" id="sm-btn-crash" disabled class="px-3.5 py-2 rounded-lg text-[13px] font-medium bg-[#FEF2F2] text-[#C2410C] border border-[#FECACA] hover:bg-[#FEE2E2] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              模拟服务器断电
+            </button>
+            <button type="button" id="sm-btn-reset" class="px-3 py-2 rounded-lg text-[13px] font-medium bg-[#FFFFFF] text-[#57534E] border border-[#D6D0C4] hover:text-[#1C1917] transition-colors">
+              重置
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs ch5-mono">
+            <span class="text-[#78716C]">线程</span>
+            <span class="px-2 py-0.5 rounded bg-[#FFFFFF] border border-[#E6E0D5] text-[#1C1917]">tx_8941_acme</span>
+            <span id="sm-status-pill" class="px-2.5 py-0.5 rounded-full bg-[#F3EFE7] text-[#57534E] border border-[#E6E0D5]">待命</span>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-6">
+          <!-- Interactive Clickable Light-Paper State Graph -->
+          <div class="sm-svg-wrap">
+            <svg id="sm-graph-svg" viewBox="0 0 980 232" preserveAspectRatio="xMidYMid meet" class="w-full h-[232px] block" role="img" aria-label="实验 5.3：可持久化中断状态机示意图">
+              <defs>
+                <marker id="sm-arrow-idle" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#A8A29E"/>
+                </marker>
+                <marker id="sm-arrow-active" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1D4ED8"/>
+                </marker>
+                <marker id="sm-arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#B45309"/>
+                </marker>
+                <marker id="sm-arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#0F766E"/>
+                </marker>
+                <marker id="sm-arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#DC2626"/>
+                </marker>
+              </defs>
+
+              <!-- Forward Edges -->
+              <path id="sm-edge-plan-draft" d="M 148 102 L 198 102" stroke="#D6D0C4" stroke-width="2" fill="none" marker-end="url(#sm-arrow-idle)"/>
+              <path id="sm-edge-draft-gate" d="M 326 102 L 376 102" stroke="#D6D0C4" stroke-width="2" fill="none" marker-end="url(#sm-arrow-idle)"/>
+              <path id="sm-edge-gate-exec" d="M 544 102 L 594 102" stroke="#D6D0C4" stroke-width="2" fill="none" marker-end="url(#sm-arrow-idle)"/>
+              <path id="sm-edge-exec-verify" d="M 708 102 L 752 102" stroke="#D6D0C4" stroke-width="2" fill="none" marker-end="url(#sm-arrow-idle)"/>
+              <path id="sm-edge-verify-done" d="M 858 102 L 892 102" stroke="#D6D0C4" stroke-width="2" fill="none" marker-end="url(#sm-arrow-idle)"/>
+
+              <!-- Rollback Arc: Approval Gate -> Draft SQL -->
+              <path id="sm-edge-rollback" d="M 460 144 C 460 198, 262 198, 262 142" stroke="#C7BFB2" stroke-width="1.7" stroke-dasharray="5 4" fill="none" marker-end="url(#sm-arrow-idle)"/>
+              <text x="361" y="208" text-anchor="middle" fill="#78716C" font-size="11" class="ch5-mono" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">人工驳回 · 读档回滚至 CP #2</text>
+
+              <!-- Verify Safety Bounce: Verify -> Draft SQL -->
+              <path id="sm-edge-verify-fail" d="M 805 64 C 805 28, 262 28, 262 62" stroke="#D6D0C4" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#sm-arrow-idle)"/>
+              <text x="535" y="21" text-anchor="middle" fill="#78716C" font-size="10.5" class="ch5-mono" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">影响行数超安全阈值 → 自动回退重写</text>
+
+              <!-- Node 1: Plan -->
+              <g class="sm-node-group" data-sm-node="plan" transform="translate(28, 66)">
+                <rect class="sm-node-box" width="118" height="72" rx="10" fill="#FFFFFF" stroke="#D6D0C4" stroke-width="1.6"/>
+                <text x="59" y="25" text-anchor="middle" fill="#78716C" font-size="10" class="ch5-mono">01 · PLAN</text>
+                <text x="59" y="46" text-anchor="middle" fill="#1C1917" font-size="13.5" font-weight="700">拆解计划</text>
+                <text x="59" y="62" text-anchor="middle" fill="#57534E" font-size="10.5">识别高危写操作</text>
+              </g>
+
+              <!-- Node 2: Draft SQL -->
+              <g class="sm-node-group" data-sm-node="draft_sql" transform="translate(202, 66)">
+                <rect class="sm-node-box" width="122" height="72" rx="10" fill="#FFFFFF" stroke="#D6D0C4" stroke-width="1.6"/>
+                <text x="61" y="25" text-anchor="middle" fill="#6D28D9" font-size="10" class="ch5-mono">02 · 存档 CP#2</text>
+                <text x="61" y="46" text-anchor="middle" fill="#1C1917" font-size="13.5" font-weight="700">起草 SQL</text>
+                <text x="61" y="62" text-anchor="middle" fill="#57534E" font-size="10.5">估算影响行数</text>
+              </g>
+
+              <!-- Node 3: Approval Gate -->
+              <g class="sm-node-group" data-sm-node="approval_gate" transform="translate(380, 60)">
+                <rect id="sm-gate-pulse" class="sm-pulse-ring hidden" x="-4" y="-4" width="170" height="92" rx="14" fill="none" stroke="#B45309" stroke-width="2.2"/>
+                <rect class="sm-node-box" width="162" height="84" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+                <text x="81" y="24" text-anchor="middle" fill="#B45309" font-size="10" class="ch5-mono">INTERRUPT · 暂停点</text>
+                <text x="81" y="46" text-anchor="middle" fill="#78350F" font-size="13.5" font-weight="700">人工审批闸门</text>
+                <text x="81" y="64" text-anchor="middle" fill="#92400E" font-size="10.5">落盘挂起 · 可改草稿</text>
+              </g>
+
+              <!-- Node 4: Execute -->
+              <g class="sm-node-group" data-sm-node="execute" transform="translate(598, 66)">
+                <rect class="sm-node-box" width="108" height="72" rx="10" fill="#FFFFFF" stroke="#D6D0C4" stroke-width="1.6"/>
+                <text x="54" y="25" text-anchor="middle" fill="#78716C" font-size="10" class="ch5-mono">04 · EXEC</text>
+                <text x="54" y="46" text-anchor="middle" fill="#1C1917" font-size="13.5" font-weight="700">执行写入</text>
+                <text x="54" y="62" text-anchor="middle" fill="#57534E" font-size="10.5">带幂等键事务</text>
+              </g>
+
+              <!-- Node 5: Verify -->
+              <g class="sm-node-group" data-sm-node="verify" transform="translate(756, 66)">
+                <rect class="sm-node-box" width="100" height="72" rx="10" fill="#FFFFFF" stroke="#D6D0C4" stroke-width="1.6"/>
+                <text x="50" y="25" text-anchor="middle" fill="#0F766E" font-size="10" class="ch5-mono">05 · CHECK</text>
+                <text x="50" y="46" text-anchor="middle" fill="#1C1917" font-size="13.5" font-weight="700">自动对账</text>
+                <text x="50" y="62" text-anchor="middle" fill="#57534E" font-size="10.5">核验影响行数</text>
+              </g>
+
+              <!-- Node 6: Done -->
+              <g class="sm-node-group" data-sm-node="done" transform="translate(896, 72)">
+                <rect class="sm-node-box" width="66" height="60" rx="10" fill="#F0FDFA" stroke="#D6D0C4" stroke-width="1.6"/>
+                <text x="33" y="34" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">完成</text>
+                <text x="33" y="49" text-anchor="middle" fill="#0F766E" font-size="9.5" class="ch5-mono">DONE</text>
+              </g>
+            </svg>
+
+            <!-- Power-Loss Recovery Overlay -->
+            <div id="sm-crash-overlay" class="crash-overlay px-6 text-center">
+              <div class="text-[#DC2626] ch5-mono text-xs font-semibold tracking-wider uppercase mb-1">模拟故障 · 服务器突然断电 / 内存清空</div>
+              <div class="text-base sm:text-lg font-bold text-[#1C1917] mb-1.5">正在从数据库 Checkpointer 读取最新存档恢复现场...</div>
+              <div id="sm-crash-detail" class="text-xs ch5-mono text-[#0F766E]">Restoring tx_8941_acme → ...</div>
+            </div>
+          </div>
+
+          <!-- Checkpoint Savepoint Timeline -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-[#57534E]">
+              <span><strong>游戏存档时间轴</strong>（点任意存档可穿越回当时查看数据快照）</span>
+              <span id="sm-cp-count" class="ch5-mono text-[#1D4ED8]">已落盘 1 个存档</span>
+            </div>
+            <div id="sm-checkpoint-strip" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+
+          <!-- Split State JSON & Diff Inspector -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: Live Editable State JSON -->
+            <div class="lg:col-span-6 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-sm font-semibold text-[#1C1917]">当前存档数据（GraphState）</span>
+                  <span id="sm-edit-badge" class="ml-2 px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#F3EFE7] text-[#57534E]">只读历史存档</span>
+                </div>
+                <span id="sm-json-valid" class="px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#ECFDF5] text-[#0F766E] border border-[#A7F3D0]">格式有效</span>
+              </div>
+              <div id="sm-inspect-subtitle" class="text-xs ch5-mono text-[#78716C]">正在查看：cp_000 (初始化)</div>
+
+              <!-- Human Intervention Quick Patches (visible when paused) -->
+              <div id="sm-human-patch-bar" class="hidden flex-wrap items-center gap-2 p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
+                <span class="text-xs text-[#92400E] font-medium">人工审批快捷改稿（也可直接手改下方文本）：</span>
+                <button type="button" id="sm-patch-safe" class="px-2.5 py-1 rounded text-xs font-medium bg-[#FFFFFF] text-[#0F766E] border border-[#99F6E4] hover:bg-[#F0FDFA] transition-colors">
+                  + 注入安全 tenant_id 与 LIMIT 限制
+                </button>
+                <button type="button" id="sm-patch-danger" class="px-2.5 py-1 rounded text-xs font-medium bg-[#FFFFFF] text-[#C2410C] border border-[#FECACA] hover:bg-[#FEF2F2] transition-colors">
+                  测试危险全表修改 (485,000 行)
+                </button>
+              </div>
+
+              <textarea id="sm-json-editor" class="state-json-editor w-full h-60 p-3.5" spellcheck="false" readonly></textarea>
+            </div>
+
+            <!-- Right: State Diff & Execution Log -->
+            <div class="lg:col-span-6 space-y-3 flex flex-col">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold text-[#1C1917]">
+                  与上一存档的改动对比 <span id="sm-diff-range" class="text-xs ch5-mono text-[#78716C] font-normal ml-1"></span>
+                </div>
+                <div class="flex items-center gap-2.5 text-[11px] ch5-mono">
+                  <span class="text-[#0F766E]">+新增</span>
+                  <span class="text-[#B45309]">~修改</span>
+                  <span class="text-[#DC2626]">-删除</span>
+                </div>
+              </div>
+
+              <div id="sm-diff-viewer" class="flex-1 min-h-[168px] max-h-[195px] overflow-y-auto rounded-lg bg-[#FAF8F4] border border-[#E6E0D5] p-3 ch5-mono text-[12px] leading-relaxed space-y-1"></div>
+
+              <div class="space-y-1.5">
+                <div class="text-xs font-medium text-[#57534E]">系统持久化轨迹日志</div>
+                <div id="sm-event-log" class="h-24 overflow-y-auto rounded-lg bg-[#FAF8F4] border border-[#E6E0D5] p-2.5 ch5-mono text-[11.5px] text-[#57534E] space-y-1"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <figcaption class="ch5-figcaption">
+          <span class="ch5-fig-num">实验 5.3</span>
+          可恢复状态机（Durable Execution）交互解剖。每完成一个节点就自动写入不可变 Checkpoint；高危写库前强制中断挂起，支持人工审阅改稿、时间旅行回滚以及故障零丢失重启。试着注入“485,000 行全表修改”并点批准，观察第 5 步「自动对账」如何拦截异常并自动回退重写！
+        </figcaption>
+      </figure>
+
+      <!-- Optional Deep Dive on Idempotency -->
+      <div class="max-w-4xl">
+        <details class="deep-dive">
+          <summary>进阶深潜：为什么恢复执行时，所有外部写操作都必须配一把「幂等键（Idempotency Key）」？</summary>
+          <div class="pt-3 space-y-2.5 text-[15px] leading-relaxed text-[#3F3B36]">
+            <p>
+              设想一个极其隐蔽的线上事故：第 4 步「执行写入」刚刚向支付网关发出“退款 500 元”的请求，对方其实已经打款成功，但回传“成功”消息的瞬间网络断了，你的 Agent 进程没来得及保存下一个 Checkpoint。
+            </p>
+            <p>
+              5 秒后新服务器重启，从上一个存档恢复并自动重试「执行写入」——如果没有<span class="term" data-term="idempotency" data-tip="幂等性：同一个操作因为网络重试被发送 1 次还是 5 次，最终产生的业务结果完全相同（不会重复扣款或发两次货）。">幂等键（Idempotency Key）</span>，用户就会收到<strong>两笔 500 元退款</strong>！工程铁律是：给每次写操作生成唯一指纹 <code class="ch5-mono">hash(thread_id, checkpoint_id, tool_call)</code>，下游系统见到相同指纹直接返回第一次的回执，绝不重复执行。
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== NEW SECTION 4 (V3 FRONTIER): MCP x A2A & 3 PRODUCTION BLUEPRINTS ==================== -->
+    <section id="section-frontier-multiagent" class="space-y-8">
+      <!-- Post-Lab 2 -> V3 Frontier Causal Bridge -->
+      <div class="max-w-4xl rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] px-6 py-4 text-[15.5px] leading-relaxed text-[#3F3B36]">
+        <strong class="text-[#1C1917]">再往前迈出关键一步：</strong>懂了状态机和断点存档，单团队内部的多智能体已经能稳稳跑起来了。可真正走进 2025–2026 年的大厂复杂项目，你会立刻碰上三个实战新难题：<strong class="text-[#1C1917]">① 不同部门各自写的 Agent 之间怎么互相协作（第 4 章学的 MCP 够用吗）？② 同时派出 4 个编程 Agent 改同一个代码仓库，怎么防止两双手抢改同一个文件互相覆盖？③ 跑 30 分钟的后台长程任务，没人盯着怎么防它卡死或烧穿预算？</strong>
+      </div>
+
+      <div class="max-w-4xl space-y-4">
+        <div class="text-xs ch5-mono uppercase tracking-[0.14em] text-[#78716C]">第四节 · 2025–2026 生产级多智能体前沿</div>
+        <h2 class="ch5-serif text-2xl sm:text-[32px] font-bold text-[#1C1917] leading-snug">
+          MCP × A2A 协议分工、文件冲突隔离与真实大厂架构解剖
+        </h2>
+        <p class="ch5-prose">
+          过去一年，多智能体工程从“实验室玩具”走向“真正敢接大项目的生产军团”，核心突破并不在于让大模型更会聊天，而是补齐了<strong class="text-[#1C1917]">跨 Agent 协作协议</strong>与<strong class="text-[#1C1917]">物理级并行隔离机制</strong>。先用一个工位类比，把最容易混淆的两大开放协议一眼分清：
+        </p>
+
+        <!-- Everyday Analogy: USB-C vs Cross-Department Work Order -->
+        <div class="analogy-box space-y-2.5">
+          <div class="analogy-label">生活类比 · 插 USB-C 线（MCP）vs 发跨部门工单（A2A）</div>
+          <p class="text-[15.5px] leading-[1.82] text-[#3F3B36]">
+            你的笔记本电脑要连打印机、移动硬盘、数据库——这些都是没有自主意志的“被动工具”，用统一的 <span class="term" data-term="mcp" data-tip="Model Context Protocol：由 Anthropic 发起的开放协议，像 AI 世界的 USB-C 接口，让单个 Agent 用统一标准连接外部工具和数据源。">MCP 协议</span>（纵向接工具）插上就能调用。
+          </p>
+          <p class="text-[15.5px] leading-[1.82] text-[#3F3B36]">
+            但如果你需要隔壁法务部的专业系统帮你审核一份供应商合同，你<strong>既不可能、也不应该</strong>直接接管法务部的私有数据库和内部规则。这时候需要的是 <span class="term" data-term="a2a_protocol" data-tip="Agent-to-Agent Protocol（Google 等发起的开放协作协议）：让跨团队、不同框架开发的独立 Agent 通过「能力名片 Agent Card」互相发现并派发异步长任务，而不暴露彼此私有工具与内部提示词。">A2A（Agent-to-Agent）协议</span>（横向连 Agent）：先看对方的「能力名片（Agent Card）」，发一张带状态追踪的异步委托单，等法务 Agent 在自己的领地审完，只把结构化审核结论回传给你。
+          </p>
+        </div>
+      </div>
+
+      <!-- Guided Try-This Strip -->
+      <div class="try-this max-w-4xl">
+        <strong>动手试一试（图 5.4）：</strong>
+        先在「标签 1」里分别点击<strong>「只看纵向 MCP」</strong>与<strong>「只看横向 A2A」</strong>，感受这两条正交轴线如何互不替代；再切到「标签 2」，依次解剖<strong>并行编程军团（Git Worktree）</strong>、<strong>Deep Research 深度研究</strong>与<strong>长程后台看门狗</strong> 3 套真实工业级蓝图，看清它们防覆盖、防幻觉、防卡死的底层设计！
+      </div>
+
+      <!-- Crisp White Interactive Figure 5.4 -->
+      <figure class="ch5-figure" id="figure-frontier-5-4">
+        <!-- Top Mode Switcher -->
+        <div class="flex flex-wrap items-center justify-between border-b border-[#E6E0D5] bg-[#FAF8F4] px-3">
+          <div class="flex items-center">
+            <button type="button" class="frontier-tab-btn is-active" data-frontier-tab="protocols">
+              1. 协议分工：MCP（纵向接工具）× A2A（横向连 Agent）
+            </button>
+            <button type="button" class="frontier-tab-btn" data-frontier-tab="blueprints">
+              2. 解剖 3 套真实工业级多智能体蓝图
+            </button>
+          </div>
+          <span class="hidden md:inline text-xs ch5-mono text-[#78716C] pr-3">图 5.4 · 2025–2026 生产编排全景</span>
+        </div>
+
+        <!-- TAB 1: MCP vs A2A Interactive Diagram + Comparison Table -->
+        <div id="frontier-pane-protocols" class="p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm font-semibold text-[#1C1917]">点击高亮不同协议层，直观分清「接工具」与「连 Agent」：</div>
+            <div class="flex flex-wrap items-center gap-2" id="protocol-focus-bar">
+              <button type="button" class="frontier-pill is-active" data-proto-focus="all">全景视图</button>
+              <button type="button" class="frontier-pill" data-proto-focus="mcp">只看纵向 MCP（接工具）</button>
+              <button type="button" class="frontier-pill" data-proto-focus="a2a">只看横向 A2A（连 Agent）</button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#E6E0D5] bg-[#FFFFFF] overflow-hidden">
+            <svg id="svg-mcp-a2a" viewBox="0 0 880 342" preserveAspectRatio="xMidYMid meet" class="w-full h-auto block" role="img" aria-label="图 5.4：MCP 纵向接工具与 A2A 横向连 Agent 协议全景图">
+              <defs>
+                <marker id="f54-arr-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#1D4ED8"/>
+                </marker>
+                <marker id="f54-arr-plum" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#6D28D9"/>
+                </marker>
+                <marker id="f54-arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#0F766E"/>
+                </marker>
+              </defs>
+
+              <!-- Subtle background zones for two separate departments -->
+              <rect x="14" y="16" width="316" height="310" rx="12" fill="#FAF8F4" stroke="#E6E0D5" stroke-width="1.2"/>
+              <text x="28" y="36" fill="#78716C" font-size="11" font-weight="600" class="ch5-mono">团队 A 领地（研发排障系统）</text>
+
+              <rect x="550" y="16" width="316" height="310" rx="12" fill="#FAF8F4" stroke="#E6E0D5" stroke-width="1.2"/>
+              <text x="852" y="36" text-anchor="end" fill="#78716C" font-size="11" font-weight="600" class="ch5-mono">团队 B 领地（法务 / 财务独立系统）</text>
+
+              <!-- Security / Context Boundary Divider -->
+              <line x1="440" y1="164" x2="440" y2="322" stroke="#D6D0C4" stroke-width="1.4" stroke-dasharray="4 4"/>
+              <text x="440" y="316" text-anchor="middle" fill="#78716C" font-size="10.5" class="ch5-mono" paint-order="stroke" stroke="#FFFFFF" stroke-width="5">组织与权限隔离边界（不共享私有提示词）</text>
+
+              <!-- Agent Boxes (Always crisp) -->
+              <g>
+                <rect x="52" y="52" width="240" height="84" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="172" y="76" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="600" class="ch5-mono">AGENT A · CLIENT</text>
+                <text x="172" y="99" text-anchor="middle" fill="#1C1917" font-size="15" font-weight="700">研发排障 Agent</text>
+                <text x="172" y="120" text-anchor="middle" fill="#57534E" font-size="11">定位线上故障 · 发起跨部门核查</text>
+
+                <rect x="588" y="52" width="240" height="84" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/>
+                <text x="708" y="76" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="600" class="ch5-mono">AGENT B · REMOTE PEER</text>
+                <text x="708" y="99" text-anchor="middle" fill="#1C1917" font-size="15" font-weight="700">法务 / 财务审批 Agent</text>
+                <text x="708" y="120" text-anchor="middle" fill="#57534E" font-size="11">独立部署 · 对外暴露 Agent Card 名片</text>
+              </g>
+
+              <!-- LAYER: HORIZONTAL A2A PROTOCOL -->
+              <g class="protocol-layer" data-layer="a2a">
+                <rect x="336" y="34" width="208" height="122" rx="10" fill="#EFF6FF" fill-opacity="0.55" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="5 4"/>
+                <text x="440" y="50" text-anchor="middle" fill="#1D4ED8" font-size="11" font-weight="700" class="ch5-mono">A2A 横向协议（Agent 连 Agent）</text>
+
+                <!-- Forward Task Arrow -->
+                <path d="M 296 80 L 580 80" stroke="#1D4ED8" stroke-width="2.3" fill="none" marker-end="url(#f54-arr-blue)"/>
+                <text x="440" y="72" text-anchor="middle" fill="#1E3A8A" font-size="11" font-weight="600" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">① 查能力名片 → 派发异步 Task</text>
+
+                <!-- Return Artifact Arrow -->
+                <path d="M 584 114 L 300 114" stroke="#6D28D9" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#f54-arr-plum)"/>
+                <text x="440" y="134" text-anchor="middle" fill="#5B21B6" font-size="11" font-weight="600" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">② 流式进度 → 回传审核产物 Artifact</text>
+              </g>
+
+              <!-- LAYER: VERTICAL MCP PROTOCOL -->
+              <g class="protocol-layer" data-layer="mcp">
+                <!-- Left vertical fan -->
+                <path d="M 122 136 L 70 236" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#f54-arr-teal)"/>
+                <path d="M 172 136 L 172 236" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#f54-arr-teal)"/>
+                <path d="M 222 136 L 274 236" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#f54-arr-teal)"/>
+                <rect x="60" y="176" width="224" height="24" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.2"/>
+                <text x="172" y="192" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700" class="ch5-mono">MCP 纵向协议（接内部工具 · USB-C）</text>
+
+                <rect x="24" y="242" width="92" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+                <text x="70" y="269" text-anchor="middle" fill="#1C1917" font-size="12.5" font-weight="700">GitHub</text>
+                <text x="70" y="288" text-anchor="middle" fill="#57534E" font-size="10.5">读代码与 PR</text>
+
+                <rect x="126" y="242" width="92" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+                <text x="172" y="269" text-anchor="middle" fill="#1C1917" font-size="12.5" font-weight="700">生产日志</text>
+                <text x="172" y="288" text-anchor="middle" fill="#57534E" font-size="10.5">只读排障检索</text>
+
+                <rect x="228" y="242" width="92" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+                <text x="274" y="269" text-anchor="middle" fill="#1C1917" font-size="12.5" font-weight="700">沙箱终端</text>
+                <text x="274" y="288" text-anchor="middle" fill="#57534E" font-size="10.5">自动跑单测</text>
+
+                <!-- Right vertical fan -->
+                <path d="M 658 136 L 606 236" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#f54-arr-teal)"/>
+                <path d="M 708 136 L 708 236" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#f54-arr-teal)"/>
+                <path d="M 758 136 L 810 236" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#f54-arr-teal)"/>
+                <rect x="596" y="176" width="224" height="24" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.2"/>
+                <text x="708" y="192" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700" class="ch5-mono">MCP 纵向协议（私有工具隔离）</text>
+
+                <rect x="560" y="242" width="92" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+                <text x="606" y="269" text-anchor="middle" fill="#1C1917" font-size="12.5" font-weight="700">ERP 账务</text>
+                <text x="606" y="288" text-anchor="middle" fill="#57534E" font-size="10.5">预算校验</text>
+
+                <rect x="662" y="242" width="92" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+                <text x="708" y="269" text-anchor="middle" fill="#1C1917" font-size="12.5" font-weight="700">合规合同库</text>
+                <text x="708" y="288" text-anchor="middle" fill="#57534E" font-size="10.5">敏感条文比对</text>
+
+                <rect x="764" y="242" width="92" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+                <text x="810" y="269" text-anchor="middle" fill="#1C1917" font-size="12.5" font-weight="700">审批网关</text>
+                <text x="810" y="288" text-anchor="middle" fill="#57534E" font-size="10.5">触发人工签字</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Crisp Comparison Table: MCP vs Subagent vs A2A -->
+          <div class="overflow-x-auto rounded-xl border border-[#E6E0D5]">
+            <table class="w-full text-left border-collapse text-[13.5px]">
+              <thead>
+                <tr class="bg-[#FAF8F4] border-b border-[#E6E0D5] text-[#57534E]">
+                  <th class="py-3 px-4 font-semibold w-40">机制 / 协议</th>
+                  <th class="py-3 px-4 font-semibold">连接对象与方向</th>
+                  <th class="py-3 px-4 font-semibold">上下文与权限隔离</th>
+                  <th class="py-3 px-4 font-semibold">什么时候选它？</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#EFECE6] text-[#3F3B36] bg-[#FFFFFF]">
+                <tr>
+                  <td class="py-3 px-4 font-bold text-[#0F766E]">MCP（纵向）</td>
+                  <td class="py-3 px-4">Agent → 工具 / 数据源</td>
+                  <td class="py-3 px-4">工具无独立大脑，结果回到调用方窗口</td>
+                  <td class="py-3 px-4">查数据库、读文件、发 Slack、调内部 API（一切确定性外部能力）</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-[#6D28D9]">内部 Subagent</td>
+                  <td class="py-3 px-4">主控 → 同一应用内的隔离实习生</td>
+                  <td class="py-3 px-4">共享同一代码库与信任域，但隔离对话窗口</td>
+                  <td class="py-3 px-4">同一产品内并发搜资料、并行改模块、避免主窗口上下文腐烂</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-[#1D4ED8]">A2A（横向）</td>
+                  <td class="py-3 px-4">独立 Agent ↔ 独立 Agent</td>
+                  <td class="py-3 px-4">完全黑盒封装：互不共享提示词、内存和私有工具</td>
+                  <td class="py-3 px-4">跨部门、跨公司、异构框架的独立自治 Agent 之间派发异步任务</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: 3 Real-World Production Multi-Agent Blueprints -->
+        <div id="frontier-pane-blueprints" class="hidden p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center gap-2" id="blueprint-pill-bar">
+            <button type="button" class="frontier-pill is-active" data-bp="coding">1. 并行编程军团（Git Worktree）</button>
+            <button type="button" class="frontier-pill" data-bp="research">2. Deep Research 深度研究</button>
+            <button type="button" class="frontier-pill" data-bp="watchdog">3. 长程后台看门狗（Watchdog）</button>
+          </div>
+
+          <div class="rounded-xl border border-[#E6E0D5] bg-[#FFFFFF] overflow-hidden">
+            <!-- Blueprint 1 SVG: Coding Swarm + Git Worktree -->
+            <svg id="bp-svg-coding" viewBox="0 0 880 314" preserveAspectRatio="xMidYMid meet" class="w-full h-auto block" role="img" aria-label="蓝图 1：并行编程军团与 Git Worktree 文件所有权隔离">
+              <defs>
+                <marker id="bp1-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#1D4ED8"/></marker>
+                <marker id="bp1-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#0F766E"/></marker>
+                <marker id="bp1-red" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#C2410C"/></marker>
+              </defs>
+
+              <!-- Coordinator -->
+              <rect x="24" y="106" width="156" height="96" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/>
+              <text x="102" y="130" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="600" class="ch5-mono">COORDINATOR</text>
+              <text x="102" y="153" text-anchor="middle" fill="#1C1917" font-size="14" font-weight="700">只读协调者</text>
+              <text x="102" y="174" text-anchor="middle" fill="#57534E" font-size="10.5">拆分模块 + 划定文件归属</text>
+              <text x="102" y="190" text-anchor="middle" fill="#6D28D9" font-size="10" class="ch5-mono">克制原则：不直接改代码</text>
+
+              <!-- 3 Isolated Worktrees -->
+              <rect x="244" y="20" width="328" height="76" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="260" y="42" fill="#1D4ED8" font-size="10.5" font-weight="700" class="ch5-mono">WORKTREE #1 · 分支 feat/auth（物理独立目录）</text>
+              <text x="260" y="64" fill="#1C1917" font-size="13.5" font-weight="700">作者 Agent A</text>
+              <text x="366" y="64" fill="#3F3B36" font-size="11.5">独占修改权限：<tspan font-weight="700" fill="#1E3A8A" class="ch5-mono">src/auth/*</tspan></text>
+              <text x="260" y="83" fill="#57534E" font-size="10.5">独立跑构建与单测，严禁越界触碰其他模块</text>
+
+              <rect x="244" y="114" width="328" height="76" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="260" y="136" fill="#0F766E" font-size="10.5" font-weight="700" class="ch5-mono">WORKTREE #2 · 分支 feat/api（物理独立目录）</text>
+              <text x="260" y="158" fill="#1C1917" font-size="13.5" font-weight="700">作者 Agent B</text>
+              <text x="366" y="158" fill="#3F3B36" font-size="11.5">独占修改权限：<tspan font-weight="700" fill="#115E59" class="ch5-mono">src/api/*</tspan></text>
+              <text x="260" y="177" fill="#57534E" font-size="10.5">按协调者发布的接口契约并行编码</text>
+
+              <rect x="244" y="208" width="328" height="76" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="260" y="230" fill="#B45309" font-size="10.5" font-weight="700" class="ch5-mono">WORKTREE #3 · 分支 feat/ui（物理独立目录）</text>
+              <text x="260" y="252" fill="#1C1917" font-size="13.5" font-weight="700">作者 Agent C</text>
+              <text x="366" y="252" fill="#3F3B36" font-size="11.5">独占修改权限：<tspan font-weight="700" fill="#92400E" class="ch5-mono">src/ui/*</tspan></text>
+              <text x="260" y="271" fill="#57534E" font-size="10.5">零文件覆盖风险，各写各的互不打架</text>
+
+              <!-- Independent Verifier & Main Branch -->
+              <rect x="646" y="42" width="210" height="96" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+              <text x="751" y="65" text-anchor="middle" fill="#0F766E" font-size="10.5" font-weight="600" class="ch5-mono">INDEPENDENT VERIFIER</text>
+              <text x="751" y="88" text-anchor="middle" fill="#1C1917" font-size="14" font-weight="700">独立只读验收员</text>
+              <text x="751" y="109" text-anchor="middle" fill="#57534E" font-size="10.5">跑集成测试 + 真实浏览器截屏</text>
+              <text x="751" y="126" text-anchor="middle" fill="#0F766E" font-size="10" class="ch5-mono">只报错不代改 · 消除作者盲区</text>
+
+              <rect x="646" y="196" width="210" height="72" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+              <text x="751" y="226" text-anchor="middle" fill="#1C1917" font-size="14" font-weight="700">合并入主分支 Main</text>
+              <text x="751" y="248" text-anchor="middle" fill="#57534E" font-size="10.5">全绿通过后自动/人工合入</text>
+
+              <!-- Arrows -->
+              <path d="M 180 132 L 238 62" stroke="#1D4ED8" stroke-width="1.8" fill="none" marker-end="url(#bp1-blue)"/>
+              <path d="M 180 154 L 238 154" stroke="#1D4ED8" stroke-width="1.8" fill="none" marker-end="url(#bp1-blue)"/>
+              <path d="M 180 176 L 238 244" stroke="#1D4ED8" stroke-width="1.8" fill="none" marker-end="url(#bp1-blue)"/>
+
+              <path d="M 572 58 L 640 78" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#bp1-teal)"/>
+              <path d="M 572 152 L 640 94" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#bp1-teal)"/>
+              <path d="M 572 246 L 640 112" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#bp1-teal)"/>
+
+              <path d="M 751 138 L 751 190" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#bp1-teal)"/>
+              <text x="795" y="168" text-anchor="middle" fill="#0F766E" font-size="10.5" font-weight="600">全部通过 ✓</text>
+
+              <!-- Rejection loop -->
+              <path d="M 646 124 C 606 205, 606 298, 420 298 C 330 298, 310 294, 300 288" stroke="#C2410C" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#bp1-red)"/>
+              <text x="488" y="302" text-anchor="middle" fill="#C2410C" font-size="10.5" font-weight="600" paint-order="stroke" stroke="#FFFFFF" stroke-width="5">发现缺陷 → 精准退回对应文件作者修复</text>
+            </svg>
+
+            <!-- Blueprint 2 SVG: Deep Research -->
+            <svg id="bp-svg-research" viewBox="0 0 880 314" preserveAspectRatio="xMidYMid meet" class="hidden w-full h-auto" role="img" aria-label="蓝图 2：Deep Research 深度研究多智能体架构">
+              <defs>
+                <marker id="bp2-plum" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#6D28D9"/></marker>
+                <marker id="bp2-ochre" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#B45309"/></marker>
+                <marker id="bp2-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#0F766E"/></marker>
+              </defs>
+
+              <rect x="24" y="106" width="152" height="100" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/>
+              <text x="100" y="130" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="600" class="ch5-mono">LEAD PLANNER</text>
+              <text x="100" y="154" text-anchor="middle" fill="#1C1917" font-size="14" font-weight="700">主规划研究官</text>
+              <text x="100" y="175" text-anchor="middle" fill="#57534E" font-size="10.5">先澄清模糊边界</text>
+              <text x="100" y="192" text-anchor="middle" fill="#57534E" font-size="10.5">动态决定派 1~5 人</text>
+
+              <!-- 3 Isolated Context Searchers -->
+              <rect x="240" y="24" width="218" height="72" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="349" y="47" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700" class="ch5-mono">隔离检索员 #1（独立空白窗口）</text>
+              <text x="349" y="69" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700">行业政策与监管公告</text>
+              <text x="349" y="86" text-anchor="middle" fill="#57534E" font-size="10.5">读 30 篇网页 → 只交带出处摘要</text>
+
+              <rect x="240" y="120" width="218" height="72" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="349" y="143" text-anchor="middle" fill="#6D28D9" font-size="10" font-weight="700" class="ch5-mono">隔离检索员 #2（独立空白窗口）</text>
+              <text x="349" y="165" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700">竞品财报与核心数据</text>
+              <text x="349" y="182" text-anchor="middle" fill="#57534E" font-size="10.5">多跳追查数字 → 标注精确页码</text>
+
+              <rect x="240" y="216" width="218" height="72" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="349" y="239" text-anchor="middle" fill="#0F766E" font-size="10" font-weight="700" class="ch5-mono">隔离检索员 #3（独立空白窗口）</text>
+              <text x="349" y="261" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700">技术论文与基准评测</text>
+              <text x="349" y="278" text-anchor="middle" fill="#57534E" font-size="10.5">交叉比对反方观点防偏差</text>
+
+              <!-- Citation Verifier -->
+              <rect x="520" y="106" width="154" height="100" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+              <text x="597" y="130" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="600" class="ch5-mono">CITATION AGENT</text>
+              <text x="597" y="154" text-anchor="middle" fill="#1C1917" font-size="14" font-weight="700">独立引用核验官</text>
+              <text x="597" y="175" text-anchor="middle" fill="#57534E" font-size="10.5">回查每句结论原文出处</text>
+              <text x="597" y="192" text-anchor="middle" fill="#B45309" font-size="10" class="ch5-mono">零容忍幻觉链接</text>
+
+              <!-- Synthesizer -->
+              <rect x="726" y="114" width="130" height="84" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+              <text x="791" y="148" text-anchor="middle" fill="#1C1917" font-size="14" font-weight="700">深度研报终稿</text>
+              <text x="791" y="171" text-anchor="middle" fill="#57534E" font-size="10.5">附带逐句溯源引用</text>
+
+              <path d="M 176 138 L 234 62" stroke="#6D28D9" stroke-width="1.8" fill="none" marker-end="url(#bp2-plum)"/>
+              <path d="M 176 156 L 234 156" stroke="#6D28D9" stroke-width="1.8" fill="none" marker-end="url(#bp2-plum)"/>
+              <path d="M 176 174 L 234 250" stroke="#6D28D9" stroke-width="1.8" fill="none" marker-end="url(#bp2-plum)"/>
+
+              <path d="M 458 60 L 514 134" stroke="#B45309" stroke-width="1.8" fill="none" marker-end="url(#bp2-ochre)"/>
+              <path d="M 458 156 L 514 156" stroke="#B45309" stroke-width="1.8" fill="none" marker-end="url(#bp2-ochre)"/>
+              <path d="M 458 252 L 514 178" stroke="#B45309" stroke-width="1.8" fill="none" marker-end="url(#bp2-ochre)"/>
+
+              <path d="M 674 156 L 720 156" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#bp2-teal)"/>
+            </svg>
+
+            <!-- Blueprint 3 SVG: Long-Horizon Background Watchdog -->
+            <svg id="bp-svg-watchdog" viewBox="0 0 880 314" preserveAspectRatio="xMidYMid meet" class="hidden w-full h-auto" role="img" aria-label="蓝图 3：长程异步后台 Agent 与停滞看门狗架构">
+              <defs>
+                <marker id="bp3-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#1D4ED8"/></marker>
+                <marker id="bp3-ochre" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#B45309"/></marker>
+                <marker id="bp3-red" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#DC2626"/></marker>
+              </defs>
+
+              <!-- Top Main Flow -->
+              <rect x="26" y="54" width="142" height="82" rx="10" fill="#FAF8F4" stroke="#78716C" stroke-width="1.8"/>
+              <text x="97" y="79" text-anchor="middle" fill="#78716C" font-size="10" font-weight="600" class="ch5-mono">TASK QUEUE</text>
+              <text x="97" y="101" text-anchor="middle" fill="#1C1917" font-size="13.5" font-weight="700">异步任务队列</text>
+              <text x="97" y="121" text-anchor="middle" fill="#57534E" font-size="10.5">解耦前端 · 削峰排队</text>
+
+              <rect x="228" y="44" width="212" height="102" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+              <text x="334" y="68" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="600" class="ch5-mono">LONG-HORIZON WORKER</text>
+              <text x="334" y="91" text-anchor="middle" fill="#1C1917" font-size="14.5" font-weight="700">持久化后台执行器</text>
+              <text x="334" y="112" text-anchor="middle" fill="#57534E" font-size="10.5">每步落盘 Checkpoint + 实时心跳</text>
+              <text x="334" y="130" text-anchor="middle" fill="#1D4ED8" font-size="10" class="ch5-mono">支持 30 分钟+ 长程无人值守</text>
+
+              <rect x="500" y="54" width="154" height="82" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.8"/>
+              <text x="577" y="79" text-anchor="middle" fill="#0F766E" font-size="10" font-weight="600" class="ch5-mono">ARTIFACTS</text>
+              <text x="577" y="101" text-anchor="middle" fill="#1C1917" font-size="13.5" font-weight="700">阶段产物归档</text>
+              <text x="577" y="121" text-anchor="middle" fill="#57534E" font-size="10.5">PR / 审计报表 / Trace</text>
+
+              <rect x="708" y="54" width="146" height="82" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>
+              <text x="781" y="79" text-anchor="middle" fill="#6D28D9" font-size="10" font-weight="600" class="ch5-mono">WEBHOOK / HITL</text>
+              <text x="781" y="101" text-anchor="middle" fill="#1C1917" font-size="13.5" font-weight="700">异步通知人类</text>
+              <text x="781" y="121" text-anchor="middle" fill="#57534E" font-size="10.5">飞书 / Slack 推送验收</text>
+
+              <path d="M 168 95 L 222 95" stroke="#1D4ED8" stroke-width="2" fill="none" marker-end="url(#bp3-blue)"/>
+              <path d="M 440 95 L 494 95" stroke="#1D4ED8" stroke-width="2" fill="none" marker-end="url(#bp3-blue)"/>
+              <path d="M 654 95 L 702 95" stroke="#1D4ED8" stroke-width="2" fill="none" marker-end="url(#bp3-blue)"/>
+
+              <!-- Bottom Governance Modules -->
+              <rect x="112" y="208" width="244" height="82" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/>
+              <text x="234" y="232" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="700" class="ch5-mono">STALL MONITOR · 停滞看门狗</text>
+              <text x="234" y="254" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700">定时巡检心跳与重复动作</text>
+              <text x="234" y="274" text-anchor="middle" fill="#57534E" font-size="10.5">发现卡死或复读死循环 → 主动唤醒或降级</text>
+
+              <rect x="424" y="208" width="256" height="82" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+              <text x="552" y="232" text-anchor="middle" fill="#DC2626" font-size="10.5" font-weight="700" class="ch5-mono">CIRCUIT BREAKER · 预算熔断器</text>
+              <text x="552" y="254" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700">Token 账单 + 最大步数双红线</text>
+              <text x="552" y="274" text-anchor="middle" fill="#57534E" font-size="10.5">超限（如 $5 或 40 步）强制暂停并保留存档</text>
+
+              <path d="M 264 208 L 298 152" stroke="#B45309" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#bp3-ochre)"/>
+              <text x="218" y="182" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="600" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">巡检 / 破僵</text>
+
+              <path d="M 488 208 L 386 152" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#bp3-red)"/>
+              <text x="484" y="182" text-anchor="middle" fill="#DC2626" font-size="10.5" font-weight="600" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">超预算熔断</text>
+            </svg>
+          </div>
+
+          <!-- Dynamic Blueprint Engineering Secrets Panel -->
+          <div id="blueprint-secrets" class="rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] p-5 text-[14.5px] leading-relaxed text-[#3F3B36] space-y-2">
+            <div class="font-bold text-[#1C1917]">核心工程秘密 · 并行编程军团（<span class="term" data-term="git_worktree" data-tip="Git 内置的多工作树功能：允许同一个代码仓库同时在不同文件夹里检出多个独立分支，让多个编程 Agent 并行改代码、跑测试而互不干扰。">Git Worktree</span> 隔离模式）</div>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>铁律 1（物理目录 + 文件归属隔离）：</strong>如果两个编程 Agent 共享同一个工作目录，A 刚跑完构建、B 就把公共文件改坏，现场瞬间崩溃。必须为每位作者分配独立 <code class="ch5-mono">git worktree</code> 分支，并在任务简报里写死“只准改哪几个目录”。</li>
+              <li><strong>铁律 2（作者与验收员彻底分离）：</strong>写代码的 Agent 天然有“自己写得挺对”的盲区；独立 Verifier 只读不写，专门跑端到端测试和真实浏览器核验，发现问题打回对应作者修复。</li>
+              <li><strong>铁律 3（协调者克制不乱下场）：</strong>Coordinator 只负责对齐接口契约、合并分支和控节奏，绝不一边指挥一边亲自改业务代码。</li>
+            </ul>
+          </div>
+        </div>
+
+        <figcaption class="ch5-figcaption">
+          <span class="ch5-fig-num">图 5.4</span>
+          2025–2026 生产级多智能体协议与架构全景。记住核心口诀：<strong>MCP 纵向连工具，Subagent 内部做隔离，A2A 横向连跨团队黑盒 Agent</strong>；而真正敢跑 30 分钟以上的大规模<span class="term" data-term="long_horizon" data-tip="长程任务（Long-Horizon Task）：需要连续执行几十到上百步、耗时十余分钟甚至数小时的复杂工程或研究任务，极度依赖持久化存档、看门狗监控与预算熔断。">长程军团</span>，离不开 Git Worktree 隔离、独立验收与看门狗熔断三道护栏。
+        </figcaption>
+      </figure>
+
+      <!-- Optional Deep Dive: What an A2A Agent Card looks like -->
+      <div class="max-w-4xl">
+        <details class="deep-dive">
+          <summary>进阶深潜：A2A 协议里的「能力名片（Agent Card）」到底长什么样？</summary>
+          <div class="pt-3 space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+            <p>
+              就像网站会在根目录放 <code class="ch5-mono">robots.txt</code> 说明爬虫规则一样，支持 A2A 协议的远端 Agent 会在 <code class="ch5-mono">/.well-known/agent.json</code> 公开一张标准 JSON「能力名片」，让其他 Agent 不必阅读源码就能动态发现“你能干什么、接受什么格式、怎么鉴权”：
+            </p>
+            <div class="code-block code-annotated">
+              <div class="code-block-header">
+                <span>agent-card.json · A2A 远端 Agent 能力名片示例</span>
+              </div>
+              <pre><code>{
+  "name": "LegalContractReviewer",
+  "description": "负责供应商合同条款合规审查与红线风险评级",
+  "url": "https://legal-agent.internal.example.com/a2a",
+  "capabilities": { "streaming": true, "pushNotifications": true },
+  "authentication": { "schemes": ["Bearer", "OAuth2"] },
+  "skills": [
+    {
+      "id": "review_nda_and_sla",
+      "name": "合同 SLA 与违约条款核查",
+      "inputModes": ["application/pdf", "text/plain"],
+      "outputModes": ["application/json"]
+    }
+  ]
+}</code></pre>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: PLAIN-CHINESE DECISION MATRIX ==================== -->
+    <section id="section-matrix" class="space-y-6">
+      <!-- Post-Frontier -> Decision Matrix Bridge -->
+      <div class="max-w-4xl rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] px-6 py-4 text-[15.5px] leading-relaxed text-[#3F3B36]">
+        <strong class="text-[#1C1917]">把四块核心拼图收拢成实战武器：</strong>到现在为止，你已经亲手摸透了编排系统的四根支柱——用 6 种阵型划定控制权边界、用质检重试门打破复利误差、用游戏存档状态机守住高危操作，以及用 MCP×A2A 和 Git Worktree 支撑跨团队与长程军团。下面我们把它浓缩成明天回工位就能直接拍板的选型决策表，再带你 30 秒看懂它们落成真实 Python 代码究竟长什么样。
+      </div>
+
+      <div class="max-w-4xl space-y-3">
+        <div class="text-xs ch5-mono uppercase tracking-[0.14em] text-[#78716C]">第五节 · 业务选型指南</div>
+        <h2 class="ch5-serif text-2xl sm:text-[32px] font-bold text-[#1C1917] leading-snug">
+          真实业务该选哪种阵型？一张决策表帮你拍板
+        </h2>
+        <p class="ch5-prose">
+          架构选型不是追捧时髦名词，而是权衡<strong class="text-[#1C1917]">稳不稳、贵不贵、好不好查错</strong>。点击下方 4 个真实工作场景，看看表 5.1 中哪一列会自动亮起成为最优解。
+        </p>
+      </div>
+
+      <!-- 4 Quiet Scenario Selectors -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="matrix-scenario-bar">
+        <button type="button" class="matrix-scenario-btn is-active" data-col="workflow">
+          <div class="text-xs ch5-mono font-semibold text-[#0F766E] mb-1">场景 A · 发票合规审核</div>
+          <div class="text-[13.5px] text-[#3F3B36] leading-snug">规则清晰、每天十万单、要求 2 秒内出稳定结果</div>
+        </button>
+        <button type="button" class="matrix-scenario-btn" data-col="single">
+          <div class="text-xs ch5-mono font-semibold text-[#1D4ED8] mb-1">场景 B · 单项目 Bug 排查</div>
+          <div class="text-[13.5px] text-[#3F3B36] leading-snug">原因未知，但相关文件不多、必须边改边跑单测</div>
+        </button>
+        <button type="button" class="matrix-scenario-btn" data-col="orch">
+          <div class="text-xs ch5-mono font-semibold text-[#6D28D9] mb-1">场景 C · 精读 10 份长财报</div>
+          <div class="text-[13.5px] text-[#3F3B36] leading-snug">材料长达几十万字，单人书桌装不下，需并行摘录</div>
+        </button>
+        <button type="button" class="matrix-scenario-btn" data-col="swarm">
+          <div class="text-xs ch5-mono font-semibold text-[#C2410C] mb-1">场景 D · 大型多模块并行重构</div>
+          <div class="text-[13.5px] text-[#3F3B36] leading-snug">前端/后端/QA 各自文件清晰独立，需跨视角互审</div>
+        </button>
+      </div>
+
+      <!-- Crisp Archival Comparison Table -->
+      <figure class="ch5-figure">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-[14px]">
+            <thead>
+              <tr class="border-b border-[#E6E0D5] bg-[#FAF8F4]">
+                <th class="py-3.5 px-4 font-semibold text-[#57534E] w-36">评估维度</th>
+                <th class="py-3.5 px-4 font-bold text-[#0F766E] matrix-col-highlight" data-matrix-col="workflow">
+                  固定流水线
+                  <div class="text-[11px] font-normal ch5-mono text-[#78716C] mt-0.5">Chain / Route / Parallel</div>
+                </th>
+                <th class="py-3.5 px-4 font-bold text-[#1D4ED8]" data-matrix-col="single">
+                  单兵 Agent + 好工具
+                  <div class="text-[11px] font-normal ch5-mono text-[#78716C] mt-0.5">ReAct / Eval-Optimizer</div>
+                </th>
+                <th class="py-3.5 px-4 font-bold text-[#6D28D9]" data-matrix-col="orch">
+                  项目经理 + 隔离实习生
+                  <div class="text-[11px] font-normal ch5-mono text-[#78716C] mt-0.5">Orchestrator-Workers</div>
+                </th>
+                <th class="py-3.5 px-4 font-bold text-[#C2410C]" data-matrix-col="swarm">
+                  自由协作小队
+                  <div class="text-[11px] font-normal ch5-mono text-[#78716C] mt-0.5">Autonomous Swarm</div>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EFECE6] text-[#3F3B36]">
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-[#57534E]">谁决定下一步</td>
+                <td class="py-3.5 px-4 matrix-col-highlight" data-matrix-col="workflow">工程师提前写死的步骤和质检门</td>
+                <td class="py-3.5 px-4" data-matrix-col="single">单个 AI 在限定步数内自主尝试</td>
+                <td class="py-3.5 px-4" data-matrix-col="orch">主控动态拆任务，子代理独立完成</td>
+                <td class="py-3.5 px-4" data-matrix-col="swarm">多个 AI 通过共享看板自由协调</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-[#57534E]">书桌（上下文）管理</td>
+                <td class="py-3.5 px-4 matrix-col-highlight" data-matrix-col="workflow">每一步只递必要字段，极干净</td>
+                <td class="py-3.5 px-4" data-matrix-col="single">共用一张书桌，超长任务会堆杂物</td>
+                <td class="py-3.5 px-4" data-matrix-col="orch"><strong>独立隔间物理隔离</strong>，只上交短摘要</td>
+                <td class="py-3.5 px-4" data-matrix-col="swarm">各用独立书桌 + 黑板同步关键结论</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-[#57534E]">大致账单倍率</td>
+                <td class="py-3.5 px-4 ch5-mono font-semibold text-[#0F766E] matrix-col-highlight" data-matrix-col="workflow">1× – 3×</td>
+                <td class="py-3.5 px-4 ch5-mono font-semibold text-[#1D4ED8]" data-matrix-col="single">2× – 6×</td>
+                <td class="py-3.5 px-4 ch5-mono font-semibold text-[#6D28D9]" data-matrix-col="orch">4× – 10×</td>
+                <td class="py-3.5 px-4 ch5-mono font-semibold text-[#C2410C]" data-matrix-col="swarm">6× – 15×+</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-[#57534E]">出问题好不好查</td>
+                <td class="py-3.5 px-4 matrix-col-highlight" data-matrix-col="workflow">极容易：每一站都能单独跑评测</td>
+                <td class="py-3.5 px-4" data-matrix-col="single">较容易：顺着一条轨迹往回翻即可</td>
+                <td class="py-3.5 px-4" data-matrix-col="orch">中等：需看树状分叉日志</td>
+                <td class="py-3.5 px-4" data-matrix-col="swarm">困难：多方并发互动，复现难度高</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-[#57534E]">最常见的翻车姿势</td>
+                <td class="py-3.5 px-4 matrix-col-highlight" data-matrix-col="workflow">遇到预料之外的长尾问题显得僵化</td>
+                <td class="py-3.5 px-4" data-matrix-col="single">工具塞太多认错、日志塞爆窗口</td>
+                <td class="py-3.5 px-4" data-matrix-col="orch">任务切太碎，导致摘要丢失关键细节</td>
+                <td class="py-3.5 px-4" data-matrix-col="swarm">礼貌寒暄死循环、传话失真、账单爆炸</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="matrix-verdict" class="px-5 py-3.5 bg-[#EFF6FF] border-t border-[#BFDBFE] text-[14px] text-[#1E3A8A] leading-relaxed">
+          <strong>拍板建议（场景 A · 发票合规审核）：</strong>规则明确、并发极高且要求稳定，直接上「前台分诊 + 固定顺序链 + 确定性规则门」就能做到 99% 以上稳妥交付；强上自主多智能体只会平白增加延迟和随机出错。
+        </div>
+        <figcaption class="ch5-figcaption">
+          <span class="ch5-fig-num">表 5.1</span>
+          四类核心编排范式的工程权衡矩阵。记住黄金顺序：先试固定流水线 → 搞不定再上单兵 Agent → 只有单兵书桌装不下或需要并行搜索时，才升级主从隔离或协作小队。
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== SECTION 6: ANNOTATED PYTHON CODE FOR NON-CS ==================== -->
+    <section id="section-code" class="space-y-6 max-w-5xl mx-auto">
+      <div class="max-w-3xl space-y-3">
+        <div class="text-xs ch5-mono uppercase tracking-[0.14em] text-[#78716C]">第六节 · 看懂真实生产代码</div>
+        <h2 class="ch5-serif text-2xl sm:text-[32px] font-bold text-[#1C1917] leading-snug">
+          非科班也能 30 秒看懂的两段核心编排骨架
+        </h2>
+        <p class="ch5-prose">
+          你不需要背下这些 Python 语法。我们先把每段代码压缩成 3 句大白话，再在代码右侧逐行贴上中文翻译——看完你会发现，所谓高深框架底层其实非常朴素。
+        </p>
+      </div>
+
+      <div class="ch5-figure">
+        <!-- Quiet Code Tabs -->
+        <div class="flex items-center justify-between border-b border-[#E6E0D5] bg-[#FAF8F4] px-3">
+          <div class="flex items-center">
+            <button type="button" class="code-tab-btn is-active px-4 py-3 text-[13.5px]" data-code-tab="stategraph">
+              1. 带存档与审批的状态机（state_graph.py）
+            </button>
+            <button type="button" class="code-tab-btn px-4 py-3 text-[13.5px]" data-code-tab="orchestrator">
+              2. 项目经理派发隔离实习生（orchestrator.py）
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Durable StateGraph -->
+        <div id="code-pane-stategraph">
+          <div class="px-6 py-4 bg-[#F3EFE7] border-b border-[#E6E0D5] text-[14.5px] leading-relaxed text-[#3F3B36] space-y-1.5">
+            <div class="font-semibold text-[#1C1917]">非科班 30 秒看懂这段代码在干嘛：</div>
+            <p>① <strong>定义“存档本”（SQLAgentState）</strong>：规定好每一步要把哪些数据记进存档，比如草稿 SQL、预估影响行数、审核意见。</p>
+            <p>② <strong>写一道死规矩门禁（policy_gate）</strong>：纯代码检查——只有影响行数 ≤ 500 且带了租户限制条件才放行，否则打回重写。</p>
+            <p>③ <strong>设置“进 Boss 房前自动暂停”（interrupt_before）</strong>：告诉引擎在真正改库之前自动把进度存进数据库并停下来等老板签字。</p>
+          </div>
+          <div class="code-block code-annotated" style="border:0;border-radius:0;">
+            <div class="code-block-header">
+              <span>state_graph_durable.py · 显式状态机 + 数据库存档 + 人工审批中断</span>
+            </div>
+            <pre><code>from typing import Literal, TypedDict
+from langgraph.graph import StateGraph, END
+from langgraph.checkpoint.postgres import PostgresSaver
+
+# ① 定义“游戏存档本”：整个流程里所有需要记住的字段都在这
+class SQLAgentState(TypedDict):
+    thread_id: str          # 这次任务的唯一工单号（用来找回存档）
+    user_request: str       # 用户原本的需求
+    draft_sql: str          # AI 刚起草好的数据库修改语句
+    estimated_rows: int     # 提前模拟估算会改动多少行数据
+    retry_count: int        # 已经被打回重写了几次（防止死循环）
+
+# ② 站点 A：让 AI 起草 SQL 语句
+def draft_sql_node(state: SQLAgentState) -> dict:
+    sql, est_rows = llm_generate_sql(state["user_request"])
+    # 只返回有变化的新字段，引擎会自动合并进最新存档
+    return {"draft_sql": sql, "estimated_rows": est_rows}
+
+# ③ 确定性“质检门”：纯代码拍板，绝不把风控托付给 AI 的心情
+def policy_gate(state: SQLAgentState) -> Literal["execute_write", "draft_sql", "abort"]:
+    # 只要影响行数安全，并且带了租户隔离条件，就放行去下一关
+    if state["estimated_rows"] &lt;= 500 and "WHERE tenant_id" in state["draft_sql"]:
+        return "execute_write"
+    # 如果连改 3 次还不合格，果断终止，绝不白烧钱
+    if state["retry_count"] &gt;= 3:
+        return "abort"
+    # 否则打回“起草站点”重新写
+    return "draft_sql"
+
+# ④ 站点 B：真正执行改库（必须带幂等键，防止断网重试改两遍）
+def execute_write_node(state: SQLAgentState) -> dict:
+    db.execute_safely(state["draft_sql"], idempotency_key=state["thread_id"])
+    return {}
+
+# ⑤ 把站点连成地图，并装上“自动存档器”与“改库前自动暂停”
+builder = StateGraph(SQLAgentState)
+builder.add_node("draft_sql", draft_sql_node)
+builder.add_node("execute_write", execute_write_node)
+builder.set_entry_point("draft_sql")
+builder.add_conditional_edges("draft_sql", policy_gate)
+builder.add_edge("execute_write", END)
+
+with PostgresSaver.from_conn_string(DATABASE_URL) as checkpointer:
+    app = builder.compile(
+        checkpointer=checkpointer,          # 每走完一关自动存进 Postgres 数据库
+        interrupt_before=["execute_write"], # 关键！真正改库前强制暂停等人工批准
+    )
+    cfg = {"configurable": {"thread_id": "tx_8941_acme"}}
+    app.invoke({"thread_id": "tx_8941_acme", "user_request": "升级套餐", "retry_count": 0}, cfg)
+    # 老板审批通过（甚至手动改了草稿）后，隔天也能用同一工单号无缝接着跑：
+    # app.update_state(cfg, {"draft_sql": safe_sql})
+    # app.invoke(None, cfg)</code></pre>
+          </div>
+        </div>
+
+        <!-- Tab 2: Orchestrator-Workers -->
+        <div id="code-pane-orchestrator" class="hidden">
+          <div class="px-6 py-4 bg-[#F3EFE7] border-b border-[#E6E0D5] text-[14.5px] leading-relaxed text-[#3F3B36] space-y-1.5">
+            <div class="font-semibold text-[#1C1917]">非科班 30 秒看懂这段代码在干嘛：</div>
+            <p>① <strong>规定“汇报便签模板”（WorkerBrief）</strong>：强制要求实习生最后只能交回“一句话结论 + 最多 5 条证据”，不准把几万字原文件塞回给老板。</p>
+            <p>② <strong>开一间独立空房间（local_messages = [...]）</strong>：每个实习生从零开始读自己的文件，干完活房间直接清空，彻底实现<strong class="text-[#6D28D9]">上下文隔离</strong>。</p>
+            <p>③ <strong>同时派发任务（asyncio.gather）</strong>：几个实习生同时开工，总等待时间取决于最慢的那位，而不是所有人耗时相加。</p>
+          </div>
+          <div class="code-block code-annotated" style="border:0;border-radius:0;">
+            <div class="code-block-header">
+              <span>orchestrator_workers.py · OpenAI SDK 并发派发子代理 + 严格上下文隔离</span>
+            </div>
+            <pre><code>import asyncio
+from openai import AsyncOpenAI
+from pydantic import BaseModel, Field
+
+# 通用 OpenAI 兼容客户端（改一行 base_url 即可无缝切 DeepSeek / 通义千问 Qwen / 本地 vLLM）
+client = AsyncOpenAI()  # 如切国产或自建模型：AsyncOpenAI(base_url="https://api.deepseek.com/v1", api_key=...)
+
+# ① 规定实习生最终只能上交一张精炼“汇报便签”（约 200 字），不准夹带海量原始日志
+class WorkerBrief(BaseModel):
+    topic: str
+    verdict: str = Field(description="一句话核心结论")
+    key_evidence: list[str] = Field(max_length=5, description="最多 5 条带出处的硬证据")
+
+# ② 每个子代理在自己的独立房间里干活
+async def run_isolated_worker(topic: str, raw_docs: str) -> WorkerBrief:
+    # 关键！新建一个完全干净的局部对话列表（独立书桌），不继承主控的历史包袱
+    local_messages = [
+        {"role": "system", "content": f"你是专注核查「{topic}」的隔离审计员，只输出结构化关键证据。"},
+        {"role": "user", "content": f"请深度阅读以下原始资料并填写汇报便签：\n{raw_docs}"},
+    ]
+    # 实习生在独立窗口里消化几万字脏数据，但通过 response_format 强制收敛为轻量 WorkerBrief
+    resp = await client.beta.chat.completions.parse(
+        model="gpt-6-luna",           # 轻量高性价比子代理模型，适合高并发探索
+        messages=local_messages,
+        response_format=WorkerBrief,  # 严格约束输出结构，杜绝废话泄漏回主控
+    )
+    return resp.choices[0].message.parsed
+
+# ③ 项目经理统筹全局：先拆任务 → 再并发派出实习生 → 最后看便签写总报告
+async def orchestrate_audit(overview: str) -> str:
+    # 第一步：项目经理根据任务动态决定要派哪几个方向（比如安全、财务、法务）
+    subtasks = await plan_subtasks(overview)
+
+    # 第二步：asyncio.gather 让所有实习生“同时开工”，大幅压缩用户等待时间
+    briefs = await asyncio.gather(
+        *(run_isolated_worker(t.topic, t.raw_docs) for t in subtasks)
+    )
+
+    # 第三步：项目经理的书桌上只躺着几张干干净净的便签（总计不到 1,500 字），汇总质量极高
+    return await write_final_report(briefs)</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 7: INTERVIEW MASTERY ==================== -->
+    <section id="section-interview" class="space-y-6 max-w-4xl mx-auto">
+      <div class="space-y-3">
+        <div class="text-xs ch5-mono uppercase tracking-[0.14em] text-[#78716C]">第七节 · 面试高分拆解</div>
+        <h2 class="ch5-serif text-2xl sm:text-[32px] font-bold text-[#1C1917] leading-snug">
+          AI 应用与 Agent 工程师面试：5 道必考编排题
+        </h2>
+        <p class="ch5-prose">
+          每一道题都按「先用一句人话点透本质 → 再按工程师视角分层展开 → 最后防住面试官追问」来组织。点开卡片自测你的表达是否扎实。
+        </p>
+      </div>
+
+      <div class="space-y-3.5">
+        <!-- Q1 -->
+        <div class="interview-card">
+          <button type="button" class="interview-trigger">
+            <span class="interview-badge">第 1 题 · 架构选型</span>
+            <span class="interview-q">Workflow（工作流）和 Agent（智能体）的本质区别是什么？为什么大厂都强调“能用 Workflow 就别上 Agent”？</span>
+            <span class="interview-chevron">▾</span>
+          </button>
+          <div class="interview-body">
+            <div class="space-y-3.5 text-[15.5px] leading-relaxed text-[#3F3B36]">
+              <p><strong class="text-[#1D4ED8]">一句人话直击本质：</strong>区别在于<strong class="text-[#1C1917]">「下一步干什么」的控制权在谁手里</strong>——Workflow 是人提前画死路线图，AI 只当其中的语义零件；Agent 是 AI 自己看现场反馈决定走几步、调什么工具。</p>
+              <ul class="list-disc pl-5 space-y-2">
+                <li><strong>账单与速度可预测：</strong>Workflow 每单调用几次模型上线前就能算清；自主 Agent 遇到意外报错可能空转十几轮，把延迟和成本打穿。</li>
+                <li><strong>好测、好修：</strong>Workflow 可以对“分诊准不准”“抽取全不全”分别做离线自动考卷（<span class="term" data-term="eval" data-tip="自动化评测集：像给 AI 出的一套标准考卷，每次改完提示词或换模型都跑一遍，防止改好一个地方弄坏另一个地方。">Evals</span>）；开放式 Agent 的排查难度高一个数量级。</li>
+                <li><strong>正确演进路线：</strong>先用“单次调用 + 查资料”跑通基线 → 再拆成固定流水线/分诊/并发 → 只有当任务步骤数真的无法预知（例如修未知代码 Bug、开放式深度调研）时，才升级为有步数上限的自主 Agent。</li>
+              </ul>
+              <div class="rounded-lg bg-[#F3EFE7] border border-[#E6E0D5] p-3.5 text-[14px]">
+                <strong class="text-[#B45309]">面试官追问防御：</strong>“那业务规则总变，Workflow 会不会改起来很累？” → 答：采用<strong>外刚内柔的混合架构</strong>！把权限校验、路由分流、写库审批留在确定的外层状态机里，只在真正需要灵活探索的局部站点嵌入一个最多跑 5 步的微型 Agent。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="interview-card">
+          <button type="button" class="interview-trigger">
+            <span class="interview-badge">第 2 题 · 多智能体真相</span>
+            <span class="interview-q">为什么很多团队把单 Agent 拆成 Multi-Agent 后效果反而更差？多智能体真正成立的前提是什么？</span>
+            <span class="interview-chevron">▾</span>
+          </button>
+          <div class="interview-body">
+            <div class="space-y-3.5 text-[15.5px] leading-relaxed text-[#3F3B36]">
+              <p><strong class="text-[#1D4ED8]">一句人话直击本质：</strong>失败的多智能体大多在玩<strong class="text-[#C2410C]">“过家家式角色扮演”</strong>（产品经理和程序员群聊），每次交接都在掉信息，属于人为制造了传话筒失真。</p>
+              <ul class="list-disc pl-5 space-y-2">
+                <li><strong>为什么往往更差？</strong>① 隐含前提在移交时丢失（Agent A 知道为什么不能动某张表，没写进交接摘要，Agent B 接手直接踩坑）；② 强耦合任务拆分后合并冲突不断；③ 协调废话让 Token 账单暴涨 4×–15×。</li>
+                <li><strong>Multi-Agent 真正胜出的 3 个硬前提：</strong>
+                  <ol class="list-decimal pl-5 mt-1.5 space-y-1">
+                    <li><strong>上下文隔离（Context Isolation）：</strong>子任务要翻海量脏日志或长文档，隔离在子代理房间里消化，只带回几百字结论保护主大脑。</li>
+                    <li><strong>天然可并行的宽面探索：</strong>例如同时调研 5 个行业方向或同时审计 3 个独立代码模块，把等待时间从相加压缩到取最大值。</li>
+                    <li><strong>异构权限与模型分级：</strong>查资料的子代理用便宜快模型 + 只读权限，把关验收的独立评审员用强推理模型，兼顾安全、成本与跳出作者盲区。</li>
+                  </ol>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="interview-card">
+          <button type="button" class="interview-trigger">
+            <span class="interview-badge">第 3 题 · 可靠性数学</span>
+            <span class="interview-q">一条 15 步的 Agent 流程，单步准确率 95%，整体成功率大概是多少？工程上如何系统性地打破复利误差？</span>
+            <span class="interview-chevron">▾</span>
+          </button>
+          <div class="interview-body">
+            <div class="space-y-3.5 text-[15.5px] leading-relaxed text-[#3F3B36]">
+              <p><strong class="text-[#1D4ED8]">先算清账：</strong>$0.95^{15} \approx 46.3\%$（20 步更低至 $35.8\%$），意味着超过一半用户请求会半路失败。</p>
+              <p><strong>打破多米诺骨牌魔咒的四把手术刀：</strong></p>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li><strong>1. 减少步数 $N$（把碎工具合并成粗粒度工具）：</strong>如果 4 个零散操作永远成套出现，直接封装成 1 个原子工具，把指数 $N$ 从 15 砍到 6，成功率立竿见影暴涨。</li>
+                <li><strong>2. 确定性代码卸载：</strong>算账、日期换算、排序、正则抽取全部交给传统确定性代码（准确率 100%），绝不让概率模型干确定性的活。</li>
+                <li><strong>3. 挂载独立 Verifier + 局部重试：</strong>用 Schema 校验、单测或沙箱预演（Dry-Run）捕获错误并局部重试 1 次，单步有效可靠性从 $95\%$ 跃升至 $1 - 0.05^2 = 99.75\%$，15 步端到端成功率直接冲到 $96.3\%$！</li>
+                <li><strong>4. 失败降级与人工兜底：</strong>对置信度低或连续重试失败的分支走清晰降级，而不是输出似是而非的幻觉。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="interview-card">
+          <button type="button" class="interview-trigger">
+            <span class="interview-badge">第 4 题 · 生产持久化</span>
+            <span class="interview-q">如果 Agent 涉及改数据库、发钱等高危动作，或者流程要跑十几分钟，怎么设计持久化状态机与人工审批？</span>
+            <span class="interview-chevron">▾</span>
+          </button>
+          <div class="interview-body">
+            <div class="space-y-3.5 text-[15.5px] leading-relaxed text-[#3F3B36]">
+              <p><strong class="text-[#1D4ED8]">一句人话直击本质：</strong>绝不能把进度放内存里裸奔，必须把整个任务做成<strong class="text-[#1C1917]">「按工单号每步落盘存档 + 高危前自动暂停 + 写操作带防重键」</strong>的持久化状态机。</p>
+              <ul class="list-disc pl-5 space-y-2">
+                <li><strong>1. 每步落盘 Checkpointer：</strong>每个站点跑完就把完整状态写入数据库；哪怕服务器半路重启，新节点按 <code class="ch5-mono">thread_id</code> 读最新存档无缝接着跑，前面烧过的 Token 绝不白费。</li>
+                <li><strong>2. 风险分级与声明式暂停：</strong>只读查询自动放行；写库/打款/删文件配置 <code class="ch5-mono">interrupt_before</code>，执行前释放算力挂起，向审批人推送“将要执行的语句 + 预估影响行数”。</li>
+                <li><strong>3. 人工可改稿、可回滚：</strong>允许审批人在恢复前直接修补存档 JSON（比如补全 <code class="ch5-mono">LIMIT</code>），或写清驳回意见让状态机时间旅行回滚到起草站点重写。</li>
+                <li><strong>4. 外部写操作必须幂等：</strong>每个高危工具调用绑定唯一 <code class="ch5-mono">idempotency_key</code>，彻底杜绝因网络超时重试导致的“重复扣款/重复发消息”。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 (V3 Frontier) -->
+        <div class="interview-card">
+          <button type="button" class="interview-trigger">
+            <span class="interview-badge">第 5 题 · 前沿协议与并行隔离</span>
+            <span class="interview-q">MCP、内部 Subagent 和 A2A 协议的架构边界怎么划？多个 Coding Agent 并行改同一个代码库时如何避免文件覆盖冲突？</span>
+            <span class="interview-chevron">▾</span>
+          </button>
+          <div class="interview-body">
+            <div class="space-y-3.5 text-[15.5px] leading-relaxed text-[#3F3B36]">
+              <p><strong class="text-[#1D4ED8]">一句人话直击本质：</strong><strong>MCP 是纵向插工具（USB-C），Subagent 是同一系统内部开隔间分治，A2A 是横向跨团队黑盒派单</strong>；而并行改代码不打架，靠的是“物理工作树隔离 + 文件归属互斥 + 独立验收”。</p>
+              <ul class="list-disc pl-5 space-y-2">
+                <li><strong>协议边界怎么答得干脆利落：</strong>① 连接数据库、GitHub、内部 REST API 这类无自主推理的被动能力 → 一律用 <strong>MCP</strong>；② 同一个应用内要并发搜几十个文件、怕把主窗口塞爆 → 用内部 <strong>Orchestrator + Subagent</strong>（共享信任域，隔离上下文）；③ 跨部门/跨公司、用不同框架写的自治 Agent 协作且不能暴露内部提示词与私有工具 → 用 <strong>A2A</strong>（通过 <code class="ch5-mono">Agent Card</code> 发现能力 + 异步任务状态机交付 Artifact）。</li>
+                <li><strong>Coding Swarm 防覆盖冲突的 4 条生产铁律：</strong>
+                  <ol class="list-decimal pl-5 mt-1.5 space-y-1">
+                    <li><strong>独立 <code class="ch5-mono">git worktree</code> / 分支工作空间：</strong>每个作者 Agent 在独立文件夹和独立分支里改代码、跑编译，杜绝共享目录互相踩踏。</li>
+                    <li><strong>先锁公共契约 + 显式文件所有权：</strong>协调者先确定共享接口定义，再把文件/目录互斥分配给不同作者（例如 A 只动 <code class="ch5-mono">auth/</code>、B 只动 <code class="ch5-mono">api/</code>）。</li>
+                    <li><strong>作者与 Verifier 分离：</strong>验收者只读不写，负责运行单测和浏览器检查，发现缺陷指明文件行号退回给原作者修。</li>
+                    <li><strong>看门狗与预算熔断：</strong>对长程后台任务配置停滞监控（Stall Monitor）与最大步数/美元上限，防止死循环烧穿账单。</li>
+                  </ol>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 8: INTERACTIVE QUIZZES ==================== -->
+    <section id="section-quiz" class="space-y-6 max-w-4xl mx-auto">
+      <div class="space-y-2">
+        <div class="text-xs ch5-mono uppercase tracking-[0.14em] text-[#78716C]">第八节 · 随堂自测</div>
+        <h2 class="ch5-serif text-2xl sm:text-[30px] font-bold text-[#1C1917]">4 道小测，检验你的编排直觉</h2>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Quiz 1 -->
+        <div class="quiz-block" data-quiz-id="ch5-q1">
+          <div class="quiz-question">
+            1. 某串行 AI 流程有 10 个前后依赖的步骤，当前每步准确率 90%（10 步全对概率只有约 34.9%）。如果不换模型，只是给每一步装上“可靠的自动质检仪 + 出错当场重做 1 次”，单步有效准确率与 10 步整体成功率大约会变成多少？
+          </div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" data-correct="false">A. 单步约 95%，整体约 59.9%</button>
+            <button type="button" class="quiz-opt" data-correct="true">B. 单步约 99%（1 − 0.1²），整体跃升至约 90.4%（0.99¹⁰）</button>
+            <button type="button" class="quiz-opt" data-correct="false">C. 单步还是 90%，只是耗时翻倍</button>
+            <button type="button" class="quiz-opt" data-correct="false">D. 单步 99.9%，整体 99.0%</button>
+          </div>
+          <div class="quiz-feedback">
+            <strong>解析：</strong>单次失败概率是 <code>10%</code>（0.10）。装上能查出毛病的质检门并允许独立重试 1 次后，连续两次都刚好犯错的概率降到了 <code>0.10 × 0.10 = 1%</code>，因此单步有效准确率跃升到 <code>99%</code>，连走 10 步的端到端成功率直接从 34.9% 暴涨到 <code>0.99<sup>10</sup> ≈ 90.4%</code>！
+          </div>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-block" data-quiz-id="ch5-q2">
+          <div class="quiz-question">
+            2. 在需要同时研读十几份长财报或大型代码库排查的任务中，「项目经理 + 隔离实习生（Orchestrator-Workers）」相比“把所有文件全塞进一个超长对话框”的最大工程优势是什么？
+          </div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" data-correct="false">A. 能让多个 AI 聊天解闷，从而大幅减少总 Token 费用</button>
+            <button type="button" class="quiz-opt" data-correct="false">B. 可以省掉所有确定性代码检查和人工复核</button>
+            <button type="button" class="quiz-opt" data-correct="true">C. 实现物理级的「上下文隔离」与并发加速：子代理在独立房间消化海量原文，只向上级汇报精炼摘要，避免主大脑发生上下文腐烂</button>
+            <button type="button" class="quiz-opt" data-correct="false">D. 能 100% 消除跨 Agent 交接时的信息损耗</button>
+          </div>
+          <div class="quiz-feedback">
+            <strong>解析：</strong>多智能体通常会<strong>增加</strong>总 Token 费用，交接也并非零损耗；它真正不可替代的价值是把几万字的搜索噪音关进子代理的“独立房间”，并让多路调查同时推进、缩短等待时间。
+          </div>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-block" data-quiz-id="ch5-q3">
+          <div class="quiz-question">
+            3. 你负责重构一个日均 50 万次咨询的电商客服系统：70% 是简单的退换货政策问答，20% 需要查订单物流排障，10% 是超过 500 元的高危退款申请。最稳妥、省钱的生产架构是哪一种？
+          </div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" data-correct="false">A. 搭 6 个去中心化 Swarm 智能体，每笔咨询都在共享看板上讨论一轮再回复</button>
+            <button type="button" class="quiz-opt" data-correct="true">B. 入口先做「前台分诊（Routing）」：70% 简单问答走廉价快模型+知识库，20% 排障走单兵 Agent+只读工具，10% 大额退款走带存档的状态机 + 人工审批闸门</button>
+            <button type="button" class="quiz-opt" data-correct="false">C. 全部流量统一打给最贵的旗舰推理模型，用一个 8000 字巨型提示词包办一切</button>
+            <button type="button" class="quiz-opt" data-correct="false">D. 取消人工审批，直接让另一个评审 AI 自己批准超过 500 元的打款</button>
+          </div>
+          <div class="quiz-feedback">
+            <strong>解析：</strong>完美践行“从最简单的确定性模式起步”：用分诊台把 70% 简单流量低成本秒回，中度复杂排障交给单兵 Agent，真正动钱的高危操作交由可恢复状态机挂起等人工批准。
+          </div>
+        </div>
+
+        <!-- Quiz 4 (V3 Frontier) -->
+        <div class="quiz-block" data-quiz-id="ch5-q4">
+          <div class="quiz-question">
+            4. 你们团队想让 3 个编程 Agent 并行重构一个大型 Web 项目（分别负责登录鉴权、订单接口、前端页面），并且完成后需要跨部门请求法务部的独立合规审核 Agent 出一份审计报告。以下哪种组合最符合 2025–2026 生产工程最佳实践？
+          </div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" data-correct="false">A. 让 3 个编程 Agent 共用同一个本地目录同时改文件，再把法务部私有数据库密码直接通过 MCP 配给前端 Agent</button>
+            <button type="button" class="quiz-opt" data-correct="true">B. 3 个编程 Agent 各自独占独立 git worktree 与互斥文件目录，经独立 Verifier 验收合入；跨部门对接法务 Agent 采用 A2A 异步派单，互不暴露私有工具</button>
+            <button type="button" class="quiz-opt" data-correct="false">C. 彻底抛弃 MCP，把读写文件和跑测试也全部改造成独立的 A2A 远端 Agent</button>
+            <button type="button" class="quiz-opt" data-correct="false">D. 不设预算上限和停滞监控，让 3 个编程 Agent 自由互相覆盖代码直到全部测试碰巧通过</button>
+          </div>
+          <div class="quiz-feedback">
+            <strong>解析：</strong>记住正交分工：同一仓库并行开发靠 <code>git worktree + 文件所有权 + 独立 Verifier</code> 防覆盖冲突；本地确定性工具调用继续走 <code>MCP</code>；而跨部门独立黑盒 Agent 协作采用 <code>A2A</code> 协议传递任务与产物，完美守住权限边界。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter Footer Navigation (populated by AI_COURSE.initPage) -->
+    <div id="chapter-footer-nav" class="max-w-4xl mx-auto"></div>
+  </main>
+
+  <!-- Shared Runtime Scripts (exact contract) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tweakpane@3.1.10/dist/tweakpane.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="../assets/scrolly-core.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. FIGURE 5.1: D3 LIVE MORPHING TOPOLOGY ON CRISP ARCHIVAL PAPER
+         ========================================================================= */
+      function initTopologyScrolly() {
+        const svgEl = document.getElementById('topology-svg');
+        const wrapEl = document.getElementById('topology-canvas-wrap');
+        const tooltipEl = document.getElementById('topo-tooltip');
+        if (!svgEl || !window.d3) return;
+
+        const d3 = window.d3;
+        const svg = d3.select(svgEl);
+        const W = 820;
+        const H = 450;
+
+        // Restrained Scientific Print Pigment Palette (Light Archival Paper)
+        const pigments = {
+          cobalt:    { stroke: '#1D4ED8', fill: '#EFF6FF', text: '#1E3A8A' },
+          teal:      { stroke: '#0F766E', fill: '#F0FDFA', text: '#115E59' },
+          ochre:     { stroke: '#B45309', fill: '#FFFBEB', text: '#92400E' },
+          plum:      { stroke: '#6D28D9', fill: '#F5F3FF', text: '#5B21B6' },
+          vermilion: { stroke: '#C2410C', fill: '#FEF2F2', text: '#9A3412' },
+          ink:       { stroke: '#57534E', fill: '#FAF8F4', text: '#1C1917' }
+        };
+
+        const defs = svg.append('defs');
+
+        // Fine archival dot grid
+        const dotPattern = defs.append('pattern')
+          .attr('id', 'archival-dots')
+          .attr('width', 24)
+          .attr('height', 24)
+          .attr('patternUnits', 'userSpaceOnUse');
+        dotPattern.append('circle')
+          .attr('cx', 12).attr('cy', 12).attr('r', 0.9)
+          .attr('fill', '#DED7CA');
+
+        // Crisp vector arrowheads per pigment
+        Object.entries(pigments).forEach(([key, pal]) => {
+          defs.append('marker')
+            .attr('id', `arrow-${key}`)
+            .attr('viewBox', '0 0 10 10')
+            .attr('refX', 8.8)
+            .attr('refY', 5)
+            .attr('markerWidth', 6)
+            .attr('markerHeight', 6)
+            .attr('orient', 'auto-start-reverse')
+            .append('path')
+            .attr('d', 'M 0 1.3 L 9.5 5 L 0 8.7 z')
+            .attr('fill', pal.stroke);
+        });
+
+        svg.append('rect')
+          .attr('width', W)
+          .attr('height', H)
+          .attr('fill', 'url(#archival-dots)');
+
+        const layerFrames = svg.append('g');
+        const layerEdges = svg.append('g');
+        const layerPulses = svg.append('g');
+        const layerNodes = svg.append('g');
+        const layerLabels = svg.append('g');
+
+        const PATTERNS = [
+          {
+            idx: 0,
+            numLabel: '图 5.1 · 01/06',
+            numColor: '#0F766E',
+            title: '顺序流水线 + 质检门（Prompt Chaining）',
+            det: 92, auto: 8,
+            graphType: '线性无环',
+            cost: '1.5×–2.5×',
+            guidance: '把鼠标悬停在菱形「质检门」上查看它如何零成本拦截残次品；再点「02 分诊」看流量如何按难度分流。',
+            frames: [],
+            nodes: [
+              { id: 'in',   x: 78,  y: 225, r: 28, pal: 'ink',    label: '输入',   sub: '原始需求',   tier: '任务入口', desc: '用户的原始任务和上下文参数，准备进入固定工序。' },
+              { id: 'n1',   x: 228, y: 225, r: 35, pal: 'cobalt', label: '步骤 1', sub: '起草提纲',   tier: '轻量/均衡模型', desc: '只负责把模糊意图拆成结构化大纲，极大降低单步出错率。' },
+              { id: 'gate', x: 392, y: 225, r: 31, pal: 'teal',   shape: 'diamond', label: '质检门', sub: '代码核验', tier: '纯代码 · 零费用', desc: '不花一分钱 Token 的确定性检查（字段必填、字数、语法）。不合格立刻打回上一步重做。' },
+              { id: 'n2',   x: 556, y: 225, r: 35, pal: 'cobalt', label: '步骤 2', sub: '精写正文',   tier: '主力生成模型', desc: '基于已通过质检的大纲专注写好正文，输出极其稳定。' },
+              { id: 'out',  x: 730, y: 225, r: 28, pal: 'teal',   label: '交付',   sub: '稳定成品',   tier: '已核验输出', desc: '高度一致、易于自动化回归评测的最终结果。' }
+            ],
+            edges: [
+              { id: 'e0-1', s: 'in', t: 'n1', pal: 'cobalt', curve: 0, speed: 0.45 },
+              { id: 'e0-2', s: 'n1', t: 'gate', pal: 'cobalt', curve: 0, speed: 0.45 },
+              { id: 'e0-r', s: 'gate', t: 'n1', pal: 'ochre', curve: -96, dashed: true, label: '不合格当场重试', speed: 0.28 },
+              { id: 'e0-3', s: 'gate', t: 'n2', pal: 'teal', curve: 0, label: '通过', speed: 0.45 },
+              { id: 'e0-4', s: 'n2', t: 'out', pal: 'teal', curve: 0, speed: 0.45 }
+            ]
+          },
+          {
+            idx: 1,
+            numLabel: '图 5.1 · 02/06',
+            numColor: '#1D4ED8',
+            title: '医院前台分诊台（Routing）',
+            det: 84, auto: 16,
+            graphType: '条件分流',
+            cost: '0.4×–1.8×（省钱）',
+            guidance: '注意三条粗细与颜色不同的通道：70% 简单流量直接走最省钱的快速通道，只有疑难杂症才动用昂贵专家。',
+            frames: [],
+            nodes: [
+              { id: 'in',  x: 82,  y: 225, r: 28, pal: 'ink',       label: '输入',   sub: '混合咨询',   tier: '真实线上流量', desc: '每天涌入的客户提问，简单和困难混杂在一起。' },
+              { id: 'n1',  x: 252, y: 225, r: 35, pal: 'ochre',     shape: 'diamond', label: '分诊台', sub: '极速分类', tier: '轻量小模型 (<150ms)', desc: '像医院导诊台一样毫秒级判断难易度与风险，把流量送到专属通道。' },
+              { id: 'w1',  x: 505, y: 100, r: 34, pal: 'teal',      label: '快诊通道', sub: '便宜快模型', tier: '承接 70% 简单问答', desc: '高频政策、物流查询走低价快模型，成本立省约 85%。' },
+              { id: 'w2',  x: 505, y: 225, r: 34, pal: 'plum',      label: '专家门诊', sub: '旗舰强模型', tier: '承接 20% 疑难排障', desc: '只处理真正需要深度推理和查日志的难题，互不干扰。' },
+              { id: 'w3',  x: 505, y: 350, r: 34, pal: 'vermilion', label: '风控通道', sub: '人工 / 强规则', tier: '承接 10% 资金退款', desc: '涉及真金白银或合规敏感词，强制切到固定审批流或人工客服。' },
+              { id: 'out', x: 726, y: 225, r: 28, pal: 'cobalt',    label: '统一回复', sub: '返回用户',   tier: '规范化响应', desc: '各条赛道独立迭代优化，不会出现“修好客服、搞坏排障”。' }
+            ],
+            edges: [
+              { id: 'e1-0', s: 'in', t: 'n1', pal: 'cobalt', curve: 0, speed: 0.55 },
+              { id: 'e1-1', s: 'n1', t: 'w1', pal: 'teal', curve: -42, label: '简单问答 70%', speed: 0.62 },
+              { id: 'e1-2', s: 'n1', t: 'w2', pal: 'plum', curve: 0, label: '复杂推理 20%', speed: 0.38 },
+              { id: 'e1-3', s: 'n1', t: 'w3', pal: 'vermilion', curve: 42, label: '高危风控 10%', speed: 0.28 },
+              { id: 'e1-4', s: 'w1', t: 'out', pal: 'teal', curve: 38, speed: 0.55 },
+              { id: 'e1-5', s: 'w2', t: 'out', pal: 'plum', curve: 0, speed: 0.38 },
+              { id: 'e1-6', s: 'w3', t: 'out', pal: 'vermilion', curve: -38, speed: 0.28 }
+            ]
+          },
+          {
+            idx: 2,
+            numLabel: '图 5.1 · 03/06',
+            numColor: '#1D4ED8',
+            title: '多位审核员并发分工（Parallelization）',
+            det: 78, auto: 22,
+            graphType: '并发扇出',
+            cost: '3.0×–4.0×',
+            guidance: '观察三条路同时发出的光点：总等待时间约等于“最慢的那一路”，而不是三路相加。适合切分审阅或 3 票多数决。',
+            frames: [],
+            nodes: [
+              { id: 'in',    x: 80,  y: 225, r: 27, pal: 'ink',    label: '输入',   sub: '长合同/代码', tier: '待审材料', desc: '需要从多个独立维度把关的长文本或代码提交。' },
+              { id: 'n1',    x: 222, y: 225, r: 30, pal: 'cobalt', label: '分发器', sub: '同时派发',   tier: '并发代码调度', desc: '纯代码把材料同一毫秒拷贝发给三个独立分支，零串行等待。' },
+              { id: 'w1',    x: 432, y: 98,  r: 34, pal: 'cobalt', label: '审核员 A', sub: '查安全漏洞', tier: '并行分支 #1', desc: '只盯安全越权与注入风险，注意力高度聚焦。' },
+              { id: 'w2',    x: 432, y: 225, r: 34, pal: 'ochre',  label: '审核员 B', sub: '查财务/性能', tier: '并行分支 #2', desc: '专注计算与性能隐患，不被其他检查项分散精力。' },
+              { id: 'w3',    x: 432, y: 352, r: 34, pal: 'plum',   label: '审核员 C', sub: '法务/投票',   tier: '并行分支 #3', desc: '或在投票（Voting）模式下作为独立第三票，2/3 多数决压低误杀。' },
+              { id: 'synth', x: 626, y: 225, r: 34, pal: 'teal',   label: '汇总台', sub: '合并 / 投票', tier: '聚合器', desc: '收齐三路结论做并集汇总或多数决裁定。' },
+              { id: 'out',   x: 748, y: 225, r: 26, pal: 'teal',   label: '报告',   sub: '低延迟交付', tier: '综合结论', desc: '用稍多一点 Token 换来成倍缩短的等待时间。' }
+            ],
+            edges: [
+              { id: 'e2-0', s: 'in', t: 'n1', pal: 'cobalt', curve: 0, speed: 0.55 },
+              { id: 'e2-1', s: 'n1', t: 'w1', pal: 'cobalt', curve: -40, speed: 0.50 },
+              { id: 'e2-2', s: 'n1', t: 'w2', pal: 'ochre', curve: 0, speed: 0.50 },
+              { id: 'e2-3', s: 'n1', t: 'w3', pal: 'plum', curve: 40, speed: 0.50 },
+              { id: 'e2-4', s: 'w1', t: 'synth', pal: 'cobalt', curve: 40, speed: 0.50 },
+              { id: 'e2-5', s: 'w2', t: 'synth', pal: 'ochre', curve: 0, speed: 0.50 },
+              { id: 'e2-6', s: 'w3', t: 'synth', pal: 'plum', curve: -40, speed: 0.50 },
+              { id: 'e2-7', s: 'synth', t: 'out', pal: 'teal', curve: 0, speed: 0.55 }
+            ]
+          },
+          {
+            idx: 3,
+            numLabel: '图 5.1 · 04/06',
+            numColor: '#B45309',
+            title: '写手 + 审稿人打回重写（Evaluator-Optimizer）',
+            det: 60, auto: 40,
+            graphType: '有环迭代',
+            cost: '2.5×–6.0×',
+            guidance: '注意虚线框里的“回头路”：优先用自动单元测试/编译器当审稿人，并务必设死最多重试次数（如 max_iters = 3）。',
+            frames: [
+              { id: 'f-loop', x: 222, y: 78, w: 392, h: 294, color: '#B45309', fill: '#FFFBEB', title: '受限质量闭环 · 最多迭代 3 轮（防止无限空转）' }
+            ],
+            nodes: [
+              { id: 'in',   x: 84,  y: 225, r: 28, pal: 'ink',    label: '输入',   sub: '目标与标准', tier: '需求说明书', desc: '带有明确验收标准的生成或编程任务。' },
+              { id: 'n1',   x: 320, y: 170, r: 38, pal: 'cobalt', label: '写手',   sub: '生成与修订', tier: 'Generator LLM', desc: '产出初稿，并根据每一轮具体报错定点修改，而不是瞎猜。' },
+              { id: 'gate', x: 520, y: 280, r: 37, pal: 'ochre',  shape: 'diamond', label: '审稿人', sub: '单测 / 评审', tier: '客观工具 + 评审官', desc: '运行自动化测试或按明确打分表挑毛病，给出可执行修改建议。' },
+              { id: 'out',  x: 726, y: 225, r: 30, pal: 'teal',   label: '放行',   sub: '验收通过',   tier: '高质量交付', desc: '通过全部检查点（或达到轮次上限）后跳出循环。' }
+            ],
+            edges: [
+              { id: 'e3-0', s: 'in', t: 'n1', pal: 'cobalt', curve: -16, speed: 0.44 },
+              { id: 'e3-1', s: 'n1', t: 'gate', pal: 'cobalt', curve: -54, label: '交稿送审', speed: 0.46 },
+              { id: 'e3-2', s: 'gate', t: 'n1', pal: 'ochre', curve: -62, dashed: true, label: '具体报错 · 打回重写', speed: 0.42 },
+              { id: 'e3-3', s: 'gate', t: 'out', pal: 'teal', curve: 22, label: '全部通过 ✓', speed: 0.45 }
+            ]
+          },
+          {
+            idx: 4,
+            numLabel: '图 5.1 · 05/06',
+            numColor: '#6D28D9',
+            title: '项目经理 + 独立隔间实习生（Orchestrator-Workers）',
+            det: 28, auto: 72,
+            graphType: '动态隔离派生',
+            cost: '4.0×–10.0×',
+            guidance: '看这 3 个虚线「独立隔间」：实习生在里面读完几万字脏数据，但只把 200 字干净摘要交给下游，主脑书桌永不过载！',
+            frames: [
+              { id: 'f-w1', x: 350, y: 38,  w: 214, h: 112, color: '#1D4ED8', fill: '#F8FAFC', title: '独立隔间 #1 · 读 40k 字 → 汇报 200 字' },
+              { id: 'f-w2', x: 350, y: 168, w: 214, h: 112, color: '#6D28D9', fill: '#FAF5FF', title: '独立隔间 #2 · 读 35k 字 → 汇报 180 字' },
+              { id: 'f-w3', x: 350, y: 298, w: 214, h: 112, color: '#0F766E', fill: '#F0FDFA', title: '独立隔间 #3 · 读 50k 字 → 汇报 220 字' }
+            ],
+            nodes: [
+              { id: 'in',    x: 68,  y: 225, r: 25, pal: 'ink',    label: '难题',     sub: '开放目标',   tier: '未知范围任务', desc: '无法提前写死要查哪几个文件的开放式工程或调研任务。' },
+              { id: 'n1',    x: 206, y: 225, r: 38, pal: 'plum',   label: '项目经理', sub: '动态拆解',   tier: 'Orchestrator (极净书桌)', desc: '保持极度清爽的上下文，不亲自翻海量日志，只负责拆分任务和把控全局。' },
+              { id: 'w1',    x: 457, y: 98,  r: 30, pal: 'cobalt', label: '实习生 A', sub: '隔离搜索',   tier: '独立空白窗口', desc: '在自己隔间里翻遍数十个文件，只带回 200 字核心证据，干完即丢弃杂物。' },
+              { id: 'w2',    x: 457, y: 228, r: 30, pal: 'plum',   label: '实习生 B', sub: '隔离分析',   tier: '独立空白窗口', desc: '与 A 互不污染，同步深挖另一条技术模块或财报维度。' },
+              { id: 'w3',    x: 457, y: 358, r: 30, pal: 'teal',   label: '独立质检', sub: '无偏见核查', tier: '独立空白窗口', desc: '没看过前面怎么写的，以全新干净视角专门挑边界错误。' },
+              { id: 'synth', x: 660, y: 225, r: 34, pal: 'teal',   label: '汇总者',   sub: '收便签成稿', tier: '高信噪比合成', desc: '书桌上总共只躺着不到 1,000 字精炼证据，最终成稿质量极高。' },
+              { id: 'out',   x: 770, y: 225, r: 24, pal: 'teal',   label: '成品',     sub: '深度交付',   tier: '综合成果', desc: '既拥有广度深度，又完全免疫“上下文腐烂”。' }
+            ],
+            edges: [
+              { id: 'e4-0', s: 'in', t: 'n1', pal: 'plum', curve: 0, speed: 0.45 },
+              { id: 'e4-1', s: 'n1', t: 'w1', pal: 'cobalt', curve: -44, label: '派发', speed: 0.45 },
+              { id: 'e4-2', s: 'n1', t: 'w2', pal: 'plum', curve: 0, label: '派发', speed: 0.45 },
+              { id: 'e4-3', s: 'n1', t: 'w3', pal: 'teal', curve: 44, label: '派发', speed: 0.45 },
+              { id: 'e4-4', s: 'w1', t: 'synth', pal: 'cobalt', curve: 44, label: '200字便签', speed: 0.50 },
+              { id: 'e4-5', s: 'w2', t: 'synth', pal: 'plum', curve: 0, label: '180字便签', speed: 0.50 },
+              { id: 'e4-6', s: 'w3', t: 'synth', pal: 'teal', curve: -44, label: '220字便签', speed: 0.50 },
+              { id: 'e4-7', s: 'synth', t: 'out', pal: 'teal', curve: 0, speed: 0.50 }
+            ]
+          },
+          {
+            idx: 5,
+            numLabel: '图 5.1 · 06/06',
+            numColor: '#C2410C',
+            title: '自由协作小队与共享黑板（Autonomous Swarm）',
+            det: 5, auto: 95,
+            graphType: '网状自治',
+            cost: '6.0×–15.0×+',
+            guidance: '注意中央「共享黑板」的高频网状交互：自由度最高，但若缺少清晰分工与硬性停止条件，极易变成高价死循环。',
+            frames: [
+              { id: 'f-board', x: 266, y: 158, w: 288, h: 134, color: '#C2410C', fill: '#FEF2F2', title: '共享消息黑板 · 每条废话都会消耗全体 Token' }
+            ],
+            nodes: [
+              { id: 'n1',    x: 185, y: 102, r: 34, pal: 'cobalt',    label: '架构员', sub: '定接口契约', tier: '自治成员 A', desc: '先在黑板上钉死公共约定，减少后面互相扯皮。' },
+              { id: 'w1',    x: 635, y: 102, r: 34, pal: 'plum',      label: '后端员', sub: '独立代码区', tier: '自治成员 B', desc: '拥有独立工作目录，自主认领后端模块并交付。' },
+              { id: 'board', x: 410, y: 225, r: 37, pal: 'vermilion', shape: 'diamond', label: '共享黑板', sub: '接力与同步', tier: 'Handoffs / 看板', desc: '团队同步进度的中枢；若没有精简发帖纪律，所有成员反复读长聊天记录会导致账单爆炸。' },
+              { id: 'w2',    x: 185, y: 348, r: 34, pal: 'ochre',     label: '前端员', sub: '独立代码区', tier: '自治成员 C', desc: '并行开发页面，完成后把接力棒交给独立验收员。' },
+              { id: 'w3',    x: 635, y: 348, r: 34, pal: 'teal',      label: '验收员', sub: '独立抓 Bug', tier: '对抗式 QA', desc: '专门负责挑刺与实测，不达标就通过黑板退回给原作者修复。' }
+            ],
+            edges: [
+              { id: 'e5-1', s: 'n1', t: 'board', pal: 'cobalt', curve: -18, speed: 0.42 },
+              { id: 'e5-2', s: 'board', t: 'w1', pal: 'plum', curve: -18, speed: 0.42 },
+              { id: 'e5-3', s: 'board', t: 'w2', pal: 'ochre', curve: 18, speed: 0.42 },
+              { id: 'e5-4', s: 'w1', t: 'w3', pal: 'teal', curve: 40, label: '交接验收', speed: 0.36 },
+              { id: 'e5-5', s: 'w2', t: 'w3', pal: 'ochre', curve: 32, label: '交接验收', speed: 0.36 },
+              { id: 'e5-6', s: 'w3', t: 'board', pal: 'vermilion', curve: 22, dashed: true, label: '退回返工', speed: 0.38 },
+              { id: 'e5-7', s: 'n1', t: 'w1', pal: 'cobalt', curve: -34, dashed: true, label: '契约对齐', speed: 0.30 }
+            ]
+          }
+        ];
+
+        let currentStep = -1;
+        let pulseParticles = [];
+
+        function computeEdgePath(e, nodeMap) {
+          const s = nodeMap.get(e.s);
+          const t = nodeMap.get(e.t);
+          if (!s || !t) return 'M 0 0 L 0 0';
+          const dx = t.x - s.x;
+          const dy = t.y - s.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const ux = dx / dist;
+          const uy = dy / dist;
+          const padS = (s.r || 30) + 6;
+          const padT = (t.r || 30) + 10;
+          const sx = s.x + ux * padS;
+          const sy = s.y + uy * padS;
+          const tx = t.x - ux * padT;
+          const ty = t.y - uy * padT;
+
+          if (!e.curve) {
+            return `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+          }
+          const mx = (sx + tx) / 2;
+          const my = (sy + ty) / 2;
+          const cx = mx + (-uy) * e.curve;
+          const cy = my + ux * e.curve;
+          return `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+        }
+
+        function computeEdgeLabelPos(e, nodeMap) {
+          const s = nodeMap.get(e.s);
+          const t = nodeMap.get(e.t);
+          if (!s || !t) return { x: 0, y: 0 };
+          const dx = t.x - s.x;
+          const dy = t.y - s.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const nx = -(dy / dist);
+          const ny = dx / dist;
+          const mx = (s.x + t.x) / 2;
+          const my = (s.y + t.y) / 2;
+          const offset = (e.curve || 0) * 0.56 + (e.curve ? (e.curve > 0 ? 13 : -13) : -14);
+          return { x: mx + nx * offset, y: my + ny * offset };
+        }
+
+        function showTooltip(event, d) {
+          const rect = wrapEl.getBoundingClientRect();
+          const px = event.clientX - rect.left;
+          const py = event.clientY - rect.top;
+          document.getElementById('tt-title').textContent = `${d.label} · ${d.sub}`;
+          document.getElementById('tt-tier').textContent = d.tier;
+          document.getElementById('tt-desc').textContent = d.desc;
+          const left = Math.min(Math.max(12, px + 14), rect.width - 280);
+          const top = Math.min(Math.max(12, py - 18), rect.height - 120);
+          tooltipEl.style.left = `${left}px`;
+          tooltipEl.style.top = `${top}px`;
+          tooltipEl.classList.add('is-visible');
+        }
+
+        function hideTooltip() {
+          tooltipEl.classList.remove('is-visible');
+        }
+
+        function renderPattern(stepIndex) {
+          const idx = Math.max(0, Math.min(PATTERNS.length - 1, stepIndex));
+          if (idx === currentStep) return;
+          currentStep = idx;
+
+          const p = PATTERNS[idx];
+          const nodeMap = new Map(p.nodes.map(n => [n.id, n]));
+          const t = d3.transition().duration(680).ease(d3.easeCubicInOut);
+
+          const numEl = document.getElementById('topo-step-num');
+          numEl.textContent = p.numLabel;
+          numEl.style.color = p.numColor;
+          document.getElementById('topo-title').textContent = p.title;
+          document.getElementById('meter-det').textContent = `${p.det}%`;
+          document.getElementById('meter-auto').textContent = `${p.auto}%`;
+          document.getElementById('spectrum-thumb').style.left = `${p.auto}%`;
+          document.getElementById('badge-graph').textContent = p.graphType;
+          document.getElementById('badge-cost').textContent = p.cost;
+          document.getElementById('dock-guidance').textContent = p.guidance;
+
+          document.querySelectorAll('#topo-pill-bar .pattern-tab').forEach((btn) => {
+            btn.classList.toggle('is-active', Number(btn.dataset.goto) === idx);
+          });
+
+          // 1. Isolation / Loop Enclosures
+          const framesSel = layerFrames.selectAll('g.topo-frame').data(p.frames, d => d.id);
+          framesSel.exit().transition().duration(300).style('opacity', 0).remove();
+
+          const framesEnter = framesSel.enter().append('g').attr('class', 'topo-frame').style('opacity', 0);
+          framesEnter.append('rect').attr('rx', 10).attr('stroke-width', 1.4).attr('stroke-dasharray', '6 4');
+          framesEnter.append('text').attr('font-size', 10.5).attr('class', 'ch5-mono').attr('font-weight', 600);
+
+          const framesMerged = framesEnter.merge(framesSel);
+          framesMerged.transition(t).style('opacity', 1);
+          framesMerged.select('rect')
+            .transition(t)
+            .attr('x', d => d.x).attr('y', d => d.y)
+            .attr('width', d => d.w).attr('height', d => d.h)
+            .attr('fill', d => d.fill)
+            .attr('stroke', d => d.color)
+            .attr('stroke-opacity', 0.6);
+          framesMerged.select('text')
+            .text(d => d.title)
+            .transition(t)
+            .attr('x', d => d.x + 12).attr('y', d => d.y + 18)
+            .attr('fill', d => d.color);
+
+          // 2. Curved Pigment Edges
+          const edgesSel = layerEdges.selectAll('path.topo-edge').data(p.edges, d => d.id);
+          edgesSel.exit().transition().duration(280).style('opacity', 0).remove();
+
+          const edgesEnter = edgesSel.enter()
+            .append('path')
+            .attr('class', 'topo-edge')
+            .attr('fill', 'none')
+            .attr('stroke-width', 2)
+            .attr('stroke-linecap', 'round')
+            .style('opacity', 0)
+            .attr('d', d => computeEdgePath(d, nodeMap));
+
+          edgesEnter.merge(edgesSel)
+            .attr('stroke', d => (pigments[d.pal] || pigments.cobalt).stroke)
+            .attr('stroke-dasharray', d => d.dashed ? '6 4' : null)
+            .attr('marker-end', d => `url(#arrow-${d.pal || 'cobalt'})`)
+            .transition(t)
+            .style('opacity', d => d.dashed ? 0.78 : 0.88)
+            .attr('d', d => computeEdgePath(d, nodeMap));
+
+          // 3. Edge Labels
+          const labeledEdges = p.edges.filter(e => e.label);
+          const lblSel = layerLabels.selectAll('text.edge-lbl').data(labeledEdges, d => d.id);
+          lblSel.exit().transition().duration(220).style('opacity', 0).remove();
+
+          lblSel.enter()
+            .append('text')
+            .attr('class', 'edge-lbl ch5-mono')
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 10.5)
+            .attr('font-weight', 600)
+            .style('opacity', 0)
+            .merge(lblSel)
+            .text(d => d.label)
+            .attr('fill', d => (pigments[d.pal] || pigments.ink).text)
+            .transition(t)
+            .style('opacity', 0.95)
+            .attr('x', d => computeEdgeLabelPos(d, nodeMap).x)
+            .attr('y', d => computeEdgeLabelPos(d, nodeMap).y);
+
+          // 4. Morphing Nodes
+          const nodesSel = layerNodes.selectAll('g.topo-node').data(p.nodes, d => d.id);
+          nodesSel.exit()
+            .transition().duration(320)
+            .style('opacity', 0)
+            .attr('transform', d => `translate(${d.x}, ${d.y}) scale(0.5)`)
+            .remove();
+
+          const nodesEnter = nodesSel.enter()
+            .append('g')
+            .attr('class', 'topo-node')
+            .attr('transform', d => `translate(${d.x}, ${d.y}) scale(0.5)`)
+            .style('opacity', 0);
+
+          nodesEnter.append('circle')
+            .attr('class', 'topo-node-outer')
+            .attr('fill', 'none')
+            .attr('stroke-width', 1.2)
+            .attr('stroke-opacity', 0.25);
+
+          nodesEnter.append('circle')
+            .attr('class', 'topo-node-circle')
+            .attr('stroke-width', 2);
+
+          nodesEnter.append('rect')
+            .attr('class', 'topo-node-diamond')
+            .attr('stroke-width', 2)
+            .attr('rx', 6);
+
+          nodesEnter.append('text')
+            .attr('class', 'topo-node-label')
+            .attr('text-anchor', 'middle')
+            .attr('y', -1)
+            .attr('fill', '#1C1917')
+            .attr('font-size', 12.5)
+            .attr('font-weight', 700);
+
+          nodesEnter.append('text')
+            .attr('class', 'topo-node-sub')
+            .attr('text-anchor', 'middle')
+            .attr('y', 14.5)
+            .attr('fill', '#57534E')
+            .attr('font-size', 10);
+
+          const nodesMerged = nodesEnter.merge(nodesSel);
+          nodesMerged
+            .on('mousemove', (event, d) => showTooltip(event, d))
+            .on('mouseleave', hideTooltip);
+
+          nodesMerged.transition(t)
+            .style('opacity', 1)
+            .attr('transform', d => `translate(${d.x}, ${d.y}) scale(1)`);
+
+          nodesMerged.select('.topo-node-outer')
+            .transition(t)
+            .attr('r', d => d.r + 6)
+            .attr('stroke', d => (pigments[d.pal] || pigments.cobalt).stroke);
+
+          nodesMerged.select('.topo-node-circle')
+            .transition(t)
+            .attr('r', d => d.shape === 'diamond' ? 0 : d.r)
+            .attr('fill', d => (pigments[d.pal] || pigments.cobalt).fill)
+            .attr('stroke', d => (pigments[d.pal] || pigments.cobalt).stroke)
+            .style('opacity', d => d.shape === 'diamond' ? 0 : 1);
+
+          nodesMerged.select('.topo-node-diamond')
+            .transition(t)
+            .attr('x', d => d.shape === 'diamond' ? -(d.r * 0.85) : 0)
+            .attr('y', d => d.shape === 'diamond' ? -(d.r * 0.85) : 0)
+            .attr('width', d => d.shape === 'diamond' ? d.r * 1.7 : 0)
+            .attr('height', d => d.shape === 'diamond' ? d.r * 1.7 : 0)
+            .attr('transform', 'rotate(45)')
+            .attr('fill', d => (pigments[d.pal] || pigments.ochre).fill)
+            .attr('stroke', d => (pigments[d.pal] || pigments.ochre).stroke)
+            .style('opacity', d => d.shape === 'diamond' ? 1 : 0);
+
+          nodesMerged.select('.topo-node-label').text(d => d.label);
+          nodesMerged.select('.topo-node-sub').text(d => d.sub);
+
+          // 5. Crisp Moving Signal Beads
+          pulseParticles = [];
+          p.edges.forEach((e, i) => {
+            const count = e.dashed ? 1 : 2;
+            const col = (pigments[e.pal] || pigments.cobalt).stroke;
+            for (let k = 0; k < count; k++) {
+              pulseParticles.push({
+                id: `${e.id}-p${k}`,
+                edgeId: e.id,
+                color: col,
+                progress: (k / count + i * 0.19) % 1,
+                speed: (e.speed || 0.42) * 0.0052
+              });
+            }
+          });
+
+          const pSel = layerPulses.selectAll('circle.topo-pulse').data(pulseParticles, d => d.id);
+          pSel.exit().remove();
+          pSel.enter()
+            .append('circle')
+            .attr('class', 'topo-pulse')
+            .attr('r', 3.8)
+            .attr('stroke', '#FFFFFF')
+            .attr('stroke-width', 1.2)
+            .merge(pSel)
+            .attr('fill', d => d.color);
+        }
+
+        function animatePulses() {
+          const edgeNodes = new Map();
+          layerEdges.selectAll('path.topo-edge').each(function (d) {
+            if (d && d.id) edgeNodes.set(d.id, this);
+          });
+
+          layerPulses.selectAll('circle.topo-pulse').each(function (p) {
+            const pathEl = edgeNodes.get(p.edgeId);
+            if (!pathEl) { this.setAttribute('opacity', '0'); return; }
+            const len = pathEl.getTotalLength();
+            if (!len || !isFinite(len)) { this.setAttribute('opacity', '0'); return; }
+            p.progress = (p.progress + p.speed) % 1;
+            const pt = pathEl.getPointAtLength(p.progress * len);
+            const fade = Math.sin(p.progress * Math.PI);
+            this.setAttribute('cx', pt.x.toFixed(1));
+            this.setAttribute('cy', pt.y.toFixed(1));
+            this.setAttribute('opacity', (0.2 + 0.8 * fade).toFixed(2));
+          });
+
+          requestAnimationFrame(animatePulses);
+        }
+
+        let scrollyCtrl = null;
+        if (window.AI_COURSE && typeof window.AI_COURSE.createScrollyController === 'function') {
+          scrollyCtrl = window.AI_COURSE.createScrollyController({
+            sectionSelector: '#scrolly-topology',
+            stepSelector: '.step-card',
+            onStepChange: (index) => renderPattern(index)
+          });
+        } else {
+          renderPattern(0);
+          document.querySelectorAll('#scrolly-topology .step-card').forEach((card, i) => {
+            card.addEventListener('click', () => {
+              document.querySelectorAll('#scrolly-topology .step-card').forEach((c, j) => c.classList.toggle('is-active', j === i));
+              renderPattern(i);
+            });
+          });
+        }
+
+        document.querySelectorAll('#topo-pill-bar .pattern-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = Number(btn.dataset.goto);
+            if (scrollyCtrl && typeof scrollyCtrl.goTo === 'function') {
+              scrollyCtrl.goTo(target, false);
+            } else {
+              renderPattern(target);
+            }
+          });
+        });
+
+        if (currentStep === -1) renderPattern(0);
+        requestAnimationFrame(animatePulses);
+      }
+
+
+      /* =========================================================================
+         2. LAB 5.2: COMPOUNDING ERROR (p^N) ON CRISP WHITE ARCHIVAL CANVAS
+         ========================================================================= */
+      function initCompoundingLab() {
+        const canvas = document.getElementById('compounding-canvas');
+        const wrap = document.getElementById('compounding-canvas-wrap');
+        const paneHost = document.getElementById('tweakpane-compounding');
+        if (!canvas || !wrap) return;
+
+        const ctx = canvas.getContext('2d');
+        const params = {
+          accuracy: 0.95,
+          depth: 20,
+          verifierGate: false,
+          fanOut: 1,
+          handoffLoss: 0
+        };
+
+        const PACKET_COUNT = 100;
+        let packets = [];
+        let rollingOutcomes = [];
+        let shieldFlashes = [];
+        let width = 720;
+        let height = 430;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        function computeMetrics() {
+          const p = params.accuracy;
+          const N = Math.round(params.depth);
+          const gate = params.verifierGate;
+          const W = Math.round(params.fanOut);
+          const delta = params.handoffLoss / 100;
+
+          const pEff = gate ? (1 - (1 - p) * (1 - p)) : p;
+          const handoffCount = delta === 0 ? 0 : (W === 1 ? Math.max(1, Math.round(N / 5)) : W);
+          const handoffFactor = Math.pow(1 - delta, handoffCount);
+          const e2eTheory = Math.pow(pEff, N) * handoffFactor;
+
+          const criticalSteps = W === 1 ? N : (1 + Math.ceil(Math.max(1, N - 1) / W) + 1);
+          const expectedStepLatency = 1.10 * (gate ? (1 + (1 - p)) : 1) + (gate ? 0.35 : 0);
+          const wallClockSec = criticalSteps * expectedStepLatency + (W > 1 ? 0.65 : 0);
+
+          const gateTokFactor = gate ? (1.32 + (1 - p)) : 1.0;
+          const parallelTokFactor = W === 1 ? 1.0 : (1 + 0.38 * (W - 1) + 0.12);
+          const tokenMultiplier = gateTokFactor * parallelTokFactor;
+          const absKTok = Math.round(N * 1.8 * tokenMultiplier);
+
+          return { p, N, gate, W, delta, pEff, handoffCount, handoffFactor, e2eTheory, criticalSteps, wallClockSec, tokenMultiplier, absKTok };
+        }
+
+        function updateKPIsAndDiagnosis() {
+          const m = computeMetrics();
+          const theoryPct = (m.e2eTheory * 100).toFixed(1);
+          const peffPct = (m.pEff * 100).toFixed(2);
+
+          const theoryEl = document.getElementById('kpi-theory-rate');
+          const tagEl = document.getElementById('kpi-rate-tag');
+          theoryEl.textContent = `${theoryPct}%`;
+          if (m.e2eTheory >= 0.85) {
+            theoryEl.style.color = '#0F766E';
+            tagEl.style.color = '#0F766E';
+            tagEl.textContent = '生产可用';
+          } else if (m.e2eTheory >= 0.60) {
+            theoryEl.style.color = '#B45309';
+            tagEl.style.color = '#B45309';
+            tagEl.textContent = '仍需加固';
+          } else {
+            theoryEl.style.color = '#DC2626';
+            tagEl.style.color = '#DC2626';
+            tagEl.textContent = '极度危险';
+          }
+
+          document.getElementById('kpi-peff-note').textContent = m.gate
+            ? `单步有效率 p_eff = ${peffPct}%（质检门 +${((m.pEff - m.p) * 100).toFixed(2)}%）`
+            : `单步有效率 p_eff = ${peffPct}%（未开启质检重试）`;
+
+          document.getElementById('kpi-latency').textContent = `${m.wallClockSec.toFixed(1)} 秒`;
+          document.getElementById('kpi-depth-note').textContent = m.W > 1
+            ? `${m.W} 路并行 · 关键路径 ${m.criticalSteps} 步`
+            : `串行 ${m.criticalSteps} 步`;
+
+          document.getElementById('kpi-tokens').textContent = `${m.tokenMultiplier.toFixed(2)}×`;
+          document.getElementById('kpi-tokens-abs').textContent = `约 ${m.absKTok}k tokens/单`;
+
+          const diagEl = document.getElementById('diagnosis-text');
+          if (!m.gate && m.N >= 14 && m.e2eTheory < 0.55) {
+            diagEl.innerHTML = `当前正处于典型的<strong>「Demo 幻觉区」</strong>：单步 ${(m.p * 100).toFixed(0)}% 看似不错，连走 ${m.N} 步却只剩 <strong>${theoryPct}%</strong>。打开「独立质检重试门」，看红点如何立刻被救回！`;
+          } else if (m.delta >= 0.10) {
+            diagEl.innerHTML = `触发<strong>「传话筒失真」</strong>：每次跨人交接漏掉 ${(m.delta * 100).toFixed(0)}% 细节（共 ${m.handoffCount} 道交接），直接吃掉 ${((1 - m.handoffFactor) * 100).toFixed(1)}% 成功率。别为拆分而拆分！`;
+          } else if (m.gate && m.W > 1 && m.e2eTheory >= 0.85) {
+            diagEl.innerHTML = `<strong>生产黄金平衡达成！</strong>质检门把成功率稳在 <strong>${theoryPct}%</strong>，同时 ${m.W} 路并发把等待耗时压到 <strong>${m.wallClockSec.toFixed(1)} 秒</strong>。`;
+          } else if (m.gate && m.e2eTheory >= 0.85) {
+            diagEl.innerHTML = `<strong>质检重试门生效！</strong>即使连走 ${m.N} 步仍保持 <strong>${theoryPct}%</strong> 高可靠。如果想进一步压低 ${m.wallClockSec.toFixed(1)} 秒等待耗时，可以调高「并行工人数」。`;
+          } else {
+            diagEl.innerHTML = `当前连走 ${m.N} 步，理论端到端成功率 <strong>${theoryPct}%</strong>。记住最省钱的提效顺序：① 合并多余步数 → ② 加装确定性校验门 → ③ 消除无意义的接力传话。`;
+          }
+        }
+
+        function getLayout() {
+          const m = computeMetrics();
+          const padL = 56;
+          const padR = 54;
+          const topZone = 50;
+          const pipeBottom = height - 142;
+          const usableW = width - padL - padR;
+          const W = m.W;
+          const laneYs = [];
+          if (W === 1) {
+            laneYs.push((topZone + pipeBottom) / 2);
+          } else {
+            const span = Math.max(115, pipeBottom - topZone - 12);
+            for (let i = 0; i < W; i++) {
+              laneYs.push(topZone + 8 + (span * i) / (W - 1));
+            }
+          }
+          const midY = (topZone + pipeBottom) / 2;
+          const startX = padL;
+          const endX = width - padR;
+          const splitX = W === 1 ? startX : startX + usableW * 0.14;
+          const mergeX = W === 1 ? endX : endX - usableW * 0.14;
+          return { topZone, pipeBottom, usableW, laneYs, midY, startX, endX, splitX, mergeX, m };
+        }
+
+        function spawnPacket(staggerProgress) {
+          const m = computeMetrics();
+          const lane = Math.floor(Math.random() * m.W);
+          let status = 'pass';
+          let failProgress = 1.1;
+          let recoveredProgresses = [];
+
+          for (let s = 0; s < m.N; s++) {
+            const stepPos = (s + 0.5) / m.N;
+            if (Math.random() > m.p) {
+              if (m.gate) {
+                if (Math.random() <= m.p) {
+                  status = 'recover';
+                  recoveredProgresses.push(stepPos);
+                } else {
+                  status = 'fail';
+                  failProgress = stepPos;
+                  break;
+                }
+              } else {
+                status = 'fail';
+                failProgress = stepPos;
+                break;
+              }
+            }
+          }
+
+          if (status !== 'fail' && m.delta > 0) {
+            if (Math.random() > m.handoffFactor) {
+              status = 'fail';
+              failProgress = m.W > 1 ? 0.84 : (0.35 + Math.random() * 0.5);
+            }
+          }
+
+          return {
+            lane,
+            t: staggerProgress != null ? staggerProgress : -(Math.random() * 0.15),
+            speed: 0.0036 + Math.random() * 0.0020,
+            status,
+            failProgress,
+            recoveredProgresses,
+            triggeredRecoveries: new Set(),
+            failed: false,
+            failVx: 0,
+            failVy: 0,
+            x: 0,
+            y: 0,
+            alpha: 1,
+            counted: false,
+            jitterY: (Math.random() - 0.5) * 7
+          };
+        }
+
+        function resetSimulation() {
+          rollingOutcomes = [];
+          shieldFlashes = [];
+          packets = [];
+          for (let i = 0; i < PACKET_COUNT; i++) {
+            packets.push(spawnPacket(i / PACKET_COUNT));
+          }
+          updateKPIsAndDiagnosis();
+        }
+
+        function resizeCanvas() {
+          const rect = wrap.getBoundingClientRect();
+          width = Math.max(320, Math.round(rect.width || 720));
+          height = Math.max(360, Math.round(rect.height || 430));
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function getTrackPoint(t, lane, layout) {
+          const { startX, endX, splitX, mergeX, midY, laneYs, m } = layout;
+          const clamped = Math.max(0, Math.min(1, t));
+          const x = startX + clamped * (endX - startX);
+          if (m.W === 1) return { x, y: midY };
+          const ly = laneYs[lane % laneYs.length];
+          if (x <= splitX) {
+            const k = (x - startX) / Math.max(1, splitX - startX);
+            const ease = k * k * (3 - 2 * k);
+            return { x, y: midY + (ly - midY) * ease };
+          }
+          if (x >= mergeX) {
+            const k = (x - mergeX) / Math.max(1, endX - mergeX);
+            const ease = k * k * (3 - 2 * k);
+            return { x, y: ly + (midY - ly) * ease };
+          }
+          return { x, y: ly };
+        }
+
+        function drawMiniDecayChart(layout) {
+          const { m } = layout;
+          const cw = Math.min(242, width * 0.36);
+          const ch = 100;
+          const cx = width - cw - 14;
+          const cy = height - ch - 12;
+
+          ctx.save();
+          ctx.fillStyle = '#FAF8F4';
+          ctx.strokeStyle = '#E6E0D5';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(cx, cy, cw, ch, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#44403C';
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillText('衰减曲线 P(k) vs 步数 k', cx + 10, cy + 16);
+
+          const gx = cx + 30;
+          const gy = cy + 25;
+          const gw = cw - 42;
+          const gh = ch - 42;
+
+          ctx.strokeStyle = '#E6E0D5';
+          ctx.lineWidth = 1;
+          [0, 0.5, 1].forEach((val) => {
+            const y = gy + gh * (1 - val);
+            ctx.beginPath();
+            ctx.moveTo(gx, y);
+            ctx.lineTo(gx + gw, y);
+            ctx.stroke();
+            ctx.fillStyle = '#78716C';
+            ctx.font = '9px "JetBrains Mono", monospace';
+            ctx.fillText(`${Math.round(val * 100)}%`, cx + 5, y + 3);
+          });
+
+          const maxK = 25;
+          // Baseline p^k (dashed Vermilion)
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.6)';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let k = 0; k <= maxK; k++) {
+            const px = gx + (k / maxK) * gw;
+            const py = gy + gh * (1 - Math.pow(m.p, k));
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Active effective curve
+          const curveColor = m.e2eTheory >= 0.8 ? '#0F766E' : (m.e2eTheory >= 0.55 ? '#1D4ED8' : '#B45309');
+          ctx.strokeStyle = curveColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let k = 0; k <= maxK; k++) {
+            const px = gx + (k / maxK) * gw;
+            const hRatio = k / Math.max(1, m.N);
+            const hPenalty = Math.pow(1 - m.delta, m.handoffCount * Math.min(1, hRatio));
+            const val = Math.pow(m.pEff, k) * hPenalty;
+            const py = gy + gh * (1 - val);
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          const dotX = gx + (m.N / maxK) * gw;
+          const dotY = gy + gh * (1 - m.e2eTheory);
+          ctx.fillStyle = curveColor;
+          ctx.beginPath();
+          ctx.arc(dotX, dotY, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#1C1917';
+          ctx.font = '600 9.5px "JetBrains Mono", monospace';
+          ctx.fillText(`N=${m.N}`, Math.min(dotX - 10, gx + gw - 26), gy + gh + 12);
+          ctx.restore();
+        }
+
+        function drawFrame() {
+          const layout = getLayout();
+          const { m, startX, endX, mergeX, midY, laneYs, pipeBottom } = layout;
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+
+          // Crisp millimeter archival grid
+          ctx.strokeStyle = '#F3EFE7';
+          ctx.lineWidth = 1;
+          for (let x = 24; x < width; x += 28) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+          }
+          for (let y = 24; y < height; y += 28) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+          }
+
+          // Top status header inside canvas
+          ctx.fillStyle = '#78716C';
+          ctx.font = '600 10.5px "JetBrains Mono", monospace';
+          ctx.fillText(`步数 N=${m.N} · 并行工人 W=${m.W} · 交接信息损耗 ${params.handoffLoss}%`, 16, 22);
+
+          // Failure zone hairline divider
+          const graveY = pipeBottom + 32;
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.25)';
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(16, graveY);
+          ctx.lineTo(width - Math.min(266, width * 0.38), graveY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#B91C1C';
+          ctx.font = '500 10.5px "Noto Sans SC", sans-serif';
+          ctx.fillText('▼ 半路失败坠落区（多米诺中断）', 18, graveY + 17);
+
+          // Draw Pipeline Tracks
+          for (let lane = 0; lane < m.W; lane++) {
+            ctx.strokeStyle = m.gate ? 'rgba(29, 78, 216, 0.34)' : '#D6D0C4';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            const samples = 48;
+            for (let i = 0; i <= samples; i++) {
+              const pt = getTrackPoint(i / samples, lane, layout);
+              if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+          }
+
+          // Handoff Loss Indicator Zone
+          if (m.delta > 0) {
+            const hazeX = m.W > 1 ? mergeX : (startX + (endX - startX) * 0.52);
+            const grad = ctx.createRadialGradient(hazeX, midY, 5, hazeX, midY, 58);
+            grad.addColorStop(0, `rgba(220, 38, 38, ${0.09 + m.delta * 0.6})`);
+            grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(hazeX, midY, 58, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#DC2626';
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`交接损耗 -${params.handoffLoss}%`, hazeX, Math.max(38, laneYs[0] - 18));
+            ctx.textAlign = 'left';
+          }
+
+          // Step Nodes
+          const visibleNodesPerLane = m.W === 1 ? m.N : Math.max(2, Math.ceil(m.N / m.W));
+          for (let lane = 0; lane < m.W; lane++) {
+            for (let s = 0; s < visibleNodesPerLane; s++) {
+              const tStart = m.W === 1 ? 0.05 : 0.18;
+              const tEnd = m.W === 1 ? 0.95 : 0.82;
+              const frac = visibleNodesPerLane === 1 ? 0.5 : s / (visibleNodesPerLane - 1);
+              const pt = getTrackPoint(tStart + frac * (tEnd - tStart), lane, layout);
+
+              if (m.gate) {
+                ctx.strokeStyle = 'rgba(180, 83, 9, 0.42)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, visibleNodesPerLane > 16 ? 6.5 : 8.5, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+
+              ctx.fillStyle = '#FFFFFF';
+              ctx.strokeStyle = m.gate ? '#1D4ED8' : '#A8A29E';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, visibleNodesPerLane > 16 ? 3.5 : 4.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+
+          // Entry & Exit Anchors
+          const drawAnchor = (x, y, label, sub, stroke, fill) => {
+            ctx.save();
+            ctx.fillStyle = fill;
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#1C1917';
+            ctx.font = '700 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x, y + 3.5);
+            ctx.fillStyle = '#57534E';
+            ctx.font = '500 10px "Noto Sans SC", sans-serif';
+            ctx.fillText(sub, x, y + 32);
+            ctx.restore();
+          };
+
+          drawAnchor(startX, midY, 'IN', '100 任务', '#1D4ED8', '#EFF6FF');
+          const okEnd = m.e2eTheory >= 0.75;
+          drawAnchor(endX, midY, 'OUT', '到达终点', okEnd ? '#0F766E' : '#DC2626', okEnd ? '#F0FDFA' : '#FEF2F2');
+
+          // Shield Flashes (Burnt Ochre)
+          for (let i = shieldFlashes.length - 1; i >= 0; i--) {
+            const f = shieldFlashes[i];
+            f.life -= 0.04;
+            if (f.life <= 0) { shieldFlashes.splice(i, 1); continue; }
+            ctx.strokeStyle = `rgba(180, 83, 9, ${f.life * 0.85})`;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, 6 + (1 - f.life) * 15, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Update & Draw 100 Pigment Beads
+          for (let i = 0; i < packets.length; i++) {
+            const pkt = packets[i];
+            if (!pkt.failed) {
+              pkt.t += pkt.speed;
+
+              for (const rp of pkt.recoveredProgresses) {
+                if (pkt.t >= rp && !pkt.triggeredRecoveries.has(rp)) {
+                  pkt.triggeredRecoveries.add(rp);
+                  const pt = getTrackPoint(pkt.t, pkt.lane, layout);
+                  shieldFlashes.push({ x: pt.x, y: pt.y, life: 1.0 });
+                }
+              }
+
+              if (pkt.status === 'fail' && pkt.t >= pkt.failProgress) {
+                const pt = getTrackPoint(pkt.failProgress, pkt.lane, layout);
+                pkt.failed = true;
+                pkt.x = pt.x;
+                pkt.y = pt.y + pkt.jitterY;
+                pkt.failVx = 0.55 + Math.random() * 0.85;
+                pkt.failVy = 1.35 + Math.random() * 1.3;
+                if (!pkt.counted) {
+                  pkt.counted = true;
+                  rollingOutcomes.push('fail');
+                  if (rollingOutcomes.length > 100) rollingOutcomes.shift();
+                }
+              } else if (pkt.t >= 1) {
+                if (!pkt.counted) {
+                  pkt.counted = true;
+                  rollingOutcomes.push(pkt.status);
+                  if (rollingOutcomes.length > 100) rollingOutcomes.shift();
+                }
+                packets[i] = spawnPacket(0);
+                continue;
+              } else if (pkt.t >= 0) {
+                const pt = getTrackPoint(pkt.t, pkt.lane, layout);
+                pkt.x = pt.x;
+                pkt.y = pt.y + pkt.jitterY;
+              } else {
+                continue;
+              }
+            } else {
+              pkt.x += pkt.failVx;
+              pkt.y += pkt.failVy;
+              pkt.failVy += 0.13;
+              pkt.alpha -= 0.022;
+              if (pkt.alpha <= 0 || pkt.y > height - 10) {
+                packets[i] = spawnPacket(0);
+                continue;
+              }
+            }
+
+            const hasRecoveredYet = pkt.triggeredRecoveries.size > 0;
+            let color = '#0F766E';
+            if (pkt.failed) color = '#DC2626';
+            else if (hasRecoveredYet) color = '#B45309';
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pkt.alpha);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(pkt.x, pkt.y, pkt.failed ? 3 : 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (rollingOutcomes.length > 0) {
+            let passCnt = 0, recCnt = 0, failCnt = 0;
+            for (const o of rollingOutcomes) {
+              if (o === 'pass') passCnt++;
+              else if (o === 'recover') recCnt++;
+              else failCnt++;
+            }
+            const simRate = (((passCnt + recCnt) / rollingOutcomes.length) * 100).toFixed(1);
+            document.getElementById('kpi-sim-rate').textContent = `${simRate}%`;
+            document.getElementById('cnt-pass').textContent = passCnt;
+            document.getElementById('cnt-recover').textContent = recCnt;
+            document.getElementById('cnt-fail').textContent = failCnt;
+          }
+
+          drawMiniDecayChart(layout);
+          requestAnimationFrame(drawFrame);
+        }
+
+        // Light Archival Tweakpane v3
+        let pane = null;
+        if (window.Tweakpane && paneHost) {
+          pane = new window.Tweakpane.Pane({
+            container: paneHost,
+            title: '实验参数调节'
+          });
+          pane.addInput(params, 'accuracy', { label: '单步准确率 p', min: 0.70, max: 0.99, step: 0.01 }).on('change', resetSimulation);
+          pane.addInput(params, 'depth', { label: '任务总步数 N', min: 2, max: 25, step: 1 }).on('change', resetSimulation);
+          pane.addInput(params, 'verifierGate', { label: '独立质检重试门' }).on('change', resetSimulation);
+          pane.addInput(params, 'fanOut', { label: '并行工人数', min: 1, max: 4, step: 1 }).on('change', resetSimulation);
+          pane.addInput(params, 'handoffLoss', { label: '交接信息损耗 %', min: 0, max: 25, step: 1 }).on('change', resetSimulation);
+          pane.addButton({ title: '重新发射 100 个任务' }).on('click', resetSimulation);
+        }
+
+        const PRESETS = {
+          'demo-trap':       { accuracy: 0.95, depth: 20, verifierGate: false, fanOut: 1, handoffLoss: 0 },
+          'verifier-shield': { accuracy: 0.95, depth: 20, verifierGate: true,  fanOut: 1, handoffLoss: 0 },
+          'telephone-game':  { accuracy: 0.94, depth: 12, verifierGate: false, fanOut: 4, handoffLoss: 18 },
+          'prod-sweetspot':  { accuracy: 0.96, depth: 8,  verifierGate: true,  fanOut: 3, handoffLoss: 3 }
+        };
+
+        document.querySelectorAll('.preset-choice').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cfg = PRESETS[btn.dataset.preset];
+            if (!cfg) return;
+            Object.assign(params, cfg);
+            if (pane) pane.refresh();
+            document.querySelectorAll('.preset-choice').forEach(b => b.classList.toggle('is-selected', b === btn));
+            resetSimulation();
+          });
+        });
+
+        resizeCanvas();
+        if (window.ResizeObserver) {
+          new ResizeObserver(() => resizeCanvas()).observe(wrap);
+        } else {
+          window.addEventListener('resize', resizeCanvas);
+        }
+        resetSimulation();
+        requestAnimationFrame(drawFrame);
+      }
+
+
+      /* =========================================================================
+         3. LAB 5.3: DURABLE EXECUTION STATE MACHINE INSPECTOR
+         ========================================================================= */
+      function initStateMachineLab() {
+        const btnRun = document.getElementById('sm-btn-run');
+        const btnApprove = document.getElementById('sm-btn-approve');
+        const btnRollback = document.getElementById('sm-btn-rollback');
+        const btnCrash = document.getElementById('sm-btn-crash');
+        const btnReset = document.getElementById('sm-btn-reset');
+        const editorEl = document.getElementById('sm-json-editor');
+        const diffEl = document.getElementById('sm-diff-viewer');
+        const logEl = document.getElementById('sm-event-log');
+        const stripEl = document.getElementById('sm-checkpoint-strip');
+        const patchBar = document.getElementById('sm-human-patch-bar');
+        const statusPill = document.getElementById('sm-status-pill');
+        const editBadge = document.getElementById('sm-edit-badge');
+        const jsonValidBadge = document.getElementById('sm-json-valid');
+        const inspectSubtitle = document.getElementById('sm-inspect-subtitle');
+        const diffRange = document.getElementById('sm-diff-range');
+        const cpCountEl = document.getElementById('sm-cp-count');
+        const gatePulse = document.getElementById('sm-gate-pulse');
+        const crashOverlay = document.getElementById('sm-crash-overlay');
+        const crashDetail = document.getElementById('sm-crash-detail');
+
+        if (!btnRun || !editorEl) return;
+
+        let checkpoints = [];
+        let inspectingIndex = 0;
+        let currentStatus = 'IDLE';
+        let currentNode = null;
+        let visitedNodes = new Set();
+        let activeTimers = [];
+
+        function clearTimers() {
+          activeTimers.forEach(id => clearTimeout(id));
+          activeTimers = [];
+        }
+        function nowTime() { return new Date().toTimeString().slice(0, 8); }
+        function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+        function nextCpId() { return `cp_${String(checkpoints.length).padStart(3, '0')}`; }
+
+        function appendLog(msg, tone = 'muted') {
+          const colors = {
+            blue: 'text-[#1D4ED8]',
+            teal: 'text-[#0F766E]',
+            ochre: 'text-[#B45309]',
+            red: 'text-[#DC2626]',
+            muted: 'text-[#57534E]'
+          };
+          const row = document.createElement('div');
+          row.className = colors[tone] || colors.muted;
+          row.textContent = `[${nowTime()}] ${msg}`;
+          logEl.appendChild(row);
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function computeDiffHTML(prevObj, currObj) {
+          if (!prevObj) {
+            return Object.entries(currObj).map(([k, v]) =>
+              `<div class="diff-line-add px-2 py-0.5 rounded">+ "${k}": ${JSON.stringify(v)}</div>`
+            ).join('');
+          }
+          const keys = Array.from(new Set([...Object.keys(prevObj), ...Object.keys(currObj)]));
+          return keys.map((k) => {
+            const hasPrev = Object.prototype.hasOwnProperty.call(prevObj, k);
+            const hasCurr = Object.prototype.hasOwnProperty.call(currObj, k);
+            const pv = JSON.stringify(prevObj[k]);
+            const cv = JSON.stringify(currObj[k]);
+            if (!hasPrev && hasCurr) return `<div class="diff-line-add px-2 py-0.5 rounded">+ "${k}": ${cv}</div>`;
+            if (hasPrev && !hasCurr) return `<div class="diff-line-del px-2 py-0.5 rounded">- "${k}": ${pv}</div>`;
+            if (pv !== cv) return `<div class="diff-line-mod px-2 py-0.5 rounded">~ "${k}": <span class="opacity-60 line-through">${pv}</span> → <strong>${cv}</strong></div>`;
+            return `<div class="diff-line-same px-2 py-0.5">  "${k}": ${cv}</div>`;
+          }).join('');
+        }
+
+        function updateGraphVisuals(activeEdgeIds = []) {
+          const allNodes = ['plan', 'draft_sql', 'approval_gate', 'execute', 'verify', 'done'];
+          allNodes.forEach((n) => {
+            const g = document.querySelector(`[data-sm-node="${n}"]`);
+            if (!g) return;
+            const rect = g.querySelector('.sm-node-box');
+            const isCurrent = currentNode === n;
+            const isVisited = visitedNodes.has(n);
+
+            if (n === 'approval_gate' && (currentStatus === 'PAUSED' || currentStatus === 'RETRY_PAUSED')) {
+              rect.setAttribute('stroke', '#B45309');
+              rect.setAttribute('stroke-width', '2.6');
+              rect.setAttribute('fill', '#FEF3C7');
+            } else if (isCurrent && n === 'done') {
+              rect.setAttribute('stroke', '#0F766E');
+              rect.setAttribute('stroke-width', '2.6');
+              rect.setAttribute('fill', '#CCFBF1');
+            } else if (isCurrent) {
+              rect.setAttribute('stroke', '#1D4ED8');
+              rect.setAttribute('stroke-width', '2.6');
+              rect.setAttribute('fill', '#EFF6FF');
+            } else if (isVisited) {
+              rect.setAttribute('stroke', '#0F766E');
+              rect.setAttribute('stroke-width', '1.8');
+              rect.setAttribute('fill', '#F0FDFA');
+            } else {
+              rect.setAttribute('stroke', n === 'approval_gate' ? '#D97706' : '#D6D0C4');
+              rect.setAttribute('stroke-width', '1.6');
+              rect.setAttribute('fill', n === 'approval_gate' ? '#FFFBEB' : (n === 'done' ? '#F0FDFA' : '#FFFFFF'));
+            }
+          });
+
+          if (gatePulse) {
+            gatePulse.classList.toggle('hidden', !(currentStatus === 'PAUSED' || currentStatus === 'RETRY_PAUSED'));
+          }
+
+          const edges = [
+            'sm-edge-plan-draft', 'sm-edge-draft-gate', 'sm-edge-gate-exec',
+            'sm-edge-exec-verify', 'sm-edge-verify-done', 'sm-edge-rollback', 'sm-edge-verify-fail'
+          ];
+          edges.forEach((eid) => {
+            const el = document.getElementById(eid);
+            if (!el) return;
+            if (activeEdgeIds.includes(eid)) {
+              const isWarn = eid === 'sm-edge-rollback';
+              const isErr = eid === 'sm-edge-verify-fail';
+              const isDone = eid === 'sm-edge-verify-done';
+              el.setAttribute('stroke', isErr ? '#DC2626' : isWarn ? '#B45309' : isDone ? '#0F766E' : '#1D4ED8');
+              el.setAttribute('stroke-width', '2.5');
+              el.setAttribute('marker-end', `url(#sm-arrow-${isErr ? 'rose' : isWarn ? 'amber' : isDone ? 'emerald' : 'active'})`);
+            } else {
+              el.setAttribute('stroke', '#D6D0C4');
+              el.setAttribute('stroke-width', eid.includes('rollback') || eid.includes('fail') ? '1.6' : '2');
+              el.setAttribute('marker-end', 'url(#sm-arrow-idle)');
+            }
+          });
+        }
+
+        function renderCheckpointStrip() {
+          stripEl.innerHTML = '';
+          checkpoints.forEach((cp, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isInsp = idx === inspectingIndex;
+            const isPausedLatest = idx === checkpoints.length - 1 && (currentStatus === 'PAUSED' || currentStatus === 'RETRY_PAUSED');
+            btn.className = `checkpoint-chip ch5-mono flex items-center gap-1.5 ${isInsp ? 'is-inspecting' : ''} ${isPausedLatest ? 'is-paused' : ''}`;
+            btn.innerHTML = `<span class="font-bold">${cp.id}</span><span class="opacity-50">·</span><span>${cp.label}</span>`;
+            btn.addEventListener('click', () => inspectCheckpoint(idx));
+            stripEl.appendChild(btn);
+          });
+          cpCountEl.textContent = `已落盘 ${checkpoints.length} 个存档`;
+        }
+
+        function inspectCheckpoint(idx) {
+          if (idx < 0 || idx >= checkpoints.length) return;
+          inspectingIndex = idx;
+          const cp = checkpoints[idx];
+          const prevCp = idx > 0 ? checkpoints[idx - 1] : null;
+          const isEditableNow = (idx === checkpoints.length - 1) && (currentStatus === 'PAUSED' || currentStatus === 'RETRY_PAUSED');
+
+          inspectSubtitle.textContent = `正在查看：${cp.id}（${cp.label}）· 站点：${cp.node}`;
+          editorEl.value = JSON.stringify(cp.state, null, 2);
+          editorEl.readOnly = !isEditableNow;
+
+          if (isEditableNow) {
+            editBadge.textContent = '暂停中 · 可直接改稿';
+            editBadge.className = 'ml-2 px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]';
+            patchBar.classList.remove('hidden');
+            patchBar.classList.add('flex');
+          } else {
+            editBadge.textContent = '只读历史存档';
+            editBadge.className = 'ml-2 px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#F3EFE7] text-[#57534E]';
+            patchBar.classList.add('hidden');
+            patchBar.classList.remove('flex');
+          }
+
+          jsonValidBadge.textContent = '格式有效';
+          jsonValidBadge.className = 'px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#ECFDF5] text-[#0F766E] border border-[#A7F3D0]';
+          diffRange.textContent = prevCp ? `(${prevCp.id} → ${cp.id})` : '(初始存档)';
+          diffEl.innerHTML = computeDiffHTML(prevCp ? prevCp.state : null, cp.state);
+          renderCheckpointStrip();
+        }
+
+        function pushCheckpoint(id, node, label, stateObj) {
+          checkpoints.push({ id, node, label, state: deepClone(stateObj) });
+          visitedNodes.add(node);
+          currentNode = node;
+          inspectCheckpoint(checkpoints.length - 1);
+        }
+
+        function syncButtons() {
+          const isPaused = currentStatus === 'PAUSED' || currentStatus === 'RETRY_PAUSED';
+          btnRun.disabled = currentStatus === 'RUNNING' || isPaused || currentStatus === 'DONE';
+          btnApprove.disabled = !isPaused;
+          btnRollback.disabled = !(isPaused || currentStatus === 'DONE');
+          btnCrash.disabled = checkpoints.length <= 1 || currentStatus === 'RUNNING';
+
+          const statusMap = {
+            IDLE:         ['待命', 'bg-[#F3EFE7] text-[#57534E] border-[#E6E0D5]'],
+            RUNNING:      ['运行中...', 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'],
+            PAUSED:       ['已暂停 · 等待人工审批', 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'],
+            RETRY_PAUSED: ['已修订 · 等待二次审批', 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'],
+            DONE:         ['已完成并归档', 'bg-[#ECFDF5] text-[#0F766E] border-[#A7F3D0]']
+          };
+          const [txt, cls] = statusMap[currentStatus] || statusMap.IDLE;
+          statusPill.textContent = txt;
+          statusPill.className = `px-2.5 py-0.5 rounded-full border ${cls}`;
+        }
+
+        function resetMachine() {
+          clearTimers();
+          checkpoints = [];
+          visitedNodes = new Set();
+          currentNode = null;
+          currentStatus = 'IDLE';
+          logEl.innerHTML = '';
+
+          const initState = {
+            thread_id: 'tx_8941_acme',
+            user_request: '将 Acme 客户所有活跃订阅升级至企业版',
+            risk_level: '尚未评估',
+            draft_sql: null,
+            estimated_rows: 0,
+            human_approved: false,
+            review_feedback: null,
+            tx_id: null
+          };
+          checkpoints.push({ id: 'cp_000', node: 'init', label: '初始化', state: initState });
+          inspectCheckpoint(0);
+          updateGraphVisuals([]);
+          syncButtons();
+          appendLog('状态机准备就绪，请点击「运行至人工审批点」开始演示。', 'muted');
+        }
+
+        editorEl.addEventListener('input', () => {
+          if (editorEl.readOnly) return;
+          try {
+            const parsed = JSON.parse(editorEl.value);
+            checkpoints[checkpoints.length - 1].state = parsed;
+            const prev = checkpoints.length > 1 ? checkpoints[checkpoints.length - 2].state : null;
+            diffEl.innerHTML = computeDiffHTML(prev, parsed);
+            jsonValidBadge.textContent = '格式有效（已暂存）';
+            jsonValidBadge.className = 'px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#ECFDF5] text-[#0F766E] border border-[#A7F3D0]';
+            btnApprove.disabled = false;
+          } catch (e) {
+            jsonValidBadge.textContent = 'JSON 格式有误';
+            jsonValidBadge.className = 'px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]';
+            btnApprove.disabled = true;
+          }
+        });
+
+        document.getElementById('sm-patch-safe').addEventListener('click', () => {
+          if (editorEl.readOnly) return;
+          const st = deepClone(checkpoints[checkpoints.length - 1].state);
+          st.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active' LIMIT 20;";
+          st.estimated_rows = 12;
+          st.risk_level = 'LOW_SCOPED';
+          st.review_feedback = '人工改稿：补齐 tenant_id 租户隔离条件并限制最多改 20 行';
+          checkpoints[checkpoints.length - 1].state = st;
+          inspectCheckpoint(checkpoints.length - 1);
+          appendLog('人工直接修改了暂停存档：已注入安全 tenant_id 条件与 LIMIT 20。', 'teal');
+        });
+
+        document.getElementById('sm-patch-danger').addEventListener('click', () => {
+          if (editorEl.readOnly) return;
+          const st = deepClone(checkpoints[checkpoints.length - 1].state);
+          st.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE status='active';";
+          st.estimated_rows = 485000;
+          st.risk_level = 'CRITICAL_FULL_TABLE';
+          st.review_feedback = '危险测试：去掉了租户过滤条件，预计误改全表 485,000 行！';
+          checkpoints[checkpoints.length - 1].state = st;
+          inspectCheckpoint(checkpoints.length - 1);
+          appendLog('已将草稿改为危险的全表更新（485,000 行），点击「批准」可测试第 5 步自动拦截！', 'red');
+        });
+
+        btnRun.addEventListener('click', () => {
+          if (currentStatus !== 'IDLE') return;
+          currentStatus = 'RUNNING';
+          syncButtons();
+          appendLog('开始执行线程 tx_8941_acme...', 'blue');
+          const baseState = deepClone(checkpoints[0].state);
+
+          activeTimers.push(setTimeout(() => {
+            const s1 = { ...baseState, risk_level: 'HIGH_WRITE', plan_steps: ['核对订阅表结构', '起草 UPDATE 并预估行数', '改库前暂停人工审批'] };
+            pushCheckpoint('cp_001', 'plan', '拆解计划', s1);
+            updateGraphVisuals(['sm-edge-plan-draft']);
+            appendLog('站点 [拆解计划] 完成，已落盘 cp_001。', 'blue');
+          }, 320));
+
+          activeTimers.push(setTimeout(() => {
+            const s2 = deepClone(checkpoints[checkpoints.length - 1].state);
+            s2.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE org_name='Acme' AND status='active';";
+            s2.estimated_rows = 142;
+            pushCheckpoint('cp_002', 'draft_sql', '起草 SQL', s2);
+            updateGraphVisuals(['sm-edge-plan-draft', 'sm-edge-draft-gate']);
+            appendLog('站点 [起草 SQL] 完成，预估影响 142 行，已落盘 cp_002。', 'blue');
+          }, 860));
+
+          activeTimers.push(setTimeout(() => {
+            const s3 = deepClone(checkpoints[checkpoints.length - 1].state);
+            s3.interrupt_reason = '涉及计费表写入，已在执行前自动暂停等待人工确认';
+            currentStatus = 'PAUSED';
+            pushCheckpoint('cp_003', 'approval_gate', '审批暂停', s3);
+            updateGraphVisuals(['sm-edge-plan-draft', 'sm-edge-draft-gate']);
+            syncButtons();
+            appendLog('⏸ 到达 [人工审批闸门]，进度已存盘 cp_003。现在可审阅改稿、批准放行或驳回读档！', 'ochre');
+          }, 1420));
+        });
+
+        btnApprove.addEventListener('click', () => {
+          if (!(currentStatus === 'PAUSED' || currentStatus === 'RETRY_PAUSED')) return;
+          let latestState;
+          try { latestState = JSON.parse(editorEl.value); } catch (e) { return; }
+          currentStatus = 'RUNNING';
+          syncButtons();
+          latestState.human_approved = true;
+          checkpoints[checkpoints.length - 1].state = deepClone(latestState);
+          appendLog('人工已批准，携带最新存档恢复执行 [执行写入]...', 'teal');
+
+          activeTimers.push(setTimeout(() => {
+            const s4 = deepClone(latestState);
+            s4.tx_id = `pg_tx_${Math.floor(100000 + Math.random() * 899999)}`;
+            s4.idempotency_key = `idem_${s4.thread_id}_${checkpoints.length}`;
+            pushCheckpoint(nextCpId(), 'execute', '执行事务', s4);
+            updateGraphVisuals(['sm-edge-gate-exec', 'sm-edge-exec-verify']);
+            appendLog(`站点 [执行写入] 已携带幂等键 ${s4.idempotency_key} 提交事务。`, 'blue');
+          }, 420));
+
+          activeTimers.push(setTimeout(() => {
+            const s5 = deepClone(checkpoints[checkpoints.length - 1].state);
+            if (Number(s5.estimated_rows) > 10000) {
+              s5.verify_status = 'BLOCKED_AND_ROLLED_BACK';
+              s5.review_feedback = `安全对账拦截：变更 ${s5.estimated_rows} 行超过 10,000 行红线，事务已自动撤销并打回重写！`;
+              pushCheckpoint(nextCpId(), 'verify', '对账拦截!', s5);
+              updateGraphVisuals(['sm-edge-exec-verify', 'sm-edge-verify-fail']);
+              appendLog(`🚨 [自动对账] 发现异常超限（${s5.estimated_rows} 行），撤销写入并自动打回 [起草 SQL]！`, 'red');
+
+              activeTimers.push(setTimeout(() => {
+                const sRev = deepClone(s5);
+                sRev.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active' LIMIT 20;";
+                sRev.estimated_rows = 12;
+                sRev.risk_level = 'LOW_SCOPED';
+                sRev.human_approved = false;
+                sRev.tx_id = null;
+                currentStatus = 'RETRY_PAUSED';
+                pushCheckpoint(nextCpId(), 'approval_gate', '重写待复审', sRev);
+                updateGraphVisuals(['sm-edge-verify-fail', 'sm-edge-draft-gate']);
+                syncButtons();
+                appendLog('AI 已按拦截日志重写安全 SQL（12 行），重新停在审批闸门等待复审。', 'ochre');
+              }, 850));
+            } else {
+              s5.verify_status = 'PASS_RECONCILED';
+              s5.verified_rows = s5.estimated_rows;
+              pushCheckpoint(nextCpId(), 'verify', '对账通过', s5);
+              updateGraphVisuals(['sm-edge-gate-exec', 'sm-edge-exec-verify', 'sm-edge-verify-done']);
+              appendLog(`站点 [自动对账] 核验无误：实际更新 ${s5.verified_rows} 行。`, 'teal');
+
+              activeTimers.push(setTimeout(() => {
+                const s6 = deepClone(checkpoints[checkpoints.length - 1].state);
+                s6.final_status = 'COMMITTED_AND_ARCHIVED';
+                currentStatus = 'DONE';
+                pushCheckpoint(nextCpId(), 'done', '归档完成', s6);
+                updateGraphVisuals(['sm-edge-plan-draft', 'sm-edge-draft-gate', 'sm-edge-gate-exec', 'sm-edge-exec-verify', 'sm-edge-verify-done']);
+                syncButtons();
+                appendLog('任务已顺利到达 [完成] 并归档全部审计快照。', 'teal');
+              }, 500));
+            }
+          }, 950));
+        });
+
+        btnRollback.addEventListener('click', () => {
+          const cp2 = checkpoints.find(c => c.id === 'cp_002') || checkpoints[Math.min(2, checkpoints.length - 1)];
+          if (!cp2) return;
+          clearTimers();
+          currentStatus = 'RUNNING';
+          visitedNodes = new Set(['plan', 'draft_sql']);
+          syncButtons();
+          appendLog('人工驳回！正在像游戏读档一样回到 cp_002（起草 SQL）重新生成方案...', 'ochre');
+          updateGraphVisuals(['sm-edge-rollback']);
+
+          activeTimers.push(setTimeout(() => {
+            const rewound = deepClone(cp2.state);
+            rewound.review_feedback = '人工驳回：按公司名匹配可能重名，请改用主键 tenant_id 并加 LIMIT 50';
+            rewound.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active' LIMIT 50;";
+            rewound.estimated_rows = 12;
+            rewound.risk_level = 'LOW_SCOPED';
+            rewound.human_approved = false;
+            rewound.tx_id = null;
+            pushCheckpoint(nextCpId(), 'draft_sql', '读档重写 v2', rewound);
+            updateGraphVisuals(['sm-edge-rollback', 'sm-edge-draft-gate']);
+            appendLog('基于 cp_002 分叉重写完成：使用 tenant_id + LIMIT 50（预计 12 行）。', 'blue');
+
+            activeTimers.push(setTimeout(() => {
+              const sGate = deepClone(rewound);
+              sGate.interrupt_reason = '修订版已重新进入审批闸门，请核对 Diff 后决定是否放行';
+              currentStatus = 'RETRY_PAUSED';
+              pushCheckpoint(nextCpId(), 'approval_gate', '二次审批', sGate);
+              updateGraphVisuals(['sm-edge-draft-gate']);
+              syncButtons();
+              appendLog('⏸ 已再次暂停于 [人工审批闸门]，可以对比右侧 Diff 并点击批准。', 'ochre');
+            }, 520));
+          }, 480));
+        });
+
+        btnCrash.addEventListener('click', () => {
+          const latest = checkpoints[checkpoints.length - 1];
+          if (!latest) return;
+          crashDetail.textContent = `已从数据库恢复：tx_8941_acme → ${latest.id}（${latest.label}），丢失步数 = 0`;
+          crashOverlay.classList.add('is-visible');
+          appendLog('💥 模拟服务器意外断电，内存进度全部清空...', 'red');
+
+          activeTimers.push(setTimeout(() => {
+            crashOverlay.classList.remove('is-visible');
+            inspectCheckpoint(checkpoints.length - 1);
+            appendLog(`🔄 新服务器上线，已从 Checkpointer 无损读档恢复到 ${latest.id}（${latest.label}）！`, 'teal');
+          }, 1150));
+        });
+
+        document.querySelectorAll('[data-sm-node]').forEach((g) => {
+          g.addEventListener('click', () => {
+            const nodeId = g.getAttribute('data-sm-node');
+            for (let i = checkpoints.length - 1; i >= 0; i--) {
+              if (checkpoints[i].node === nodeId) {
+                inspectCheckpoint(i);
+                return;
+              }
+            }
+            appendLog(`站点 [${nodeId}] 还未执行到，暂时没有可查看的存档。`, 'muted');
+          });
+        });
+
+        btnReset.addEventListener('click', resetMachine);
+        resetMachine();
+      }
+
+
+      /* =========================================================================
+         4. DECISION MATRIX & CODE TABS
+         ========================================================================= */
+      function initMatrixAndCodeTabs() {
+        const verdicts = {
+          workflow: '<strong>拍板建议（场景 A · 发票合规审核）：</strong>规则明确、并发极高且要求稳定，直接上「前台分诊 + 固定顺序链 + 确定性规则门」就能做到 99% 以上稳妥交付；强上自主多智能体只会平白增加延迟和随机出错。',
+          single:   '<strong>拍板建议（场景 B · 单项目 Bug 排查）：</strong>排障路径无法提前写死，但相关代码与报错堆栈装得进一张书桌，用「单兵 Agent + 自动单元测试反馈闭环」最快也最准，没有跨人传话的损耗。',
+          orch:     '<strong>拍板建议（场景 C · 精读 10 份长财报）：</strong>几十万字材料全塞一张书桌必然导致上下文腐烂；用「项目经理 + 隔离实习生」并发精读、每份只带回结构化数据便签，质量与速度双赢。',
+          swarm:    '<strong>拍板建议（场景 D · 大型多模块并行重构）：</strong>前后端与测试拥有完全独立的文件边界，适合用带明确接口契约和独立验收员的「协作小队」并行推进，但务必设置成本与步数红线。'
+        };
+
+        const verdictEl = document.getElementById('matrix-verdict');
+        document.querySelectorAll('#matrix-scenario-bar .matrix-scenario-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const col = btn.dataset.col;
+            document.querySelectorAll('#matrix-scenario-bar .matrix-scenario-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+            document.querySelectorAll('[data-matrix-col]').forEach((cell) => {
+              cell.classList.toggle('matrix-col-highlight', cell.dataset.matrixCol === col);
+            });
+            if (verdictEl && verdicts[col]) verdictEl.innerHTML = verdicts[col];
+          });
+        });
+
+        const tabs = document.querySelectorAll('.code-tab-btn');
+        const panes = {
+          stategraph: document.getElementById('code-pane-stategraph'),
+          orchestrator: document.getElementById('code-pane-orchestrator')
+        };
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const target = tab.dataset.codeTab;
+            tabs.forEach(t => t.classList.toggle('is-active', t === tab));
+            Object.entries(panes).forEach(([k, el]) => {
+              if (el) el.classList.toggle('hidden', k !== target);
+            });
+          });
+        });
+      }
+
+
+      /* =========================================================================
+         BOOT CHAPTER 5
+         ========================================================================= */
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.AI_COURSE && typeof window.AI_COURSE.initPage === 'function') {
+          window.AI_COURSE.initPage({ chapterId: 'ch5' });
+        } else if (window.renderMathInElement) {
+          window.renderMathInElement(document.body, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+
+        initTopologyScrolly();
+        initCompoundingLab();
+        initStateMachineLab();
+        initFrontierDiagram();
+        initMatrixAndCodeTabs();
+      });
+
+      /* =========================================================================
+         5. FIGURE 5.4: MCP x A2A PROTOCOL FOCUS & 3 PRODUCTION BLUEPRINTS
+         ========================================================================= */
+      function initFrontierDiagram() {
+        const tabBtns = document.querySelectorAll('.frontier-tab-btn');
+        const panes = {
+          protocols: document.getElementById('frontier-pane-protocols'),
+          blueprints: document.getElementById('frontier-pane-blueprints')
+        };
+        if (!tabBtns.length) return;
+
+        tabBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.frontierTab;
+            tabBtns.forEach(b => b.classList.toggle('is-active', b === btn));
+            Object.entries(panes).forEach(([k, el]) => {
+              if (el) el.classList.toggle('hidden', k !== target);
+            });
+          });
+        });
+
+        // Protocol layer focus highlighter (All / MCP / A2A)
+        const protoBtns = document.querySelectorAll('#protocol-focus-bar .frontier-pill');
+        const layers = document.querySelectorAll('#svg-mcp-a2a .protocol-layer');
+        protoBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const focus = btn.dataset.protoFocus;
+            protoBtns.forEach(b => b.classList.toggle('is-active', b === btn));
+            layers.forEach((g) => {
+              const isDim = focus !== 'all' && g.dataset.layer !== focus;
+              g.classList.toggle('is-dimmed', isDim);
+            });
+          });
+        });
+
+        // Blueprint Switcher (Coding Swarm / Deep Research / Background Watchdog)
+        const bpSecrets = {
+          coding: `<div class="font-bold text-[#1C1917]">核心工程秘密 · 并行编程军团（Git Worktree 隔离模式）</div>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>铁律 1（物理目录 + 文件归属隔离）：</strong>如果两个编程 Agent 共享同一个工作目录，A 刚跑完构建、B 就把公共文件改坏，现场瞬间崩溃。必须为每位作者分配独立 <code class="ch5-mono">git worktree</code> 分支，并在任务简报里写死“只准改哪几个目录”。</li>
+              <li><strong>铁律 2（作者与验收员彻底分离）：</strong>写代码的 Agent 天然有“自己写得挺对”的盲区；独立 Verifier 只读不写，专门跑端到端测试和真实浏览器核验，发现问题打回对应作者修复。</li>
+              <li><strong>铁律 3（协调者克制不乱下场）：</strong>Coordinator 只负责对齐接口契约、合并分支和控节奏，绝不一边指挥一边亲自改业务代码。</li>
+            </ul>`,
+          research: `<div class="font-bold text-[#1C1917]">核心工程秘密 · Deep Research（深度研究多智能体）</div>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>铁律 1（先澄清、再动态扩编）：</strong>面对宽泛问题（如“调研新能源出海”），主规划器先确认边界，再按难度动态决定派 1 位还是 5 位检索员，绝不一把梭浪费 15× Token。</li>
+              <li><strong>铁律 2（独立上下文吃下海量原文）：</strong>每位研究员在空白窗口里读完几十篇长文或财报，只向上游交回带页码/链接的精炼证据卡片，保护终稿合成器绝不“失智”。</li>
+              <li><strong>铁律 3（独立引用核验防幻觉）：</strong>专门设置 Citation Agent 逐句比对论断与原始出处，踢掉张冠李戴或编造的假链接，这是研究类产品赢得信任的生命线。</li>
+            </ul>`,
+          watchdog: `<div class="font-bold text-[#1C1917]">核心工程秘密 · 长程异步后台 Agent（Background Watchdog）</div>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>铁律 1（队列解耦 + 持续存档）：</strong>长程任务绝不能挂在 HTTP 请求里同步死等，必须进入异步任务队列，由后台 Worker 每完成一步就落盘 Checkpoint 并上报心跳。</li>
+              <li><strong>铁律 2（外挂停滞看门狗）：</strong>不要指望卡在死循环里的 Agent 自己发现自己卡住了；必须由独立的 Stall Monitor 定时扫描“超过 N 分钟无进展或重复相同工具报错”，主动介入唤醒或降级。</li>
+              <li><strong>铁律 3（硬性预算与步数熔断）：</strong>在代码层写死单任务最大美元预算（如 $5）和最大步数上限（如 40 步），触顶立刻暂停保留现场并推送飞书/Slack 让人类接管。</li>
+            </ul>`
+        };
+
+        const bpBtns = document.querySelectorAll('#blueprint-pill-bar .frontier-pill');
+        const bpSvgs = {
+          coding: document.getElementById('bp-svg-coding'),
+          research: document.getElementById('bp-svg-research'),
+          watchdog: document.getElementById('bp-svg-watchdog')
+        };
+        const bpSecretsEl = document.getElementById('blueprint-secrets');
+
+        bpBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.bp;
+            bpBtns.forEach(b => b.classList.toggle('is-active', b === btn));
+            Object.entries(bpSvgs).forEach(([k, svg]) => {
+              if (!svg) return;
+              svg.classList.toggle('hidden', k !== key);
+              svg.classList.toggle('block', k === key);
+            });
+            if (bpSecretsEl && bpSecrets[key]) {
+              bpSecretsEl.innerHTML = bpSecrets[key];
+            }
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

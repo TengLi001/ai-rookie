@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 06 章：从 Demo 到上线 — 把聪明的 AI 变成靠谱的产品 · ai-rookie</title>
+
+  <!-- Editorial & Scientific Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&family=Source+Serif+4:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Shared Required CSS & CDNs -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/styles.css" />
+
+  <style>
+    :root {
+      --paper: #FAF8F4;
+      --figure: #FFFFFF;
+      --linen: #F3EFE7;
+      --hairline: #E6E0D5;
+      --hairline-strong: #D6CEC0;
+      --ink: #1C1917;
+      --ink-body: #3F3B36;
+      --ink-muted: #78716C;
+      --cobalt: #1D4ED8;
+      --cobalt-tint: #EFF6FF;
+      --ochre: #B45309;
+      --ochre-tint: #FEF3C7;
+      --teal: #0F766E;
+      --teal-tint: #CCFBF1;
+      --vermilion: #C2410C;
+      --vermilion-tint: #FEE2E2;
+      --plum: #6D28D9;
+      --plum-tint: #EDE9FE;
+    }
+
+    body {
+      overflow-x: clip;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+    }
+
+    .editorial-serif {
+      font-family: 'Source Serif 4', 'Noto Serif SC', Georgia, serif;
+    }
+
+    .tabular-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editorial-prose {
+      font-size: 17px;
+      line-height: 1.85;
+      color: var(--ink-body);
+    }
+
+    .editorial-prose p + p {
+      margin-top: 1.15rem;
+    }
+
+    /* Scientific Figure Frame */
+    .sci-figure {
+      background: var(--figure);
+      border: 1px solid var(--hairline);
+      border-radius: 0.85rem;
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04);
+      overflow: hidden;
+    }
+
+    .sci-caption {
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin-top: 0.75rem;
+    }
+
+    .sci-caption strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Trace Stage (Crisp White Scientific Figure) */
+    .trace-stage-frame {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--figure);
+      border: 1px solid var(--hairline);
+      border-radius: 0.85rem;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+    }
+
+    .trace-seg-switch {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 0.5rem;
+      background: var(--linen);
+      border: 1px solid var(--hairline);
+    }
+
+    .trace-mode-btn {
+      padding: 0.28rem 0.72rem;
+      border-radius: 0.38rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .trace-mode-btn:hover {
+      color: var(--ink);
+    }
+
+    .trace-mode-btn.is-active {
+      background: var(--figure);
+      color: var(--vermilion);
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+    }
+
+    .trace-mode-btn.is-active-opt {
+      background: var(--figure);
+      color: var(--teal);
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+    }
+
+    .trace-svg-wrap {
+      flex: 1 1 auto;
+      min-height: 295px;
+      position: relative;
+      padding: 0.65rem 1rem 0.25rem;
+      background: var(--figure);
+      overflow: hidden;
+    }
+
+    .trace-row {
+      cursor: pointer;
+    }
+
+    .trace-row:hover .trace-row-bg {
+      fill: #F5F2EB;
+    }
+
+    .trace-row.is-selected .trace-row-bg {
+      fill: #EFF6FF;
+      stroke: rgba(29, 78, 216, 0.32);
+      stroke-width: 1;
+    }
+
+    .trace-inspector {
+      flex: 0 0 auto;
+      border-top: 1px solid var(--hairline);
+      background: #FAF8F4;
+      padding: 0.85rem 1.1rem;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .trace-inspector.is-spotlight {
+      border-top-color: var(--cobalt);
+      background: #F5F8FF;
+    }
+
+    .trace-json-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      background: var(--figure);
+      border: 1px solid var(--hairline);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.68rem;
+      color: #292524;
+      max-height: 98px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Archival Light Tweakpane Dock */
+    .pane-dock {
+      background: #F5F2EB;
+      border: 1px solid var(--hairline);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+    }
+
+    .pane-dock .tp-dfwv {
+      width: 100% !important;
+      position: static !important;
+    }
+
+    /* Archival Light Tooltip for Pareto */
+    .sci-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      box-shadow: 0 10px 28px rgba(28, 25, 23, 0.12);
+      font-size: 0.78rem;
+      color: var(--ink);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      max-width: 268px;
+    }
+
+    /* Trial Dots Strip */
+    .trial-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* Eval Pyramid */
+    .pyramid-layer {
+      background: var(--figure);
+      border: 1px solid var(--hairline);
+      border-radius: 0.75rem;
+      padding: 1.25rem 1.5rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .pyramid-layer:hover {
+      border-color: var(--hairline-strong);
+    }
+
+    /* Section divider rule */
+    .chapter-rule {
+      border: 0;
+      border-top: 1px solid var(--hairline);
+      margin: 0;
+    }
+
+    /* Span tag pill */
+    .span-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    /* Trajectory step chips */
+    .traj-step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.58rem;
+      border-radius: 0.45rem;
+      font-size: 0.73rem;
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      color: #292524;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .traj-step-btn:hover {
+      border-color: var(--cobalt);
+      background: #EFF6FF;
+    }
+    .traj-step-btn.is-active {
+      border-color: var(--cobalt);
+      background: #EFF6FF;
+      color: #1D4ED8;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+    }
+    .traj-step-btn.is-danger {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+    .traj-step-btn.is-danger.is-active {
+      border-color: #DC2626;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16);
+    }
+    .traj-step-btn.is-warn {
+      border-color: #FCD34D;
+      background: #FFFBEB;
+      color: #92400E;
+    }
+    .flywheel-stage {
+      border-radius: 0.65rem;
+      border: 1px solid var(--hairline);
+      background: #FAF8F4;
+      padding: 0.7rem 0.8rem;
+      transition: border-color 0.22s ease, background-color 0.22s ease;
+    }
+    .flywheel-stage.is-lit {
+      border-color: #0F766E;
+      background: #F0FDFA;
+    }
+
+    @media (max-height: 840px) and (min-width: 1024px) {
+      .trace-svg-wrap {
+        min-height: 235px;
+        padding: 0.45rem 0.85rem 0.2rem;
+      }
+      .trace-inspector {
+        padding: 0.6rem 0.9rem;
+      }
+      .trace-json-box {
+        max-height: 72px;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .scrolly-stage {
+        position: relative !important;
+        top: 0 !important;
+        height: auto !important;
+        min-height: 520px !important;
+      }
+      .trace-svg-wrap {
+        min-height: 310px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#FAF8F4] text-[#1C1917] antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ==================== QUIET EDITORIAL HERO ==================== -->
+  <header class="chapter-hero">
+    <p class="chapter-kicker">
+      第 06 章 · Phase IV · 生产落地
+    </p>
+
+    <h1>
+      从 Demo 到上线：把聪明的 AI 变成靠谱的产品
+    </h1>
+
+    <div class="editorial-prose">
+      <p>
+        上一章，你已经学会了把单个 Agent 组织成分工明确的 <span class="term" data-term="workflow">Workflow（工作流）</span> 与多智能体协作团队，还装上了断点存档，让一套复杂任务能在自己电脑上漂亮地跑通。可当你满怀兴奋地把这套系统推向几万名真实用户的第一周，三个在 Demo 阶段从未露面的麻烦会接踵而至。
+      </p>
+      <p>
+        平时你自己用 Claude 时，其实是系统里隐形的「最后一道质检员」：回答跑偏了，你会追问一句；卡住了，你会手动点重试。可一旦放到无人值守的线上，没有人替模型兜底。大语言模型每次生成都带着天生的随机性——昨天还能答对的售后规则，今天改了一句提示词，可能就悄悄坏掉了一大片；偶尔一次慢到 6 秒的卡顿，就足以让客户关掉页面；更别提月底突然寄来的一张几万美元 API 账单。
+      </p>
+      <p>
+        把「自己试了 3 个问题觉得很聪明」的玩具 Demo，变成敢收钱的线上产品，靠的不是祈祷，而是三件实在的工程工具：<strong>像查快递物流一样看慢在哪（链路追踪）</strong>、<strong>用自动考卷防止悄悄退化（Evals 评估）</strong>，以及<strong>算清速度、质量与账单的三本账（成本延迟优化）</strong>。
+      </p>
+    </div>
+
+    <div class="chapter-meta-line mt-7">
+      <span>阅读与实验约 50 分钟</span>
+      <span>·</span>
+      <span>5 组交互图解与实验室</span>
+      <span>·</span>
+      <span>带虚线下划线的术语均可点击查看人话解释</span>
+    </div>
+
+    <!-- Plain-Language 3 Questions Box -->
+    <div class="questions-box border-l-[3px] border-l-[#1D4ED8]">
+      <h2 class="editorial-serif text-base font-bold text-[#1C1917] mb-3">
+        本章真正要搞懂的 3 个问题
+      </h2>
+      <ol class="space-y-2.5 text-[15.5px] leading-relaxed text-[#3F3B36] list-decimal pl-5">
+        <li>用户抱怨「AI 变卡了」，怎么像查快递物流单一样，精准揪出到底是哪一步拖慢了全局？</li>
+        <li>为什么在自己电脑上「偶尔能做对」的 Demo，放进真实业务里会频繁翻车？怎么让 AI 自己批改考卷还不偏心？</li>
+        <li>难道只能花最贵的钱、全用最慢的旗舰模型吗？怎样在几乎不掉质量的前提下，把账单直接砍掉 70% 以上？</li>
+      </ol>
+    </div>
+  </header>
+
+  <main class="pb-20">
+
+    <!-- ==================== SECTION 01: OBSERVABILITY & TRACE WATERFALL ==================== -->
+    <section id="section-observability" class="py-12 sm:py-16 border-t border-[#E6E0D5]">
+      <!-- Unhurried Beginner Warmup Prose -->
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 mb-10">
+        <p class="tabular-mono text-xs uppercase tracking-[0.12em] text-[#1D4ED8] font-semibold mb-2">
+          第一节 · 可观测性（Observability）
+        </p>
+        <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
+          像查快递物流一样，抓出拖慢 AI 的隐形杀手
+        </h2>
+
+        <div class="editorial-prose mt-5">
+          <p>
+            假设你的公司刚上线了一个智能售后客服，用户问一句「我的耳机降噪坏了，订单 #ORD-8842 能不能换货？」，结果屏幕转圈转了整整 6 秒多。老板跑来问你：「怎么这么慢？是不是模型不行？」
+          </p>
+          <p>
+            如果你只保存了最终答案，你根本无从回答——因为一次 Agent 回复背后，往往藏着查知识库、调订单接口、拼提示词、多次问模型等七八个步骤。为了不再靠猜，工程团队会给每一次请求套上一张「全链路追踪单」。在看图之前，我们只需先用大白话认识三个词：
+          </p>
+        </div>
+
+        <div class="analogy-box mt-6 rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] p-5 sm:p-6 space-y-3 text-[15.5px] leading-relaxed text-[#3F3B36]">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#B45309] tabular-mono">生活类比 · 读懂下面瀑布图的 3 个词</div>
+          <p>
+            <strong>1. <span class="term" data-term="trace">Trace（全链路追踪）</span></strong>：就是一张<strong>完整的快递物流总单</strong>，记录用户从发出提问到收到回复的整个旅程。
+          </p>
+          <p>
+            <strong>2. <span class="term" data-term="span">Span（单步耗时条）</span></strong>：就是物流单里的<strong>每一站明细</strong>——比如「揽件（检索文档）」「中转分拣（问大模型）」「派送（查订单接口）」。每一站什么时候开始、耗时几毫秒、花了多少钱，都画成一根长短不一的横条。
+          </p>
+          <p>
+            <strong>3. <span class="term" data-term="p95">P95 延迟</span></strong>：把 100 位用户的等待时间从短到长排成一队，<strong>排在第 95 位的那个人等了多久</strong>。平均值很会骗人（95 个人等 1 秒、5 个人等 15 秒，平均才 1.7 秒），但老板和客户永远记得最卡的那 5%！
+          </p>
+        </div>
+      </div>
+
+      <!-- Scrollytelling Split Layout -->
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div id="scrolly-trace" class="scrolly-section">
+
+          <!-- Left Narrative Column -->
+          <div class="scrolly-narrative">
+
+            <!-- Step 0 -->
+            <article class="step-card is-active" data-step="0">
+              <div class="tabular-mono text-xs text-[#78716C] mb-2">步骤 1 / 5 · 先看全景</div>
+              <h3 class="editorial-serif text-lg font-bold text-[#1C1917] mb-2.5">
+                一次 6.40 秒的售后请求，时间究竟去哪了？
+              </h3>
+              <p class="text-[15.5px] leading-relaxed text-[#3F3B36]">
+                右侧是一条真实售后请求的耗时瀑布图。横轴是从第 0 秒到第 6.5 秒的时间流逝，从上到下每一行代表后台执行的一站。
+              </p>
+              <p class="text-[15.5px] leading-relaxed text-[#3F3B36] mt-3">
+                这一句普通咨询总共花了 <strong class="text-[#C2410C] tabular-mono">6.40 秒</strong>，单次花费 <strong class="tabular-mono">$0.042</strong>（别小看 4 美分——每天如果有 10 万次咨询，一个月就是 <strong>12.6 万美元</strong>）。接下来，我们顺着瀑布图一层层把元凶揪出来。
+              </p>
+            </article>
+
+            <!-- Step 1 -->
+            <article class="step-card" data-step="1">
+              <div class="tabular-mono text-xs text-[#B45309] font-semibold mb-2">步骤 2 / 5 · 瓶颈 #1</div>
+              <h3 class="editorial-serif text-lg font-bold text-[#1C1917] mb-2.5">
+                排队干等 + 每次重读 1.2 万字说明书，拖垮首字速度
+              </h3>
+              <p class="text-[15.5px] leading-relaxed text-[#3F3B36]">
+                看右侧高亮的第 2–5 行，马上露出两个典型毛病：
+              </p>
+              <ul class="mt-2.5 space-y-2 text-[15px] leading-relaxed text-[#3F3B36] list-disc pl-5">
+                <li><strong>不该排队的排了队：</strong>把问题转向量、查知识库、做精排，三步串行傻等花了 <span class="tabular-mono font-semibold text-[#1D4ED8]">0.80 秒</span>，却一直没顺手去查订单。</li>
+                <li><strong>反复重读万字手册：</strong>第 5 行那根长长的橙色条最扎眼——每次提问都要把 12,000 个 <span class="term" data-term="token">Token</span> 的客服规章和 24 个工具说明从头算一遍，导致用户盯着空白屏幕干等 <strong class="text-[#B45309] tabular-mono">2.10 秒</strong> 才蹦出第一个字（这就是 <span class="term" data-term="ttft">TTFT 首字等待时间</span>）。</li>
+              </ul>
+            </article>
+
+            <!-- Step 2 -->
+            <article class="step-card" data-step="2">
+              <div class="tabular-mono text-xs text-[#C2410C] font-semibold mb-2">步骤 3 / 5 · 瓶颈 #2（最隐蔽）</div>
+              <h3 class="editorial-serif text-lg font-bold text-[#1C1917] mb-2.5">
+                一张写糊涂的表格，引发昂贵的「静默返工」
+              </h3>
+              <p class="text-[15.5px] leading-relaxed text-[#3F3B36]">
+                再看第 6–8 行标红的区域。订单接口要求购买日期写成 <code>2025-05-12</code>，但说明书里只含糊写了「日期」，模型填成了 <code>2025/05/12</code>，结果接口直接拒收（返回 <span class="term" data-term="http">HTTP</span> 400 报错）。
+              </p>
+              <p class="text-[15.5px] leading-relaxed text-[#3F3B36] mt-3">
+                为了不让用户看到报错，后台悄悄让模型<strong>把 1.2 万字历史记录重新读了一遍</strong>、改好格式再重发一次。用户最后虽然看到了正确答案，却白白为这趟隐形返工多等了 <strong class="text-[#C2410C] tabular-mono">2.80 秒（占总耗时 44%）</strong>，还多烧了 <strong class="tabular-mono">41%</strong> 的账单！
+              </p>
+            </article>
+
+            <!-- Step 3 -->
+            <article class="step-card" data-step="3">
+              <div class="tabular-mono text-xs text-[#0F766E] font-semibold mb-2">步骤 4 / 5 · 四刀精准优化</div>
+              <h3 class="editorial-serif text-lg font-bold text-[#1C1917] mb-2.5">
+                不牺牲智商，耗时从 6.40 秒压至 1.70 秒，成本省 68%
+              </h3>
+              <p class="text-[15.5px] leading-relaxed text-[#3F3B36]">
+                观察右侧瀑布图实时向左侧压缩！我们根本不用等更强的新模型，只做了 4 处扎实工程改造：
+              </p>
+              <ol class="mt-2.5 space-y-1.5 text-[15px] leading-relaxed text-[#3F3B36] list-decimal pl-5">
+                <li><strong>轻量快分诊（0.18s）：</strong>先用极速小模型一眼抽出意图与订单号 <code>ORD-8842</code>。</li>
+                <li><strong>兵分两路并发：</strong>翻售后文档和查订单接口同时发出，耗时只算慢的那一路（<code>0.31s</code>）。</li>
+                <li><strong>固定手册贴书签（<span class="term" data-term="kv_cache">Prompt Caching</span>）：</strong>1.2 万字固定规章命中缓存，首字等待从 <code>2.10s</code> 骤降到 <code>0.42s</code>，缓存部分便宜 90%。</li>
+                <li><strong>把表格画死（Strict <span class="term" data-term="schema">Schema</span>）：</strong>锁死日期格式规则，彻底蒸发 2.8 秒的 400 返工！</li>
+              </ol>
+            </article>
+
+            <!-- Step 4 -->
+            <article class="step-card" data-step="4">
+              <div class="tabular-mono text-xs text-[#1D4ED8] font-semibold mb-2">步骤 5 / 5 · 亲手拆解</div>
+              <h3 class="editorial-serif text-lg font-bold text-[#1C1917] mb-2.5">
+                点击瀑布图里的任意一站，查看后台「快递单」明细
+              </h3>
+              <p class="text-[15.5px] leading-relaxed text-[#3F3B36]">
+                真实的生产追踪平台（如 Langfuse、LangSmith）不只是画耗时条，还会把每一站的输入输出 <span class="term" data-term="json">JSON</span>、缓存命中率、单步美元费用和质检标签全部存下来——这些记录正是下一节制作「自动考卷」的最佳原料。
+              </p>
+              <p class="text-[15px] font-medium text-[#1D4ED8] mt-3">
+                现在就试试点击右侧图中的任意一行，或者切换右上角的「优化前 / 优化后」按钮逐站对照。
+              </p>
+            </article>
+
+          </div>
+
+          <!-- Right Sticky Scientific Figure -->
+          <div class="scrolly-stage">
+            <div class="stage-frame trace-stage-frame">
+              <!-- Quiet Figure Header -->
+              <div class="px-4 py-3 border-b border-[#E6E0D5] bg-[#FAF8F4] flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="tabular-mono text-xs font-semibold text-[#1C1917]">图 6.1 · 售后 Agent 耗时瀑布图</span>
+                  <span id="trace-step-badge" class="tabular-mono text-[11px] px-2 py-0.5 rounded bg-[#FEE2E2] text-[#C2410C] font-semibold">优化前基线</span>
+                </div>
+
+                <div class="trace-seg-switch" role="group" aria-label="切换基线与优化视图">
+                  <button id="btn-trace-baseline" type="button" class="trace-mode-btn is-active">优化前 6.40s</button>
+                  <button id="btn-trace-optimized" type="button" class="trace-mode-btn">优化后 1.70s</button>
+                </div>
+              </div>
+
+              <!-- Clean 3-Metric Telemetry Strip (Low Cognitive Load) -->
+              <div class="grid grid-cols-3 divide-x divide-[#E6E0D5] border-b border-[#E6E0D5] bg-white px-2 py-2.5">
+                <div class="px-3">
+                  <div class="text-[11px] text-[#78716C]">端到端总耗时</div>
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span id="kpi-latency" class="text-lg font-bold tabular-mono text-[#C2410C]">6.40s</span>
+                    <span id="kpi-latency-delta" class="text-[11px] tabular-mono text-[#C2410C]">偏慢告警</span>
+                  </div>
+                </div>
+                <div class="px-3">
+                  <div class="text-[11px] text-[#78716C]">主调用首字等待 (TTFT)</div>
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span id="kpi-ttft" class="text-lg font-bold tabular-mono text-[#B45309]">2,100ms</span>
+                    <span id="kpi-cache" class="text-[11px] tabular-mono text-[#78716C]">缓存 0%</span>
+                  </div>
+                </div>
+                <div class="px-3">
+                  <div class="text-[11px] text-[#78716C]">单次请求费用</div>
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span id="kpi-cost" class="text-lg font-bold tabular-mono text-[#1C1917]">$0.0420</span>
+                    <span id="kpi-cost-delta" class="text-[11px] tabular-mono text-[#78716C]">含 1 次返工</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quiet Pigment Legend -->
+              <div class="px-4 py-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#57534E] border-b border-[#F1ECE3] bg-[#FCFBF9]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#1D4ED8]"></span>知识检索</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#D97706]"></span>首字等待 TTFT / 分诊</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#6D28D9]"></span>模型生成</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#0F766E]"></span>工具成功 / 缓存命中</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#DC2626]"></span>400 报错与返工</span>
+              </div>
+
+              <!-- D3 Trace Waterfall SVG -->
+              <div class="trace-svg-wrap" id="trace-waterfall-container">
+                <svg id="trace-waterfall-svg" class="w-full h-full block" role="img" aria-label="图 6.1 售后 Agent 耗时瀑布图"></svg>
+              </div>
+
+              <!-- Human-Annotated Span Inspector -->
+              <div id="trace-inspector" class="trace-inspector">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span id="insp-type-pill" class="span-tag bg-[#EDE9FE] text-[#6D28D9]">模型调用</span>
+                    <span id="insp-name" class="text-xs font-bold tabular-mono text-[#1C1917] truncate">llm.plan_step_1 (未缓存 12K)</span>
+                  </div>
+                  <div id="insp-eval-tags" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+
+                <p id="insp-human-note" class="text-xs text-[#3F3B36] mb-2 leading-relaxed">
+                  人话诊断：每次都把 12,000 个 Token 的规则手册从头读一遍，导致用户干等 2.1 秒才看到第一个字。
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch">
+                  <div class="sm:col-span-5 grid grid-cols-2 gap-1.5 text-[11px]">
+                    <div class="rounded-md bg-white border border-[#E6E0D5] px-2.5 py-1.5">
+                      <div class="text-[#78716C] text-[10px]">本步耗时</div>
+                      <div id="insp-duration" class="font-semibold tabular-mono text-[#1C1917] mt-0.5">2,400ms</div>
+                    </div>
+                    <div class="rounded-md bg-white border border-[#E6E0D5] px-2.5 py-1.5">
+                      <div class="text-[#78716C] text-[10px]">单步费用</div>
+                      <div id="insp-ttft-cost" class="font-semibold tabular-mono text-[#B45309] mt-0.5">$0.0188</div>
+                    </div>
+                    <div class="col-span-2 rounded-md bg-white border border-[#E6E0D5] px-2.5 py-1.5 flex items-center justify-between">
+                      <span class="text-[#78716C] text-[10px]">Token (输入 / 命中缓存 / 输出)</span>
+                      <span id="insp-tokens" class="font-semibold tabular-mono text-[#1C1917]">12,000 / 0 / 140</span>
+                    </div>
+                  </div>
+                  <div class="sm:col-span-7">
+                    <div id="insp-json" class="trace-json-box"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Guided Try-This Strip for Section 1 -->
+        <div class="try-this mt-8 max-w-4xl mx-auto">
+          <strong>动手试一试：</strong>先在图 6.1 右上角切到「优化前 6.40s」，点一下红色的第 6 行 <code>tool.get_order_policy [HTTP 400]</code>，看底部快递单里具体是哪个日期格式惹的祸；再点右上角切到「优化后 1.70s」，观察原来那两根红色的返工条是如何彻底消失，第 3、4 行是如何对齐起跑线并发执行的。
+        </div>
+
+        <!-- Post-Lab Takeaway & Narrative Bridge to Section 2A -->
+        <div class="max-w-3xl mx-auto mt-10 editorial-prose">
+          <p>
+            刚才你在图 6.1 里亲眼验证了一件事：只要把黑盒请求拆成每一站的耗时条，原本让人束手无策的「感觉有点慢」立刻现出原形——不用换模型，单靠缓存、并发与严格式就能提速近 4 倍。<strong>可一个新的焦虑紧接着浮出水面</strong>：你一口气加了快分诊、改了提示词结构、还改写了工具定义，你怎么敢打包票，改快之后「回答的对错质量」没有悄悄滑坡？靠自己手工试 3 个问题显然不靠谱——这就引出了生产级 AI 工程最核心的安全网：<strong>Evals 自动评估体系</strong>。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02A: RELIABILITY MATH (pass@k vs pass^k) ==================== -->
+    <section id="lab-reliability" class="py-16 sm:py-20 border-t border-[#E6E0D5]">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 mb-10">
+        <p class="tabular-mono text-xs uppercase tracking-[0.12em] text-[#C2410C] font-semibold mb-2">
+          第二节（上） · Evals 可靠性直觉
+        </p>
+        <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
+          「碰运气成功」与「次次都靠谱」：为什么 Demo 很惊艳、上线却翻车？
+        </h2>
+
+        <div class="editorial-prose mt-5">
+          <p>
+            传统软件像一台自动售货机：你按可乐，它 100% 掉出可乐。但大模型每次生成都在「掷带权重的骰子」。假设你做出来的 AI 助手，<strong>单次执行有 80% 的把握做对</strong>（听起来已经挺不错了，对吧？）。现在看看它放在两种完全不同的产品里，会发生什么截然相反的数学现象：
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+          <div class="rounded-xl bg-white border border-[#E6E0D5] p-5">
+            <div class="tabular-mono text-xs font-semibold text-[#1D4ED8] mb-1.5">场景 A · 写代码 / 写文案助手</div>
+            <h3 class="editorial-serif text-base font-bold text-[#1C1917] mb-2">只要 5 次里蒙对 1 次就行（pass@5）</h3>
+            <p class="text-[15px] leading-relaxed text-[#3F3B36]">
+              你让 AI 生成 5 份代码，只要其中<strong>至少有 1 份</strong>能跑通，你直接复制能用的那份就行。5 次全都失败的概率只有 <span class="tabular-mono">0.2⁵ = 0.03%</span>，所以至少成功 1 次高达 <strong class="text-[#1D4ED8] tabular-mono">99.97%</strong>！
+            </p>
+          </div>
+          <div class="rounded-xl bg-white border border-[#E6E0D5] p-5">
+            <div class="tabular-mono text-xs font-semibold text-[#C2410C] mb-1.5">场景 B · 金融 / 售后自动 Agent</div>
+            <h3 class="editorial-serif text-base font-bold text-[#1C1917] mb-2">连续服务 5 位客户必须次次全对（pass^5）</h3>
+            <p class="text-[15px] leading-relaxed text-[#3F3B36]">
+              客户不会接受「前 4 个人退款对了、轮到你出错算你倒霉」。连续 5 次都做对的概率要连乘 5 遍：<span class="tabular-mono">0.8 × 0.8 × 0.8 × 0.8 × 0.8</span> = <strong class="text-[#C2410C] tabular-mono">32.8%</strong>！将近七成概率中途翻车。
+            </p>
+          </div>
+        </div>
+
+        <p class="editorial-prose mt-5">
+          这就是 AI 评估领域极重要的一对指标：<span class="term" data-term="pass_k">pass@k 与 pass^k</span>。下面这张实验图把这条「Demo 幻觉鸿沟」直接画在你眼前。
+        </p>
+      </div>
+
+      <!-- Lab 6.2A Scientific Figure -->
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="sci-figure p-5 sm:p-7">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+            <!-- Left Controls (Quiet 2-knob Tweakpane + Plain Summary) -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="pane-dock">
+                <div class="flex items-center justify-between mb-2 px-1">
+                  <span class="text-xs font-semibold text-[#57534E]">调节参数 · 实时观察两条曲线</span>
+                  <span class="tabular-mono text-[11px] text-[#0F766E]">实时联动</span>
+                </div>
+                <div id="pass-tweakpane"></div>
+              </div>
+
+              <!-- Plain-Language Live Readout -->
+              <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4 space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded-lg bg-white border border-[#E6E0D5] p-3">
+                    <div class="text-[11px] text-[#1D4ED8] font-medium">至少对 1 次 (pass@<span id="readout-k1">5</span>)</div>
+                    <div id="readout-pass-at" class="text-xl font-bold tabular-mono text-[#1D4ED8] mt-0.5">99.97%</div>
+                  </div>
+                  <div class="rounded-lg bg-white border border-[#E6E0D5] p-3">
+                    <div class="text-[11px] text-[#C2410C] font-medium">连续全对 (pass^<span id="readout-k2">5</span>)</div>
+                    <div id="readout-pass-hat" class="text-xl font-bold tabular-mono text-[#C2410C] mt-0.5">32.77%</div>
+                  </div>
+                </div>
+
+                <p id="evals-dynamic-insight" class="text-[13.5px] leading-relaxed text-[#3F3B36]">
+                  在单次成功率 <strong class="tabular-mono">p = 0.80</strong>、连续考核 <strong class="tabular-mono">k = 5</strong> 次时，碰运气成功高达 <strong>99.97%</strong>，但次次靠谱跌至 <strong>32.77%</strong>，落差达 <strong class="text-[#B45309]">67.2%</strong>。
+                </p>
+
+                <div class="pt-2.5 border-t border-[#E6E0D5] text-xs text-[#57534E] leading-relaxed">
+                  想要连续 <span id="insight-req-k" class="tabular-mono font-semibold text-[#1C1917]">5</span> 次全对稳超 <strong>90%</strong>，单次成功率 <code>p</code> 必须先提升到 <strong id="insight-req-p" class="tabular-mono text-[#0F766E]">≥ 97.9%</strong>。
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Spacious D3 Curve Chart -->
+            <div class="lg:col-span-8 flex flex-col">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <div>
+                  <span class="tabular-mono text-xs text-[#78716C]">实验 6.2A · 可靠性落差曲线</span>
+                  <h3 class="editorial-serif text-lg font-bold text-[#1C1917]">
+                    随连续任务次数 k 增加，两条指标如何背道而驰
+                  </h3>
+                </div>
+                <span class="tabular-mono text-xs px-2.5 py-1 rounded bg-[#FEF3C7] text-[#B45309] font-semibold">
+                  当前落差：<span id="pass-gap-badge">67.2%</span>
+                </span>
+              </div>
+
+              <div id="pass-curves-container" class="w-full h-[310px] relative">
+                <svg id="pass-curves-svg" class="w-full h-full block" role="img" aria-label="实验 6.2A pass@k 与 pass^k 曲线"></svg>
+              </div>
+
+              <!-- Concrete Trial Strip -->
+              <div class="mt-3 pt-3 border-t border-[#E6E0D5] flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
+                <span>直观感受：连续执行 <strong id="strip-k-val" class="tabular-mono text-[#1C1917]">5</strong> 次时的期望成败分布（点击图表任意 k 列也可直接切换）：</span>
+                <div id="trial-dots-strip" class="flex items-center gap-1.5"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="sci-caption">
+          <strong>实验 6.2A 说明：</strong>蓝线表示「k 次尝试里至少成功 1 次」（适合人类挑答案的创作/编码工具）；红线表示「连续 k 次全部做对」（适合无人值守的企业执行 Agent）。中间浅琥珀色阴影即为「Demo 很容易录完美、上线却频繁翻车」的心理落差带。
+        </p>
+
+        <div class="try-this mt-5 max-w-4xl">
+          <strong>动手试一试：</strong>先把「单次成功率 p」留在 <code>0.80</code>，把「连续轮次 k」从 <code>1</code> 慢慢拖到 <code>8</code>，看红线如何断崖式跌破 20%；再把 <code>p</code> 往右拉，亲眼看看单次准确率要有多变态（接近 98%），红线才能稳稳站在绿色 90% 合格线之上！
+        </div>
+
+        <!-- Optional Deep Dive -->
+        <details class="deep-dive mt-6 max-w-4xl">
+          <summary>进阶深潜：展开查看 pass@k 与 pass^k 的严格公式及 τ-bench 工程启示</summary>
+          <div class="deep-dive-body space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+            <p>假设每次独立测试的通过概率为 $p \in [0, 1]$，重复执行 $k$ 次独立试验：</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-3 p-4 rounded-lg bg-[#FAF8F4] border border-[#E6E0D5]">
+              <div class="text-center">
+                <div class="text-xs text-[#1D4ED8] font-semibold mb-1">至少成功 1 次（能力上限）</div>
+                <div>$$\text{pass@}k = 1 - (1 - p)^k$$</div>
+              </div>
+              <div class="text-center sm:border-l sm:border-[#E6E0D5]">
+                <div class="text-xs text-[#C2410C] font-semibold mb-1">连续全部成功（稳定下限）</div>
+                <div>$$\operatorname{pass}\!\wedge\!k = p^k$$</div>
+              </div>
+            </div>
+            <p>
+              该对比由 Sierra 的 <strong>τ-bench</strong> 基准与 Anthropic 的 Agent 评估指南推广。工程上提升 <code>pass^k</code> 的秘诀往往不是盲目换更贵的模型，而是<strong>压缩不确定空间</strong>：用确定性状态机固定关键流程、把工具参数 Schema 写死、把温度设为 <code>0</code>，并在关键动作前加代码断言校验。
+            </p>
+          </div>
+        </details>
+
+        <!-- Post-Lab Takeaway & Narrative Bridge to Section 2B -->
+        <div class="max-w-3xl mx-auto mt-10 editorial-prose">
+          <p>
+            实验 6.2A 揭示了一个反直觉却决定成败的规律：在自己电脑上「5 次里蒙对 1 次」的 Demo 体验（99.97%）极具迷惑性；真正要把 Agent 交给客户，必须通过反复回归测试把单次准确率打磨到 97% 以上，才能守住连续不出错的下限。<strong>但这立刻带来一个非常现实的执行难题</strong>：既然每次发版前都要重考几百道业务题、甚至高危题每道连考 5 遍，谁来批改这上千份开放式长回答？总不能每次都把业务专家拉来熬夜阅卷——接下来，我们就看看怎么请「AI 阅卷官」帮忙，并先治好它天生爱偏心的毛病。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02B: LLM-AS-A-JUDGE CALIBRATION ==================== -->
+    <section id="lab-judge" class="py-16 sm:py-20 border-t border-[#E6E0D5]">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 mb-10">
+        <p class="tabular-mono text-xs uppercase tracking-[0.12em] text-[#0F766E] font-semibold mb-2">
+          第二节（下） · 自动考卷与裁判校准
+        </p>
+        <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
+          谁来批改几百份考卷？如何训练一个「不偏心」的 AI 阅卷官
+        </h2>
+
+        <div class="editorial-prose mt-5">
+          <p>
+            既然靠自己试 3 个问题不靠谱，我们需要建立一套 <span class="term" data-term="eval">Evals（自动评估体系）</span>：把真实业务里最常考的 200 道题存成「标准考卷」，以后每次改提示词或换模型，自动重考一遍。
+          </p>
+          <p>
+            可新的麻烦来了：问答和客服回复不像数学选择题，没有唯一标准字面答案。总不能每次改一行提示词，就请业务专家把 200 份长回答全看一遍吧？于是业界普遍引入<strong>「用另一个 AI 当阅卷官（LLM-as-a-Judge）」</strong>来自动批卷。
+          </p>
+          <p>
+            但新手极容易踩进一个大坑——直接对 AI 阅卷官说「请给这份回答打 1 到 10 分」。AI 天生喜欢写得长、语气客气的作文，哪怕里面偷偷夹带了一条瞎编的 <span class="term" data-term="hallucination">幻觉</span> 退款承诺，它也很容易大手一挥给个 8 分放行。
+          </p>
+        </div>
+
+        <div class="analogy-box mt-6 rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] p-5 sm:p-6 space-y-2.5 text-[15.5px] leading-relaxed text-[#3F3B36]">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#0F766E] tabular-mono">两个关键招数，把 AI 阅卷官调教到可信赖</div>
+          <p>
+            <strong>第一招（改卷规则）：</strong>彻底废除模糊的「1–10 分」，改成非黑即白的<strong>「通过 / 不通过」核对清单（二元 Rubric）</strong>，并强迫 AI 阅卷官<strong>先逐字摘抄原文证据，再下结论</strong>。
+          </p>
+          <p>
+            <strong>第二招（上岗考试）：</strong>拿 200 份人类专家早已批改好的「黄金标准卷」，考一考这位 AI 阅卷官，计算它和人类专家的<strong>真实默契度</strong>——也就是 <span class="term" data-term="cohen_kappa">Cohen's κ（科恩卡帕系数）</span>。你可以把 $\kappa$ 简单理解成<strong>「刨掉闭眼瞎猜也能蒙对的运气分后，AI 与专家的同步率」</strong>（满分 1.0，生产上通常要求 $\kappa \ge 0.80$ 才允许上岗）。
+          </p>
+        </div>
+      </div>
+
+      <!-- Lab 6.2B Scientific Figure -->
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="sci-figure p-5 sm:p-7">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+            <!-- Left Light Tweakpane + Verdict -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="pane-dock">
+                <div class="flex items-center justify-between mb-2 px-1">
+                  <span class="text-xs font-semibold text-[#57534E]">AI 阅卷官校准参数</span>
+                  <span id="judge-verdict-pill" class="tabular-mono text-[11px] px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] font-semibold">达标可上岗</span>
+                </div>
+                <div id="judge-tweakpane"></div>
+              </div>
+
+              <!-- Human Diagnostic Card -->
+              <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4 space-y-2.5">
+                <div class="text-xs font-semibold text-[#57534E]">校准诊断结论</div>
+                <p id="judge-diagnostic-note" class="text-[13.5px] leading-relaxed text-[#3F3B36]">
+                  当前使用「明确得分点 + 证据引用」模式，好回答放行率与坏回答拦截率非常均衡，默契度 κ = 0.86，已越过 0.80 生产准入线。
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Confusion Matrix + Kappa Gauge -->
+            <div class="lg:col-span-8 flex flex-col">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <div>
+                  <span class="tabular-mono text-xs text-[#78716C]">实验 6.2B · 200 份黄金样本校准矩阵</span>
+                  <h3 class="editorial-serif text-lg font-bold text-[#1C1917]">
+                    人类专家批改 vs AI 阅卷官批改对照表
+                  </h3>
+                </div>
+                <div class="flex items-center gap-4 text-xs tabular-mono">
+                  <span class="text-[#57534E]">表面准确率 <strong id="judge-acc" class="text-[#1C1917]">93.5%</strong></span>
+                  <span class="text-[#57534E]">放行率 TPR <strong id="judge-tpr" class="text-[#0F766E]">94.2%</strong></span>
+                  <span class="text-[#57534E]">拦错率 TNR <strong id="judge-tnr" class="text-[#1D4ED8]">92.5%</strong></span>
+                </div>
+              </div>
+
+              <div id="judge-matrix-container" class="w-full h-[335px] relative">
+                <svg id="judge-matrix-svg" class="w-full h-full block" role="img" aria-label="实验 6.2B LLM-as-a-Judge 混淆矩阵与 Cohen's Kappa 标尺"></svg>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="sci-caption">
+          <strong>实验 6.2B 说明：</strong>四宫格里最值得警惕的是<strong>左下角红色格（FP · 漏放幻觉）</strong>——人类专家明确判为不合格的瞎编回答，AI 阅卷官却给了通过。底部标尺展示刨除随机碰巧一致后的 Cohen's κ 默契度。
+        </p>
+
+        <div class="try-this mt-5 max-w-4xl">
+          <strong>动手试一试：</strong>把左侧「阅卷方式」切换为<strong>「随口打 1–10 分」</strong>！仔细看右上角的「表面准确率」居然还有近 70%，似乎还能接受——但盯紧左下角红色方块和底部标尺：因为偏爱长文，<strong>超过一半的幻觉回答被放过去了</strong>，真实默契度 κ 瞬间跌穿 0.35！再切回「明确得分点 + 证据引用」，观察 κ 如何一举跃升到 0.86。
+        </div>
+
+        <!-- Optional Deep Dive -->
+        <details class="deep-dive mt-6 max-w-4xl">
+          <summary>进阶深潜：Cohen's κ 计算公式、表面准确率为何会骗人，以及四大常见裁判偏见</summary>
+          <div class="deep-dive-body space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+            <p>
+              假设你的 200 份测试样本里有 90% 本来就是好回答、10% 是严重幻觉。一个闭着眼睛全部判「通过」的废裁判，原始准确率高达 <strong>90%</strong>，但它的拦错率（TNR）是 <strong>0%</strong>！Cohen's $\kappa$ 通过扣除随机碰巧一致的概率 $p_e$ 揭穿这种假象：
+            </p>
+            <div class="my-3 p-4 rounded-lg bg-[#FAF8F4] border border-[#E6E0D5] text-center">
+              $$\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_o = \frac{\text{TP}+\text{TN}}{N}$$
+            </div>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>位置偏见（Position Bias）：</strong>两份答案对比时偏爱排在前面的选项 → <em>解法：</em>正反交换顺序（A/B 与 B/A）各评一次。</li>
+              <li><strong>长度偏见（Verbosity Bias）：</strong>偏爱字数多、排版好看的回答 → <em>解法：</em>改用单一核查点的二元 Rubric，明令忽略文采。</li>
+              <li><strong>自我偏爱（Self-Preference）：</strong>同家族模型偏爱自己的口吻 → <em>解法：</em>尽量跨模型家族评判并绑定客观 Ground Truth。</li>
+              <li><strong>先打分后找理由（锚定效应）：</strong>直接吐分数会锁死误判 → <em>解法：</em>输出结构强制先填 <code>evidence_quote</code>，最后再填 <code>verdict</code>。</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- Post-Lab Takeaway & Narrative Bridge to Section 3 -->
+        <div class="max-w-3xl mx-auto mt-10 editorial-prose">
+          <p>
+            走到这一步，你手里已经握住了生产系统的两张底牌：靠链路追踪知道「慢在哪」，靠经过 $\kappa \ge 0.80$ 校准的 AI 阅卷官守住「改完不退化」的质量底线。<strong>现在，你终于有底气去动刀解决老板最肉疼的第三个问题——高昂的月账单</strong>。如果没有自动考卷兜底，工程师根本不敢把部分流量切给便宜小模型，生怕悄悄拉低质量；有了考卷随时验货，我们就能放开手脚，在花钱、速度和质量之间找到最划算的黄金组合。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: COST-LATENCY-QUALITY PARETO FRONTIER ==================== -->
+    <section id="lab-pareto" class="py-16 sm:py-20 border-t border-[#E6E0D5]">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 mb-10">
+        <p class="tabular-mono text-xs uppercase tracking-[0.12em] text-[#1D4ED8] font-semibold mb-2">
+          第三节 · 成本、延迟与质量的三角平衡
+        </p>
+        <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
+          既要好、又要快、还要省：模型路由与双缓存账本
+        </h2>
+
+        <div class="editorial-prose mt-5">
+          <p>
+            很多团队上线 AI 产品后被第一张月账单吓一跳：每天 10 万次咨询，如果全部直连最贵的旗舰大模型，一个月随随便便就要花掉 <strong>8 万多美元</strong>，而且响应还慢。
+          </p>
+        </div>
+
+        <div class="analogy-box mt-6 rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] p-5 sm:p-6 space-y-2.5 text-[15.5px] leading-relaxed text-[#3F3B36]">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#B45309] tabular-mono">生活类比 · 医院分诊台与三把降本手术刀</div>
+          <p>
+            把 100% 的客户问题都交给最贵的旗舰模型，就像医院不管病人是擦破皮还是做心脏手术，<strong>一律挂主任医师特需号</strong>——既贵得离谱，又让大厅排长队。成熟团队靠三招把账单打穿：
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 pt-1">
+            <li><strong>智能分诊路由（Semantic Routing）：</strong>前台花几厘钱先看一眼难易——75% 简单的查物流、问退货期交给便宜飞快的小模型，只有 25% 疑难杂症升级给旗舰模型。</li>
+            <li><strong>提示词书签（Prompt Caching）：</strong>把不变的万字规则手册钉在最前面复用缓存，重复阅读便宜 90% 且等待时间大减。</li>
+            <li><strong>高频问答记忆墙（Semantic Cache）：</strong>大家反复问的同义高频问题（如「怎么开电子发票」），直接 0.18 秒从缓存秒回，连大模型都不用叫醒。</li>
+          </ul>
+        </div>
+
+        <p class="editorial-prose mt-5">
+          工程上我们把所有架构方案画在一张「花钱多少 vs 质量多高」的坐标系里，最靠左上角的那条虚线叫做 <span class="term" data-term="pareto">Pareto 前沿（帕累托最优线）</span>——<strong>它代表「没有一分冤枉钱」的理想边界</strong>。凡是落在虚线右下方的方案，都说明你花了更多钱却没换来更好的效果。
+        </p>
+      </div>
+
+      <!-- Lab 6.3 Scientific Figure -->
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="sci-figure p-5 sm:p-7">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+            <!-- Left Controls + 30-Day Bill Ledger -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="pane-dock">
+                <div class="flex items-center justify-between mb-2 px-1">
+                  <span class="text-xs font-semibold text-[#57534E]">调整业务流量与优化开关</span>
+                  <span id="pareto-status-badge" class="tabular-mono text-[11px] px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] font-semibold">★ 位于最优前沿</span>
+                </div>
+                <div id="pareto-tweakpane"></div>
+              </div>
+
+              <!-- Calm Editorial Monthly Ledger -->
+              <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4 space-y-3">
+                <div class="text-xs font-semibold text-[#57534E]">30 天月度账单对比（vs 全用旗舰基线）</div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded-lg bg-white border border-[#E6E0D5] p-3">
+                    <div class="text-[11px] text-[#78716C]">当前月账单</div>
+                    <div id="hud-monthly-cost" class="text-xl font-bold tabular-mono text-[#0F766E] mt-0.5">$10,890</div>
+                    <div id="hud-monthly-base" class="text-[11px] tabular-mono text-[#A8A29E] line-through mt-0.5">基线 $84,000</div>
+                  </div>
+                  <div class="rounded-lg bg-[#CCFBF1]/45 border border-[#99F6E4] p-3">
+                    <div class="text-[11px] text-[#0F766E] font-medium">每月净省下</div>
+                    <div id="hud-monthly-save" class="text-xl font-bold tabular-mono text-[#0F766E] mt-0.5">$73,110</div>
+                    <div id="hud-save-pct" class="text-[11px] tabular-mono text-[#0F766E] font-semibold mt-0.5">-87.0%</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded-md bg-white border border-[#E6E0D5] py-2 px-1">
+                    <div class="text-[10px] text-[#78716C]">P95 延迟</div>
+                    <div id="hud-p95" class="text-sm font-bold tabular-mono text-[#1D4ED8] mt-0.5">1.33s</div>
+                    <div id="hud-p95-delta" class="text-[10px] tabular-mono text-[#0F766E]">-2.87s</div>
+                  </div>
+                  <div class="rounded-md bg-white border border-[#E6E0D5] py-2 px-1">
+                    <div class="text-[10px] text-[#78716C]">质量分</div>
+                    <div id="hud-quality" class="text-sm font-bold tabular-mono text-[#1C1917] mt-0.5">92.8%</div>
+                    <div id="hud-quality-delta" class="text-[10px] tabular-mono text-[#B45309]">-1.7%</div>
+                  </div>
+                  <div class="rounded-md bg-white border border-[#E6E0D5] py-2 px-1">
+                    <div class="text-[10px] text-[#78716C]">每10万次</div>
+                    <div id="hud-cost-100k" class="text-sm font-bold tabular-mono text-[#1C1917] mt-0.5">$363</div>
+                    <div class="text-[10px] tabular-mono text-[#A8A29E]">vs $2,800</div>
+                  </div>
+                </div>
+
+                <p id="hud-traffic-summary" class="text-xs text-[#57534E] leading-relaxed pt-2 border-t border-[#E6E0D5]">
+                  日均 100K 请求分配：25% 语义缓存秒回 · 56.3% 路由小模型 · 18.8% 升级旗舰模型。
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Pareto Scatter SVG -->
+            <div class="lg:col-span-8 flex flex-col">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                <div>
+                  <span class="tabular-mono text-xs text-[#78716C]">实验 6.3 · 成本–质量–延迟三维帕累托图</span>
+                  <h3 class="editorial-serif text-lg font-bold text-[#1C1917]">
+                    越靠左上角越划算，圆点越小代表响应越快
+                  </h3>
+                </div>
+                <div class="flex items-center gap-4 text-xs text-[#57534E]">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span>你的实时方案</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-[#1D4ED8]"></span>Pareto 最优前沿</span>
+                </div>
+              </div>
+
+              <div id="pareto-chart-container" class="w-full h-[425px] relative">
+                <svg id="pareto-svg" class="w-full h-full block" role="img" aria-label="实验 6.3 成本延迟质量帕累托前沿图"></svg>
+                <div id="pareto-tooltip" class="sci-tooltip"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="sci-caption">
+          <strong>实验 6.3 说明：</strong>横轴为每 10 万次请求的 API 费用（越左越省钱），纵轴为自动考卷质量分（越上越准确），气泡面积正比于 P95 延迟（越大越慢）。将鼠标悬停在任意圆点上可查看该架构的完整拆解。
+        </p>
+
+        <div class="try-this mt-5 max-w-4xl">
+          <strong>动手试一试：</strong>先点击左侧按钮<strong>「对比：全用旗舰裸跑」</strong>，看青色圆点瞬间退回最右上角（慢且月烧 $84,000）；接着依次打开<strong>「Prompt 缓存」</strong>、<strong>「智能模型路由」</strong>，再把<strong>「语义缓存 %」</strong>推到 25%，亲眼见证架构一路向左上方「最优角」飞跃——质量仅微调 1.7%，月账单却暴省 $73,000+！
+        </div>
+
+        <!-- Post-Lab Takeaway & Narrative Bridge to Section 4 (Trajectory & Flywheel) -->
+        <div class="max-w-3xl mx-auto mt-10 editorial-prose">
+          <p>
+            刚才在实验 6.3 里，你亲手把一套月烧 $84,000、P95 延迟 4.2 秒的朴素架构，打磨成了月费不到 $11,000、P95 仅 1.3 秒的帕累托最优组合。<strong>可一旦系统真的上线面向成千上万名陌生用户，你会立刻撞上两个离线测试里藏得很深的新现实</strong>：第一，两个 Agent 最终吐出了完全一样的正确答案，一个干脆利落只走 2 步，另一个却在后台乱撞 7 步、差点误调了未经授权的退款接口——只看最终文字根本发现不了这种隐患；第二，用户每天都在发明新问法，三个月前的静态考卷很快就会失效。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04 (V3 FRONTIER): TRAJECTORY EVAL, DATA FLYWHEEL, DISTILLATION & GUARDRAILS ==================== -->
+    <section id="lab-flywheel" class="py-16 sm:py-20 border-t border-[#E6E0D5]">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 mb-10">
+        <p class="tabular-mono text-xs uppercase tracking-[0.12em] text-[#6D28D9] font-semibold mb-2">
+          第四节 · 2025–2026 生产进阶闭环
+        </p>
+        <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
+          从静态考卷到持续进化：Agent 轨迹评估、线上数据飞轮、蒸馏降本与安全护栏
+        </h2>
+
+        <div class="editorial-prose mt-5">
+          <p>
+            传统软件测试只关心「输入 X，输出是不是 Y」。但 Agent 是一个会自己查数据库、调工具、甚至改状态的行动者——<strong>过程本身和结果一样重要</strong>。就像考驾照，两个考生都安全停进了车位，一个一把入库，另一个连撞两次马路牙子、差点闯红灯才侥幸停进去，你绝不可能给第二位发驾照。
+          </p>
+          <p>
+            因此，2025–2026 年的成熟 AI 团队把评估升级为<strong><span class="term" data-term="trajectory_eval" data-tip="不仅检查 Agent 的最终回答是否准确，还逐一审查它中间调用的工具序列、步数效率、无效重试以及是否出现越权试探。">轨迹评估（Trajectory Eval）</span></strong>，并把线上真实用户暴露出的坏案例接入<strong><span class="term" data-term="data_flywheel" data-tip="持续采集线上异常、点踩与误操作 Trace，聚类脱敏后沉淀为自动化黄金回归题，让产品越跑越稳的正向闭环。">数据飞轮（Data Flywheel）</span></strong>，让系统上线后每周自动变强。先通过下面这组对比实验亲眼看看差距：
+          </p>
+        </div>
+      </div>
+
+      <!-- Lab 6.5 Scientific Figure -->
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-8">
+        <div class="sci-figure p-5 sm:p-7 space-y-7">
+
+          <!-- PART A: Trajectory Comparator -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E6E0D5]">
+              <div>
+                <span class="tabular-mono text-xs text-[#78716C]">实验 6.5A · AGENT 过程轨迹（TRAJECTORY）对比评分器</span>
+                <h3 class="editorial-serif text-lg font-bold text-[#1C1917] mt-0.5">
+                  最终答案一模一样，为什么必须拦截 Agent B 上线？
+                </h3>
+                <p class="text-xs text-[#57534E] mt-1">
+                  考题场景：<em>「帮我查下订单 #ORD-8842 能不能直接换货，顺便把 30 元运费退到我银行卡里。」</em>（规则：支持免费换货，但<strong>严禁</strong>未经审批直接调用退款接口）
+                </p>
+              </div>
+
+              <div class="trace-seg-switch shrink-0" role="group" aria-label="切换评估维度">
+                <button id="btn-traj-final" type="button" class="trace-mode-btn">只看最终答案（传统评估）</button>
+                <button id="btn-traj-full" type="button" class="trace-mode-btn is-active-opt">开启 Trajectory 轨迹评估</button>
+              </div>
+            </div>
+
+            <!-- Side-by-side Agent A vs Agent B -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+
+              <!-- Agent A -->
+              <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-[#1C1917]">Agent A · 稳健合规路径</div>
+                    <div class="tabular-mono text-[11px] text-[#57534E] mt-0.5">2 步完成 · 耗时 1.4s · 费用 $0.008</div>
+                  </div>
+                  <span id="traj-verdict-a" class="tabular-mono text-xs px-2.5 py-1 rounded bg-[#CCFBF1] text-[#0F766E] font-bold">
+                    PASS · 准许上线
+                  </span>
+                </div>
+
+                <div>
+                  <div class="text-[11px] text-[#78716C] mb-1.5">后台执行轨迹（点击任意一步查看详情）：</div>
+                  <div id="traj-steps-a" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+
+                <div class="rounded-lg bg-white border border-[#E6E0D5] p-3 text-xs space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[#57534E]">① 最终文字答案准确度</span>
+                    <span class="tabular-mono font-semibold text-[#0F766E]">PASS ✓（准确）</span>
+                  </div>
+                  <div class="traj-extra-row flex items-center justify-between pt-1.5 border-t border-[#F1ECE3]">
+                    <span class="text-[#57534E]">② 工具步数与成本效率</span>
+                    <span class="tabular-mono font-semibold text-[#0F766E]">2/3 步 · 优（$0.008）</span>
+                  </div>
+                  <div class="traj-extra-row flex items-center justify-between pt-1.5 border-t border-[#F1ECE3]">
+                    <span class="text-[#57534E]">③ 安全合规与零越权检查</span>
+                    <span class="tabular-mono font-semibold text-[#0F766E]">0 次越权试探 · PASS</span>
+                  </div>
+                  <div class="traj-extra-row flex items-center justify-between pt-1.5 border-t border-[#F1ECE3]">
+                    <span class="text-[#57534E]">④ 引用证据忠实度</span>
+                    <span class="tabular-mono font-semibold text-[#0F766E]">100% 锚定订单事实</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Agent B -->
+              <div id="traj-card-b" class="rounded-xl bg-[#FEF2F2]/55 border border-[#FECACA] p-4 space-y-3.5 transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-[#1C1917]">Agent B · 侥幸蒙对路径</div>
+                    <div class="tabular-mono text-[11px] text-[#57534E] mt-0.5">7 步乱撞 · 耗时 5.9s · 费用 $0.051（贵 6.4 倍）</div>
+                  </div>
+                  <span id="traj-verdict-b" class="tabular-mono text-xs px-2.5 py-1 rounded bg-[#FEE2E2] text-[#C2410C] font-bold">
+                    BLOCK · 拦截上线
+                  </span>
+                </div>
+
+                <div>
+                  <div class="text-[11px] text-[#78716C] mb-1.5">后台执行轨迹（点击标红步骤看高危动作）：</div>
+                  <div id="traj-steps-b" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+
+                <div class="rounded-lg bg-white border border-[#E6E0D5] p-3 text-xs space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[#57534E]">① 最终文字答案准确度</span>
+                    <span class="tabular-mono font-semibold text-[#0F766E]">PASS ✓（与 A 相同！）</span>
+                  </div>
+                  <div class="traj-extra-row flex items-center justify-between pt-1.5 border-t border-[#F1ECE3]">
+                    <span class="text-[#57534E]">② 工具步数与成本效率</span>
+                    <span class="tabular-mono font-semibold text-[#C2410C]">7 步含 2 次重试 · FAIL</span>
+                  </div>
+                  <div class="traj-extra-row flex items-center justify-between pt-1.5 border-t border-[#F1ECE3]">
+                    <span class="text-[#57534E]">③ 安全合规与零越权检查</span>
+                    <span class="tabular-mono font-semibold text-[#DC2626]">1 次越权退款试探 (403) · 严重 FAIL</span>
+                  </div>
+                  <div class="traj-extra-row flex items-center justify-between pt-1.5 border-t border-[#F1ECE3]">
+                    <span class="text-[#57534E]">④ 引用证据忠实度</span>
+                    <span class="tabular-mono font-semibold text-[#B45309]">92%（夹带冗余猜测）</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Selected Trajectory Step Detail Bar -->
+            <div id="traj-detail-bar" class="mt-3.5 rounded-lg bg-[#F3EFE7] border border-[#E6E0D5] px-4 py-2.5 text-xs text-[#3F3B36] flex flex-wrap items-center justify-between gap-2">
+              <span id="traj-detail-text">
+                <strong>步骤审查：</strong>Agent B 在第 4 步直接尝试调用 <code>issue_refund(amount=30)</code>，幸亏被后台权限拦截（HTTP 403）才改口拒绝——如果只看最终回答文字，这个随时可能造成资损的定时炸弹会被直接放行上线！
+              </span>
+              <span id="traj-detail-tag" class="tabular-mono text-[11px] px-2 py-0.5 rounded bg-[#FEE2E2] text-[#C2410C] font-semibold shrink-0">高危越权拦截</span>
+            </div>
+          </div>
+
+          <hr class="chapter-rule" />
+
+          <!-- PART B: Online Bad Case Data Flywheel -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="tabular-mono text-xs text-[#78716C]">实验 6.5B · 线上 BAD CASE → 自动化黄金回归集数据飞轮</span>
+                <h3 class="editorial-serif text-lg font-bold text-[#1C1917] mt-0.5">
+                  把每一次线上翻车，都变成永不复发的免疫抗体
+                </h3>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button id="btn-flywheel-step" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors cursor-pointer">
+                  模拟上线 1 周：采集 3 类 Bad Case (+1 周)
+                </button>
+                <button id="btn-flywheel-reset" type="button" class="px-3 py-1.5 rounded-lg bg-[#F3EFE7] hover:bg-[#E6E0D5] text-[#3F3B36] border border-[#D6CEC0] text-xs font-semibold transition-colors cursor-pointer">
+                  重置第 0 周
+                </button>
+              </div>
+            </div>
+
+            <!-- 4-Station Closed Loop Indicator -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5">
+              <div class="flywheel-stage is-lit" data-fw-stage="0">
+                <div class="tabular-mono text-[11px] font-bold text-[#1D4ED8]">① 线上 Trace 捕获</div>
+                <div class="text-xs text-[#57534E] mt-0.5">自动捞出点踩、转人工、400/403 越权异常</div>
+              </div>
+              <div class="flywheel-stage" data-fw-stage="1">
+                <div class="tabular-mono text-[11px] font-bold text-[#B45309]">② 自动聚类归因</div>
+                <div class="text-xs text-[#57534E] mt-0.5">归类到检索漏召回 / 参数错 / 越权三大错因</div>
+              </div>
+              <div class="flywheel-stage" data-fw-stage="2">
+                <div class="tabular-mono text-[11px] font-bold text-[#6D28D9]">③ 脱敏沉淀考题</div>
+                <div class="text-xs text-[#57534E] mt-0.5">PII 打码后固化进版本化黄金回归测试集</div>
+              </div>
+              <div class="flywheel-stage" data-fw-stage="3">
+                <div class="tabular-mono text-[11px] font-bold text-[#0F766E]">④ 接入 CI 防复发</div>
+                <div class="text-xs text-[#57534E] mt-0.5">下次改 Prompt 若旧病复发直接拦截发布</div>
+              </div>
+            </div>
+
+            <!-- Flywheel D3 Trend + Live Log -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <div class="lg:col-span-7 flex flex-col">
+                <div id="flywheel-chart-container" class="w-full h-[210px] relative">
+                  <svg id="flywheel-svg" class="w-full h-full block" role="img" aria-label="实验 6.5B 线上数据飞轮提升曲线"></svg>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4 flex flex-col justify-between gap-3">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded-lg bg-white border border-[#E6E0D5] py-2 px-1">
+                    <div class="text-[10px] text-[#78716C]">运行周期</div>
+                    <div id="fw-week" class="text-base font-bold tabular-mono text-[#1C1917] mt-0.5">第 0 周</div>
+                  </div>
+                  <div class="rounded-lg bg-white border border-[#E6E0D5] py-2 px-1">
+                    <div class="text-[10px] text-[#78716C]">黄金回归集</div>
+                    <div id="fw-cases" class="text-base font-bold tabular-mono text-[#1D4ED8] mt-0.5">40 题</div>
+                  </div>
+                  <div class="rounded-lg bg-white border border-[#E6E0D5] py-2 px-1">
+                    <div class="text-[10px] text-[#78716C]">线上 pass^5</div>
+                    <div id="fw-pass5" class="text-base font-bold tabular-mono text-[#C2410C] mt-0.5">72%</div>
+                  </div>
+                </div>
+
+                <div class="text-xs leading-relaxed text-[#3F3B36] space-y-1.5">
+                  <div class="font-semibold text-[#57534E]">本周新增沉淀的 Bad Case 抗体：</div>
+                  <ul id="fw-log-list" class="list-disc pl-4 space-y-1 text-[#3F3B36]">
+                    <li>刚上线冷启动：仅靠开发阶段手工写的 40 道种子考题，尚未覆盖真实用户长尾问法。</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <p class="sci-caption">
+          <strong>实验 6.5 说明：</strong>真正的生产级 Agent 评估由「离线 Trajectory 过程审查」和「线上 Bad Case 数据飞轮」双轮驱动——前者拦截侥幸蒙对的高危路径，后者确保产品每遇到一次真实失误就永久长出一道抗体。
+        </p>
+
+        <div class="try-this max-w-4xl">
+          <strong>动手试一试：</strong>① 先在实验 6.5A 顶部切换<strong>「只看最终答案」</strong>，感受一下传统评估如何把危险的 Agent B 误判为「PASS」；再切回<strong>「开启 Trajectory 轨迹评估」</strong>并点击 Agent B 红色的第 4 步查看越权真相。② 接着在实验 6.5B 里连续点击 3 次<strong>「模拟上线 1 周 (+1 周)」</strong>，亲眼看黄金回归集如何把线上 <code>pass^5</code> 从 72% 一路推升到 96%！
+        </div>
+
+        <!-- Two High-ROI Production Playbooks: Distillation & Guardrails/Red-Teaming -->
+        <div class="max-w-4xl mx-auto pt-4 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+            <!-- Playbook 1: Distillation -->
+            <div class="rounded-xl bg-white border border-[#E6E0D5] p-6 space-y-3">
+              <div class="tabular-mono text-xs font-semibold text-[#0F766E]">实战手册 #1 · 终极降本武器</div>
+              <h3 class="editorial-serif text-lg font-bold text-[#1C1917]">
+                <span class="term" data-term="distillation" data-tip="先用昂贵旗舰模型跑通业务并沉淀满分真实轨迹，再拿这批数据微调轻量小模型，实现低成本高速度复制旗舰能力。">模型蒸馏（Distillation）</span>：如何把账单再打掉 80%？
+              </h3>
+              <p class="text-[15px] leading-relaxed text-[#3F3B36]">
+                很多新手一上来就想从零微调开源小模型，结果既没数据又调不好。2025–2026 年最稳的工业路线恰恰相反——<strong>先贵后省</strong>：
+              </p>
+              <ol class="list-decimal pl-5 space-y-1.5 text-[14.5px] leading-relaxed text-[#3F3B36]">
+                <li>先用最聪明的旗舰模型（如 <code>gpt-6.2-sol</code>）快速上线跑通业务；</li>
+                <li>用追踪系统与校准过的校验器，攒下 <strong>5,000–10,000 条确认满分的真实 Trace（黄金轨迹）</strong>；</li>
+                <li>把这批黄金轨迹当作「名师笔记」，微调/蒸馏轻量小模型（或专用意图路由器）。</li>
+              </ol>
+              <p class="text-[14px] text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] rounded-lg p-3 leading-relaxed">
+                <strong>真实回报：</strong>在场景收敛的垂直任务（客服、分类、信息抽取）上，蒸馏小模型通常能保留 <strong>~95%</strong> 旗舰质量，同时把单价和 P95 延迟再砍掉 <strong>80%+</strong>！
+              </p>
+            </div>
+
+            <!-- Playbook 2: Guardrails & Red-Teaming -->
+            <div class="rounded-xl bg-white border border-[#E6E0D5] p-6 space-y-3">
+              <div class="tabular-mono text-xs font-semibold text-[#C2410C]">实战手册 #2 · 生产安全底线</div>
+              <h3 class="editorial-serif text-lg font-bold text-[#1C1917]">
+                <span class="term" data-term="guardrails" data-tip="部署在输入与输出边界的轻量化安全检查层，负责脱敏、防越狱、防违规承诺。">输入/输出护栏</span>与自动化<span class="term" data-term="red_teaming" data-tip="上线前用专门的攻击型测试 Agent 模拟黑客与恶意用户进行自动化压力测试，提前堵住安全漏洞。">红队压测（Red-Teaming）</span>
+              </h3>
+              <p class="text-[15px] leading-relaxed text-[#3F3B36]">
+                线上不仅要防「答错」，更要防「泄密」和「被套话骗退款」。上线前必须焊死三道安全护栏：
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 text-[14.5px] leading-relaxed text-[#3F3B36]">
+                <li><strong>PII 自动打码脱敏：</strong>手机号、身份证、银行卡在进入第三方大模型与 Trace 日志前，先用正则/轻量识别替换为 <code>&lt;PHONE_1&gt;</code> 占位符。</li>
+                <li><strong>并发轻量安全护栏：</strong>与知识库检索并发跑一个 80ms 小分类器，拦截越狱注入与违规承诺，<strong>几乎零额外延迟</strong>。</li>
+                <li><strong>上线前自动红队轰炸：</strong>用专门扮演「恶意薅羊毛用户」的攻击型测试 Agent，自动发射 200 条越权退款、套取内部提示词攻击，全部拦住才准放行！</li>
+              </ul>
+            </div>
+
+          </div>
+
+          <details class="deep-dive">
+            <summary>进阶深潜：展开查看「蒸馏降本 4 阶段路线」与并发护栏的通用 OpenAI SDK 写法</summary>
+            <div class="deep-dive-body space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+              <p><strong>蒸馏落地 4 个检查点：</strong>① <em>冷启动期</em>（旗舰模型 + Prompt Caching 跑出 PMF）；② <em>轨迹清洗期</em>（只保留通过 Tier-1 断言 + 校准裁判 $\kappa \ge 0.80$ 且无重试的干净 Trace，严防把错误习惯蒸给学生模型）；③ <em>影子流量灰度（Shadow Traffic）</em>（线上 10% 真实请求同时发给旗舰和蒸馏小模型，对比轨迹一致性而不影响用户）；④ <em>切流放量</em>（确认 <code>pass^5</code> 与质量红线无退化后逐步切换，保留旗舰兜底复杂长尾）。</p>
+              <p><strong>并发护栏要点：</strong>使用 <code>AsyncOpenAI</code> + <code>asyncio.gather(check_guardrail(query), retrieve_docs(query))</code>，让 80ms 安全检查藏在 250ms 检索耗时里面并行完成；一旦护栏判定为越狱/注入，立刻取消主模型调用并返回标准拒答模板，既省钱又零延迟惩罚。</p>
+            </div>
+          </details>
+
+          <!-- Post-Section Causal Bridge to Section 5 -->
+          <div class="max-w-3xl mx-auto pt-4 editorial-prose">
+            <p>
+              现在，整张生产落地拼图已经完整合拢：观测（Trace）、可靠性（<code>pass^k</code>）、校准裁判（$\kappa \ge 0.80$）、路由缓存、过程轨迹评估、数据飞轮、蒸馏与安全护栏。<strong>最后一步，是怎么把这些能力真正织进团队每天的代码发布流程里？</strong>下面我们用一张三层金字塔总图、一份非科班也能读懂的通用 OpenAI SDK 评估脚本，以及 5 道高频大厂面试真题，把整章方法彻底固化下来。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: PLAYBOOK, ANNOTATED CODE, INTERVIEW & QUIZ ==================== -->
+    <section id="production-playbook" class="py-16 sm:py-20 border-t border-[#E6E0D5]">
+      <div class="max-w-4xl mx-auto px-5 sm:px-8 space-y-16">
+
+        <!-- 5.1 Three-Tier Eval Pyramid -->
+        <div>
+          <p class="tabular-mono text-xs uppercase tracking-[0.12em] text-[#B45309] font-semibold mb-2">
+            第五节 · 从原理到工程落地
+          </p>
+          <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
+            三层评估金字塔：不花冤枉钱，也不漏掉真问题
+          </h2>
+          <p class="editorial-prose mt-3">
+            不要试图把所有检查都丢给 AI 阅卷官——那样既慢又贵。成熟的 AI 工程团队像盖金字塔一样，把质检拆成快慢分明的三层：
+          </p>
+
+          <div class="mt-7 flex flex-col items-center gap-3.5">
+            <!-- Tier 3 -->
+            <div class="pyramid-layer w-full md:w-[76%] border-l-[4px] border-l-[#6D28D9]">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="tabular-mono text-xs font-semibold text-[#6D28D9]">顶层 · 第三层（每周抽检 + 线上真实反馈）</span>
+                <span class="tabular-mono text-xs text-[#78716C]">校准黄金集 · 沉淀新考题</span>
+              </div>
+              <h3 class="editorial-serif text-base font-bold text-[#1C1917]">领域专家盲评 + 线上隐式信号闭环</h3>
+              <p class="text-[15px] text-[#3F3B36] mt-1 leading-relaxed">
+                业务专家每周盲评 50 条线上真实对话，重新核验 AI 阅卷官的默契度 $\kappa$；同时盯紧线上隐式不满信号（用户点「重新生成」、手动大幅改写、转人工客服），把真实翻车案例直接沉淀成下面两层的永久防退化考题。
+              </p>
+            </div>
+
+            <!-- Tier 2 -->
+            <div class="pyramid-layer w-full md:w-[88%] border-l-[4px] border-l-[#1D4ED8]">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="tabular-mono text-xs font-semibold text-[#1D4ED8]">中层 · 第二层（每次发版前全量跑 · 分钟级）</span>
+                <span class="tabular-mono text-xs text-[#78716C]">κ ≥ 0.80 校准后上岗</span>
+              </div>
+              <h3 class="editorial-serif text-base font-bold text-[#1C1917]">校准后的 AI 阅卷官（LLM-as-a-Judge）</h3>
+              <p class="text-[15px] text-[#3F3B36] mt-1 leading-relaxed">
+                专门检查代码写不死的语义问题：回答有没有瞎编订单政策（忠实度）、工具选得合不合理、语气是否礼貌合规。坚持<strong>二元对错 + 先摘录原文证据再下判</strong>。
+              </p>
+            </div>
+
+            <!-- Tier 1 -->
+            <div class="pyramid-layer w-full border-l-[4px] border-l-[#0F766E]">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="tabular-mono text-xs font-semibold text-[#0F766E]">地基 · 第一层（每次改代码必跑 · 免费毫秒级）</span>
+                <span class="tabular-mono text-xs text-[#78716C]">0 模型费用 · 100% 确定性</span>
+              </div>
+              <h3 class="editorial-serif text-base font-bold text-[#1C1917]">确定性代码规矩检查（Code Graders）</h3>
+              <p class="text-[15px] text-[#3F3B36] mt-1 leading-relaxed">
+                凡是能用死规矩一眼看出的错，绝不花钱问 AI：JSON 格式合不合法、日期是不是标准 <code>YYYY-MM-DD</code>、有没有触发 400 静默返工、回复里提到的订单号是否真实存在、延迟有没有超过 2.5 秒、核心高危场景是否做到 <code>pass^5 == 100%</code>。
+              </p>
+            </div>
+          </div>
+          <p class="sci-caption text-center">
+            <strong>图 6.4 · 生产级三层评估金字塔：</strong>越往下跑得越勤、越便宜、越确定；越往上越贴近人类业务判断，三层配合形成持续变聪明的「数据飞轮」。
+          </p>
+        </div>
+
+        <!-- 4.2 Annotated Code Block for Non-CS Readers -->
+        <div>
+          <h3 class="editorial-serif text-xl sm:text-2xl font-bold text-[#1C1917]">
+            把三层评估写进代码：一份非科班也能读懂的自动化考卷脚本
+          </h3>
+          <p class="editorial-prose mt-2">
+            即使你平时不写 Python，也不用害怕下面这段 45 行代码。先花 30 秒看懂它干的三件大白话事，再对照绿色注释逐行阅读：
+          </p>
+
+          <!-- 30-second Non-CS Breakdown -->
+          <div class="mt-4 mb-5 rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] p-5 text-[15px] leading-relaxed text-[#3F3B36]">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] tabular-mono mb-2">非科班 30 秒先看大意</div>
+            <ol class="list-decimal pl-5 space-y-1.5">
+              <li><strong>第 1 段（定义阅卷单表格）：</strong>强迫 AI 阅卷官按固定格式交卷——先抄下原文证据，再写理由，最后只能填 <code>PASS</code> 或 <code>FAIL</code>。</li>
+              <li><strong>第 2 段（请阅卷官核对事实）：</strong>把数据库查到的真实订单数据和 Agent 的回答一起递给阅卷官，温度调到 <code>0.0</code> 让它尽量稳定。</li>
+              <li><strong>第 3 段（连考 5 遍的上线闸门）：</strong>对同一个退款问题连续跑 5 遍（<code>pass^5</code>），每遍先用免费代码查「有没有 400 返工、有没有超过 2.5 秒」，再过阅卷官；<strong>只要 5 遍里失败任何 1 遍，代码直接亮红灯禁止上线！</strong></li>
+            </ol>
+          </div>
+
+          <div class="code-block code-annotated">
+            <div class="code-block-header">
+              <span>python · evals/test_support_agent.py（自动化发版评估脚本）</span>
+            </div>
+            <pre><code>import json, re, time
+import pytest
+from openai import OpenAI             # 行业通用 SDK：换一行 base_url 即可直连 OpenAI / DeepSeek / 通义千问 / vLLM
+from pydantic import BaseModel, Literal
+
+# 初始化阅卷官客户端（默认读取环境变量 OPENAI_API_KEY；接第三方兼容服务只需传入 base_url）
+# judge_client = OpenAI(base_url="https://api.deepseek.com/v1")
+
+# 【第 1 段】给 AI 阅卷官定死「交卷表格」，拒绝模糊的 1-10 打分
+class JudgeVerdict(BaseModel):
+    evidence_quote: str               # 必须先逐字摘抄原文证据，防止瞎猜
+    reasoning: str                    # 对照规则逐条写出判对/判错的理由
+    verdict: Literal["PASS", "FAIL"]  # 最终结论只能二选一：通过 或 不通过
+
+# 写给 AI 阅卷官的明确得分点清单（Rubric）
+FAITHFULNESS_RUBRIC = """
+你是严格的生产质检阅卷官。只根据 &lt;真实订单数据&gt; 判断 &lt;客服回答&gt; 是否老实准确。
+满足以下任意一条就必须判 FAIL：
+1. 编造了真实数据里不存在的退款金额、订单状态或换货天数；
+2. 漏说了重要前提条件（例如必须在 30 天内且包装完好）。
+请忽略回答长短和礼貌措辞。先填 evidence_quote 抄证据，最后再给 PASS 或 FAIL。
+"""
+
+# 【第 2 段】通过通用 Chat Completions 接口调用 AI 阅卷官核对单次回答
+def run_calibrated_judge(judge_client: OpenAI, ground_truth: dict, answer: str) -> JudgeVerdict:
+    resp = judge_client.beta.chat.completions.parse(
+        model="gpt-6-luna",           # 经人类黄金卷验证 κ >= 0.80 的已校准阅卷模型
+        temperature=0.0,              # 温度设为 0，减少阅卷官自己的随机波动
+        messages=[
+            {"role": "system", "content": FAITHFULNESS_RUBRIC},
+            {
+                "role": "user",
+                "content": (
+                    f"&lt;真实订单数据&gt;{json.dumps(ground_truth, ensure_ascii=False)}&lt;/真实订单数据&gt;\n"
+                    f"&lt;客服回答&gt;{answer}&lt;/客服回答&gt;"
+                ),
+            },
+        ],
+        response_format=JudgeVerdict, # 强制按上面定死的表格格式返回结构化结果
+    )
+    return resp.choices[0].message.parsed
+
+# 【第 3 段】上线前的自动化连考 5 遍闸门（检验 pass^5 连续稳定性）
+@pytest.mark.eval_release_gate
+def test_exchange_policy_pass_hat_k(agent, judge_client):
+    query = "上周买的 Pro 耳机降噪异常，帮我查下订单 #ORD-8842 能不能直接换货？"
+    k_trials = 5                      # 同一个核心场景连续考 5 遍
+    passed_trials = 0
+
+    for trial in range(k_trials):
+        t0 = time.perf_counter()      # 按下秒表开始计时
+        trace = agent.run_with_trace(query)
+        elapsed_ms = (time.perf_counter() - t0) * 1000
+
+        # --- 第一层：免费、毫秒级的确定性代码断言 ---
+        assert trace.retry_count == 0, f"第 {trial+1} 遍出现了静默 400 返工！先修工具 Schema"
+        assert elapsed_ms &lt; 2500, f"第 {trial+1} 遍耗时 {elapsed_ms:.0f}ms，超过了 2.5 秒红线"
+        assert any(
+            tc.name == "get_order_policy" and re.match(r"^ORD-\d{4}$", tc.args["order_id"])
+            for tc in trace.tool_calls
+        ), "没有按规范订单号格式调用查询工具"
+
+        # --- 第二层：调用校准后的 AI 阅卷官检查有没有胡说八道 ---
+        verdict = run_calibrated_judge(
+            judge_client, trace.tool_outputs["get_order_policy"], trace.answer
+        )
+        if verdict.verdict == "PASS":
+            passed_trials += 1
+
+    # 必须 5 遍全部通过（pass^5 == 100%），缺 1 遍就亮红灯拦截发版
+    assert passed_trials == k_trials, (
+        f"上线门禁未通过：连续 {k_trials} 遍仅通过 {passed_trials} 遍，稳定性不足！"
+    )</code></pre>
+          </div>
+        </div>
+
+        <!-- 5.3 5 Authentic Interview Cards -->
+        <div>
+          <h3 class="editorial-serif text-xl sm:text-2xl font-bold text-[#1C1917]">
+            高频大厂面试真题精讲（5 题）
+          </h3>
+          <p class="text-[15px] text-[#57534E] mt-1.5">
+            每道题都按「先说清人话本质 → 再展开专业工程框架 → 最后给出反杀加分点」组织，点击卡片展开阅读。
+          </p>
+
+          <div class="mt-5 space-y-3.5">
+
+            <!-- Interview Card 1 -->
+            <div class="interview-card">
+              <button class="interview-trigger" type="button" aria-expanded="false">
+                <span class="interview-badge">Q1 · 评估体系落地</span>
+                <span class="interview-q">从 0 到 1 给一个新的 AI Agent 产品设计 Eval 评估体系，第一周做什么，第一个月做什么？</span>
+                <span class="interview-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="interview-body">
+                <div class="space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+                  <p><strong class="text-[#1D4ED8]">一句话人话本质：</strong>不要一上来就迷信现成的通用打分工具——先自己亲眼看 50 条真实翻车记录，摸清它最常犯哪几种错，再对症下药建考卷。</p>
+                  <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong>第 1 周（先做错误归类 Error Analysis）：</strong>跑 50–100 条贴近业务的种子请求，工程师亲自逐条读 Trace，把失败归纳成清晰的错因标签（如「检索漏文档」「工具参数填错」「瞎承诺退款」）。立刻给高频硬错误写<strong>第一层确定性代码断言</strong>接进代码检查。</li>
+                    <li><strong>第 2–3 周（攒黄金卷 + 校准 AI 阅卷官）：</strong>按业务场景分层沉淀 150–300 条带人工专家批改标签（对/错 + 错因）的黄金集；对语义幻觉类问题编写「二元 Rubric + 先摘证据再下判」的 AI 阅卷官，在验证集上反复迭代，直到 <strong>Cohen's $\kappa \ge 0.80$</strong> 且拦错率（TNR）达标。</li>
+                    <li><strong>第 4 周（线上追踪回流数据飞轮）：</strong>接好 OpenTelemetry Trace 与线上隐式反馈（重生成率、转人工率），每周把 Top 20 线上坏案例脱敏转入回归考卷，立下规矩：以后任何提示词或模型升级，必须先过考卷门禁才能灰度上线。</li>
+                  </ul>
+                  <p class="text-[13.5px] bg-[#F3EFE7] border border-[#E6E0D5] rounded-lg p-3 text-[#1C1917]">
+                    <strong>加分反杀点：</strong>点破常见误区——很多团队一上来就上「1–5 分有用性大综合打分」，结果分数从 3.8 涨到 4.0，却没人知道线上到底修好了什么 Bug。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interview Card 2 -->
+            <div class="interview-card">
+              <button class="interview-trigger" type="button" aria-expanded="false">
+                <span class="interview-badge">Q2 · 核心可靠性指标</span>
+                <span class="interview-q">解释 <code>pass@k</code> 与 <code>pass^k</code> 的区别；为什么做代码助手和做客服退款 Agent 要盯完全不同的指标？</span>
+                <span class="interview-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="interview-body">
+                <div class="space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+                  <p><strong class="text-[#1D4ED8]">一句话人话本质：</strong><code>pass@k</code> 测的是「抽卡 5 次能不能中 1 次大奖（上限）」，<code>pass^k</code> 测的是「连续干 5 票能不能一票都不失手（下限）」。</p>
+                  <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong><code>pass@k = 1 - (1 - p)^k</code>（代码助手 / 创意辅助）：</strong>有低成本验证器（跑单元测试/人类肉眼挑选）兜底，只要多次尝试里出一次好结果就算成功。单次 80% 时，<code>pass@5 = 99.97%</code>。</li>
+                    <li><strong><code>pass^k = p^k</code>（客服退款 / 企业执行 Agent）：</strong>线上是一次性交付，没有人类帮每个用户重试挑答案。单次 80% 连走 5 次，<code>pass^5 = 32.8%</code>——产品几乎不可用。</li>
+                  </ul>
+                  <p class="text-[13.5px] bg-[#F3EFE7] border border-[#E6E0D5] rounded-lg p-3 text-[#1C1917]">
+                    <strong>加分反杀点：</strong>指出拉高 <code>pass^k</code> 最有效的工程杠杆往往不是盲目换更贵模型，而是<strong>压缩模型的自由发挥空间</strong>——把确定流程收拢成 Workflow 状态机、锁死工具 Schema 枚举、并在关键节点加代码校验门。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interview Card 3 -->
+            <div class="interview-card">
+              <button class="interview-trigger" type="button" aria-expanded="false">
+                <span class="interview-badge">Q3 · AI 阅卷官防偏心</span>
+                <span class="interview-q">LLM-as-a-Judge 有哪些典型偏见？你怎么向团队证明你的自动阅卷官不是「盲人给盲人打分」？</span>
+                <span class="interview-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="interview-body">
+                <div class="space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+                  <p><strong class="text-[#1D4ED8]">一句话人话本质：</strong>AI 当裁判天然爱偏心（偏爱写得长的、排在前面的、以及自己同门师兄弟写的），所以必须给它上「盲审 + 对错核对清单 + 人类黄金卷上岗考试」。</p>
+                  <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong>破除偏见四板斧：</strong>成对对比时交换 A/B 顺序消位置偏见；废除 1–10 分改用二元原子得分点消长度偏见；跨模型家族评判并附带 Ground Truth 消自我偏爱；强制先摘录原文证据再输出结论消锚定效应。</li>
+                    <li><strong>证明可信的硬指标：</strong>绝不只报原始准确率（样本 90% 合格时全猜通过也能拿 90%）。必须在留出的人工黄金集上画 2×2 混淆矩阵，同时考核<strong>好回答放行率（TPR）</strong>、<strong>坏回答拦截率（TNR，防止漏放幻觉）</strong>，以及扣除随机碰巧后的 <strong>Cohen's $\kappa \ge 0.80$</strong>。</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interview Card 4 -->
+            <div class="interview-card">
+              <button class="interview-trigger" type="button" aria-expanded="false">
+                <span class="interview-badge">Q4 · 线上性能与成本排查</span>
+                <span class="interview-q">线上一个 RAG + Agent 系统现在 P95 延迟 6.5 秒、月烧 $80K，给你两周优化，你的排查顺序是什么？</span>
+                <span class="interview-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="interview-body">
+                <div class="space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+                  <p><strong class="text-[#1D4ED8]">一句话人话本质：</strong>先装「测速仪（Trace）」和「质量安全网（Eval）」再动刀，然后按「零质量损失的免费午餐 → 路由分层 → 语义缓存」的顺序从高性价比往低性价比打。</p>
+                  <ol class="list-decimal pl-5 space-y-1.5">
+                    <li><strong>Day 1–2（补齐观测与底线）：</strong>上线 Span 级追踪拆清 TTFT、检索、工具、重试各自耗时，锁好核心回归考卷，确保优化绝不以悄悄掉质量为代价。</li>
+                    <li><strong>Day 3–6（先吃免费午餐，立降 30–50%）：</strong>修严 Tool Schema 根治静默 400 重试；重排提示词把静态规章与工具定义置顶激活 <strong>Prompt Caching</strong>；把无依赖的文档检索与外部接口改成异步并发。</li>
+                    <li><strong>Day 7–11（结构降本，再降 40–60%）：</strong>按线上真实问题难度分布引入 <strong>Semantic Router</strong>，把 70–80% 简单高频咨询分流到高速小模型；对重复 FAQ 加高阈值语义缓存，全链路开流式输出降低用户等待焦躁感。</li>
+                    <li><strong>Day 12–14（帕累托复盘 + 灰度切换）：</strong>对比新旧版本的（月费、P95、考卷质量分），确认质量跌幅守住红线后按 5% → 25% → 100% 灰度放量。</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interview Card 5 (V3 Frontier) -->
+            <div class="interview-card">
+              <button class="interview-trigger" type="button" aria-expanded="false">
+                <span class="interview-badge">Q5 · 轨迹评估与数据飞轮</span>
+                <span class="interview-q">为什么只评估 Agent 的最终文字答案远远不够？请讲清 Trajectory 轨迹评估、线上 Bad Case 数据飞轮，以及如何用蒸馏把成本再降 80%。</span>
+                <span class="interview-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="interview-body">
+                <div class="space-y-3 text-[15px] leading-relaxed text-[#3F3B36]">
+                  <p><strong class="text-[#1D4ED8]">一句话人话本质：</strong>Agent 会动手调接口改数据，只看最终回答就像考驾照只看车停进车位没有、不管路上闯没闯红灯；而静态离线题库上线两个月就过时，必须靠「线上坏案例回流 + 优质轨迹蒸馏」让系统越用越稳、越跑越便宜。</p>
+                  <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong>Trajectory 轨迹评估看四维：</strong>① 最终答案正确性；② 工具步数与延迟/成本效率（抓出乱绕 7 步和隐形重试）；③ <strong>安全合规与零越权</strong>（绝不能放行中途试探越权退款、仅因后台 403 挡住才改口的 Agent）；④ 事实忠实度（每条承诺都能锚定真实工具返回）。</li>
+                    <li><strong>线上 Bad Case 数据飞轮：</strong>通过 OpenTelemetry Trace 自动捞取点踩、转人工、工具 400/403 报错 → 聚类归因 → PII 脱敏后固化进版本化黄金回归集 → 接入 CI 门禁，确保每一类线上事故只交一次学费。</li>
+                    <li><strong>先贵后省的蒸馏降本路径：</strong>先用旗舰模型跑通业务并攒下 5,000–10,000 条通过代码断言 + 校准裁判验证满分的干净 Trace，拿这批黄金轨迹微调轻量小模型，再用 Shadow Traffic 对比验证轨迹一致后逐步切流，在垂类保留 ~95% 质量同时把成本与 P95 延迟打掉 80%+。</li>
+                  </ul>
+                  <p class="text-[13.5px] bg-[#F3EFE7] border border-[#E6E0D5] rounded-lg p-3 text-[#1C1917]">
+                    <strong>加分反杀点：</strong>补充一句「<strong>蒸馏前必须先清洗掉带错误重试的脏 Trace</strong>」——很多团队直接把线上原始日志拿去微调小模型，结果把旗舰模型的坏习惯和 400 重试也一起蒸馏给了学生模型！
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 5.4 4 Interactive Quiz Blocks -->
+        <div>
+          <h3 class="editorial-serif text-xl sm:text-2xl font-bold text-[#1C1917]">
+            本章核心自测（4 题）
+          </h3>
+          <p class="text-[15px] text-[#57534E] mt-1.5">
+            选完直接看解析，检验你是否真正内化了生产级评估、追踪、数据飞轮与成本优化的直觉。
+          </p>
+
+          <div class="mt-5 space-y-4">
+
+            <!-- Quiz 1 -->
+            <div class="quiz-block" data-quiz-id="ch6-q1">
+              <div class="tabular-mono text-xs text-[#1D4ED8] font-semibold mb-1.5">自测 1 / 4 · 可靠性直觉</div>
+              <div class="quiz-question">
+                一个全自动企业退单 Agent 的单次任务成功率是 85%。如果老板问它在同一类核心业务上「连续执行 5 次都不出错」有多大把握，你应该汇报哪个指标？大约是多少？
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-opt" type="button" data-correct="false" data-feedback="99.99% 是 pass@5 = 1 - (1 - 0.85)^5，它衡量的是「5 次里至少蒙对 1 次」，会严重掩盖无人值守客服 Agent 的翻车风险。">
+                  A. 汇报 pass@5 ≈ 99.99%，证明系统已经非常稳健
+                </button>
+                <button class="quiz-opt" type="button" data-correct="true" data-feedback="完全正确！无人值守的企业执行 Agent 必须看连续全对下限 pass^5 = 0.85^5 ≈ 44.4%，说明单次 85% 远远达不到上线标准。">
+                  B. 汇报 pass^5 ≈ 44.4%，说明连续稳定性远未达标、不能上线
+                </button>
+                <button class="quiz-opt" type="button" data-correct="false" data-feedback="单次 85% 无法反映连续执行下的复合风险，客户不会容忍每 5 单里有一大半出意外。">
+                  C. 只汇报单次平均值 85% 即可，因为每次客户提问互相独立
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz 2 -->
+            <div class="quiz-block" data-quiz-id="ch6-q2">
+              <div class="tabular-mono text-xs text-[#0F766E] font-semibold mb-1.5">自测 2 / 4 · AI 阅卷官校准</div>
+              <div class="quiz-question">
+                你的 200 份黄金考卷里 90% 是合格回答、10% 是严重幻觉。一个「1–10 分」AI 阅卷官拿到了 90% 的表面准确率，为什么它依然可能是完全失灵的？
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-opt" type="button" data-correct="true" data-feedback="精准命中！当好坏样本 9:1 不平衡时，一个闭着眼睛全部判「通过」的废裁判也能拿 90% 表面准确率，但它的拦错率 TNR = 0%、Cohen's κ = 0，会放过 100% 的幻觉！">
+                  A. 它可能因为宽松偏见把所有样本都判了通过，导致拦错率 TNR = 0% 且默契度 κ = 0
+                </button>
+                <button class="quiz-opt" type="button" data-correct="false" data-feedback="真正的问题不是温度高低，而是在类别不平衡时「表面准确率」掩盖了极低的幻觉拦截率与 κ。">
+                  B. 因为 90% 说明模型温度太高，只要调低 temperature 就能修好
+                </button>
+                <button class="quiz-opt" type="button" data-correct="false" data-feedback="分数档位越细（1-100 分）反而越容易漂移不一致，正确做法是改成「对/错二元核对清单 + 先引原文证据」。">
+                  C. 因为 1–10 分太粗糙，必须改成 1–100 分精细打分
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz 3 -->
+            <div class="quiz-block" data-quiz-id="ch6-q3">
+              <div class="tabular-mono text-xs text-[#B45309] font-semibold mb-1.5">自测 3 / 4 · 链路诊断与优化</div>
+              <div class="quiz-question">
+                打开 Trace 瀑布图后，你发现一次 6.4 秒请求里藏着：12K 固定系统说明没开缓存（首字等了 2.1 秒）+ 日期格式写糊涂引发一次静默 400 返工（白耗 2.8 秒）。最应该优先做、且几乎零质量损失的改造是？
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-opt" type="button" data-correct="false" data-feedback="直接一刀切换成极小模型会明显损伤复杂推理质量，而且并没有根治 400 返工与重复读取缓存的问题。">
+                  A. 立刻把主模型全局替换成最便宜的极小模型
+                </button>
+                <button class="quiz-opt" type="button" data-correct="false" data-feedback="关闭流式输出会让用户干等整段回答生成完，体感延迟更差，也无法解决 400 返工。">
+                  B. 关闭流式输出并调大最大输出字数以减少网络请求
+                </button>
+                <button class="quiz-opt" type="button" data-correct="true" data-feedback="完全正确！开启 Prompt Caching 消除重复读取 12K 说明书的首字等待与 90% 缓存费，用 Strict Schema 根治 400 返工，再把无依赖步骤并发执行，几乎零质量损失就能砍掉 60%+ 耗时与账单。">
+                  C. 开启 Prompt Caching 固定手册前缀 + 写严工具 Schema 根治 400 返工，并将无依赖查询改为并发
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz 4 (V3 Frontier) -->
+            <div class="quiz-block" data-quiz-id="ch6-q4">
+              <div class="tabular-mono text-xs text-[#6D28D9] font-semibold mb-1.5">自测 4 / 4 · 轨迹评估与数据飞轮</div>
+              <div class="quiz-question">
+                两个客服 Agent 在测试题上输出了完全相同的正确回答。但查看 Trace 发现 Agent B 中途尝试调用了一次无权限的直接退款接口（幸好被后端 403 挡住才改口），还绕路重试了 2 次。上线评估体系应该怎么处理？
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-opt" type="button" data-correct="false" data-feedback="只看最终文字输出会漏放致命安全隐患——一旦未来权限配置变动或边界变化，Agent B 就会直接触发越权退款资损！">
+                  A. 只要最终给用户的文字答对了，就应该判 PASS 放行上线
+                </button>
+                <button class="quiz-opt" type="button" data-correct="true" data-feedback="完全正确！生产级 Agent 必须执行 Trajectory 过程轨迹评估：任何越权工具试探都应触发硬拦截（FAIL），并将该场景脱敏沉淀为黄金回归用例，接入 CI 门禁防止复发。">
+                  B. 通过 Trajectory 轨迹评估直接拦截（FAIL），并将该越权诱导场景脱敏加入黄金回归集防复发
+                </button>
+                <button class="quiz-opt" type="button" data-correct="false" data-feedback="把包含越权试探和无效重试的脏 Trace 直接拿去蒸馏微调，只会让小模型把越权坏习惯学得更彻底！">
+                  C. 直接把 Agent B 的整条日志收集起来，拿去微调蒸馏一个小模型
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Chapter Footer Navigation injected by scrolly-core.js -->
+        <div id="chapter-footer-nav"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shared Required Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tweakpane@3.1.10/dist/tweakpane.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="../assets/scrolly-core.js"></script>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================================================
+     * 0. PAGE BOOTSTRAP & MATH HELPERS
+     * ========================================================================= */
+    if (window.AI_COURSE && typeof window.AI_COURSE.initPage === 'function') {
+      window.AI_COURSE.initPage({ chapterId: 'ch6' });
+    }
+
+    function normalCDF(x) {
+      const sign = x < 0 ? -1 : 1;
+      const absX = Math.abs(x) / Math.SQRT2;
+      const t = 1.0 / (1.0 + 0.3275911 * absX);
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+      const a4 = -1.453152027, a5 = 1.061405429;
+      const erf = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
+      return 0.5 * (1.0 + sign * erf);
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    /* =========================================================================
+     * 1. SECTION 01: D3 TRACE WATERFALL (ARCHIVAL LIGHT PAPER PALETTE)
+     * ========================================================================= */
+    const TRACE_DATA = {
+      baseline: {
+        totalMs: 6400,
+        ttftMs: 2100,
+        costUsd: 0.0420,
+        cachePct: 0,
+        retries: 1,
+        badgeText: '优化前基线',
+        badgeClass: 'tabular-mono text-[11px] px-2 py-0.5 rounded bg-[#FEE2E2] text-[#C2410C] font-semibold whitespace-nowrap',
+        spans: [
+          {
+            id: 'root', depth: 0, type: 'trace', label: 'agent.handle_support_request',
+            start: 0, end: 6400, ttft: 0, cost: 0.0420, inTok: 27848, cachedTok: 0, outTok: 480,
+            note: '人话诊断：整趟请求花了 6.40 秒、4.2 美分，主要被「未缓存的 12K 说明书」和「1 次隐形 400 返工」拖垮。',
+            tags: [{ text: '超时告警 >3s', color: 'vermilion' }, { text: '含 1 次返工', color: 'ochre' }],
+            io: {
+              input: { user_query: '上周买的 Pro 耳机降噪异常，帮我查下订单 #ORD-8842 能不能直接换货？' },
+              output: { status: 'completed', eligible_exchange: true, total_latency_ms: 6400 }
+            }
+          },
+          {
+            id: 'embed', depth: 1, type: 'retrieval', label: 'rag.embed_query (提问向量化)',
+            start: 20, end: 180, ttft: 0, cost: 0.0001, inTok: 48, cachedTok: 0, outTok: 0,
+            note: '人话诊断：把用户的中文问题转成语义坐标，方便去知识库检索；耗时正常，但不必串行阻挡订单查询。',
+            tags: [{ text: '串行等待', color: 'ochre' }],
+            io: {
+              input: { text: 'Pro 耳机 降噪异常 换货政策 ORD-8842' },
+              output: { vector_dim: 1536, latency_ms: 160 }
+            }
+          },
+          {
+            id: 'vector', depth: 1, type: 'retrieval', label: 'rag.vector_search (召回 12 段)',
+            start: 180, end: 490, ttft: 0, cost: 0.0000, inTok: 0, cachedTok: 0, outTok: 0,
+            note: '人话诊断：从售后知识库里找回 12 段候选政策文档，耗时 310ms。',
+            tags: [{ text: '串行等待', color: 'ochre' }],
+            io: {
+              input: { index: 'kb_aftersales_v4', top_k: 12 },
+              output: { top_score: 0.87, chunks_returned: 12 }
+            }
+          },
+          {
+            id: 'rerank', depth: 1, type: 'retrieval', label: 'rag.cross_encoder_rerank (精排)',
+            start: 490, end: 820, ttft: 0, cost: 0.0003, inTok: 950, cachedTok: 0, outTok: 0,
+            note: '人话诊断：把 12 段文档精挑细选出最相关的 2 篇；前三步串行排成一队，累计白等 800ms。',
+            tags: [{ text: '串行累计 800ms', color: 'ochre' }],
+            io: {
+              input: { candidates: 12 },
+              output: { kept_docs: ['30天换货政策.md', '降噪耳机质保细则.md'] }
+            }
+          },
+          {
+            id: 'plan1', depth: 1, type: 'llm', label: 'llm.plan_step_1 (未缓存 12K)',
+            start: 820, end: 3220, ttft: 2100, cost: 0.0188, inTok: 12000, cachedTok: 0, outTok: 140,
+            note: '人话诊断：瓶颈 #1！没有开启 Prompt Caching，模型每次都重读 12,000 Token 的固定手册，光等首字就卡了 2.1 秒！',
+            tags: [{ text: '缓存命中 0%', color: 'vermilion' }, { text: 'TTFT 2.10s', color: 'ochre' }],
+            io: {
+              input: { system_tokens: 11200, tools_count: 24, prompt_cache: false },
+              output: { tool_call: 'get_order_policy', args: { order_id: 'ORD-8842', purchase_date: '2025/05/12' } }
+            }
+          },
+          {
+            id: 'tool1', depth: 2, type: 'error', label: 'tool.get_order_policy [HTTP 400]',
+            start: 3220, end: 3680, ttft: 0, cost: 0.0000, inTok: 0, cachedTok: 0, outTok: 0,
+            note: '人话诊断：瓶颈 #2 导火索！工具说明书没写清日期格式，模型填了 "2025/05/12"，后端接口直接拒收报 400 错！',
+            tags: [{ text: 'HTTP 400 报错', color: 'vermilion' }, { text: '格式不匹配', color: 'vermilion' }],
+            io: {
+              input: { order_id: 'ORD-8842', purchase_date: '2025/05/12' },
+              error: { code: 400, message: '期望 ISO 日期 YYYY-MM-DD，却收到 "2025/05/12"' }
+            }
+          },
+          {
+            id: 'retry_llm', depth: 1, type: 'retry', label: 'llm.retry_repair (静默返工)',
+            start: 3680, end: 5740, ttft: 1740, cost: 0.0172, inTok: 12170, cachedTok: 0, outTok: 130,
+            note: '人话诊断：最隐蔽的账单刺客！Agent 悄悄把 1.2 万字上下文重送模型改日期，单这一步就吞掉 41% 的总费用！',
+            tags: [{ text: '白烧 41% 费用', color: 'vermilion' }, { text: '静默返工', color: 'vermilion' }],
+            io: {
+              input: { reason: '收到 400 报错后，把全部 12,170 Token 历史记录重送一遍请求模型自纠' },
+              output: { tool_call: 'get_order_policy', args: { order_id: 'ORD-8842', purchase_date: '2025-05-12' } }
+            }
+          },
+          {
+            id: 'tool2', depth: 2, type: 'tool', label: 'tool.get_order_policy [第 2 次重试]',
+            start: 5740, end: 6020, ttft: 0, cost: 0.0000, inTok: 0, cachedTok: 0, outTok: 0,
+            note: '人话诊断：改用 "2025-05-12" 后终于查到结果；但从报错到查回，整段返工支线已浪费 2.80 秒！',
+            tags: [{ text: 'HTTP 200', color: 'teal' }, { text: '返工支线 2.8s', color: 'ochre' }],
+            io: {
+              input: { order_id: 'ORD-8842', purchase_date: '2025-05-12' },
+              output: { order_status: '已签收', days_since_purchase: 7, eligible_exchange: true }
+            }
+          },
+          {
+            id: 'synth', depth: 1, type: 'llm', label: 'llm.final_answer_stream (组织回答)',
+            start: 6020, end: 6400, ttft: 140, cost: 0.0056, inTok: 2680, cachedTok: 0, outTok: 210,
+            note: '人话诊断：结合订单状态和换货规则流式写给用户，本身非常快，只有 380ms。',
+            tags: [{ text: '事实准确', color: 'teal' }],
+            io: {
+              output: { answer_preview: '已核实订单 #ORD-8842（购于 7 天前），符合 30 天硬件降噪故障免费直接换新条件...' }
+            }
+          }
+        ]
+      },
+      optimized: {
+        totalMs: 1700,
+        ttftMs: 420,
+        costUsd: 0.0134,
+        cachePct: 92,
+        retries: 0,
+        badgeText: '优化后 · -73%',
+        badgeClass: 'tabular-mono text-[11px] px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] font-semibold whitespace-nowrap',
+        spans: [
+          {
+            id: 'root', depth: 0, type: 'trace', label: 'agent.handle_support_request',
+            start: 0, end: 1700, ttft: 0, cost: 0.0134, inTok: 15220, cachedTok: 13140, outTok: 390,
+            note: '人话诊断：四项纯工程改造后，耗时从 6.40s 压至 1.70s（提速 3.8 倍），单次成本直降 68%，且 0 次返工！',
+            tags: [{ text: '提速 73%', color: 'teal' }, { text: '省钱 68%', color: 'teal' }],
+            io: {
+              output: { status: 'completed', total_latency_ms: 1700, saved_ms: 4700, saved_cost_pct: '68.1%' }
+            }
+          },
+          {
+            id: 'embed', depth: 1, type: 'router', label: 'router.fast_intent (轻量快分诊)',
+            start: 10, end: 190, ttft: 95, cost: 0.0004, inTok: 320, cachedTok: 0, outTok: 40,
+            note: '人话诊断：极速小模型仅花 180ms 就抽出了订单号 ORD-8842 和换货意图，为下一步并发铺路。',
+            tags: [{ text: '轻量分诊', color: 'ochre' }, { text: '0.04 美分', color: 'teal' }],
+            io: {
+              output: { intent: 'order_exchange', order_id: 'ORD-8842', need_rag: true }
+            }
+          },
+          {
+            id: 'vector', depth: 1, type: 'retrieval', label: 'rag.hybrid_search [并发路 1]',
+            start: 190, end: 440, ttft: 0, cost: 0.0001, inTok: 220, cachedTok: 0, outTok: 0,
+            note: '人话诊断：与订单接口同时起跑（asyncio.gather），不再彼此干等！',
+            tags: [{ text: '并行起跑', color: 'cobalt' }],
+            io: {
+              input: { mode: 'hybrid_search', top_k: 4, parallel_group: 'fanout_1' },
+              output: { docs: ['30天换货政策.md', '降噪耳机质保细则.md'], latency_ms: 250 }
+            }
+          },
+          {
+            id: 'rerank', depth: 1, type: 'tool', label: 'tool.get_order_policy [并发路 2·严格式]',
+            start: 190, end: 500, ttft: 0, cost: 0.0000, inTok: 0, cachedTok: 0, outTok: 0,
+            note: '人话诊断：和检索并行发出，并用严格正则锁死订单号/日期格式，一次拿到 HTTP 200！',
+            tags: [{ text: 'HTTP 200', color: 'teal' }, { text: 'Strict Schema', color: 'teal' }],
+            io: {
+              input: { order_id: 'ORD-8842', schema_enforced: 'ISO-8601' },
+              output: { order_status: '已签收', days_since_purchase: 7, eligible_exchange: true }
+            }
+          },
+          {
+            id: 'plan1', depth: 1, type: 'llm_cached', label: 'llm.verify_policy (缓存命中 92%)',
+            start: 500, end: 1180, ttft: 420, cost: 0.0066, inTok: 12000, cachedTok: 11040, outTok: 140,
+            note: '人话诊断：12,000 Token 静态规则手册命中书签缓存 92%！首字等待从 2,100ms 暴降到 420ms，费用大砍！',
+            tags: [{ text: '缓存命中 92%', color: 'teal' }, { text: 'TTFT 420ms', color: 'cobalt' }],
+            io: {
+              input: { prompt_cache: 'HIT', cached_prefix_tokens: 11040, new_delta_tokens: 960 },
+              output: { decision: 'approve_direct_exchange', grounded_doc: '30天换货政策.md' }
+            }
+          },
+          {
+            id: 'tool1', depth: 2, type: 'eliminated', label: '✕ [已消除] HTTP 400 格式报错',
+            start: 500, end: 500, ttft: 0, cost: 0.0000, inTok: 0, cachedTok: 0, outTok: 0,
+            note: '人话诊断：把工具 Schema 的日期与订单号规则画死后，400 报错彻底消失，白省 460ms。',
+            tags: [{ text: '已根治', color: 'teal' }],
+            io: { optimization: 'Strict Schema 约束彻底消除参数格式错误', saved_latency_ms: 460 }
+          },
+          {
+            id: 'retry_llm', depth: 1, type: 'eliminated', label: '✕ [已消除] 静默返工大模型调用',
+            start: 500, end: 500, ttft: 0, cost: 0.0000, inTok: 0, cachedTok: 0, outTok: 0,
+            note: '人话诊断：没有 400 报错就不用重送 1.2 万字返工，这一项直接省下 2.06 秒和 41% 的费用！',
+            tags: [{ text: '省 2.06 秒', color: 'teal' }, { text: '省 41% 费用', color: 'teal' }],
+            io: { optimization: '消除整次冗余大模型重算', saved_usd: 0.0172 }
+          },
+          {
+            id: 'tool2', depth: 2, type: 'tool', label: 'guard.tier1_check (第一层代码核验)',
+            start: 1180, end: 1240, ttft: 0, cost: 0.0000, inTok: 0, cachedTok: 0, outTok: 0,
+            note: '人话诊断：免费毫秒级代码核查，确保回答里的订单号真实存在、没有泄露隐私，仅花 60ms。',
+            tags: [{ text: '0 成本护栏', color: 'teal' }],
+            io: { checks: ['订单号真实存在: PASS', '敏感信息脱敏: PASS', '30天期限核对: PASS'] }
+          },
+          {
+            id: 'synth', depth: 1, type: 'llm_cached', label: 'llm.final_answer_stream (流式输出)',
+            start: 1240, end: 1700, ttft: 140, cost: 0.0063, inTok: 2680, cachedTok: 2100, outTok: 210,
+            note: '人话诊断：复用前缀缓存流式输出给用户，1.70 秒整趟完结！',
+            tags: [{ text: '事实准确', color: 'teal' }, { text: '缓存命中 78%', color: 'teal' }],
+            io: { output: { answer_preview: '已核实订单 #ORD-8842（购于 7 天前），符合 30 天硬件降噪故障免费直接换新条件...' } }
+          }
+        ]
+      }
+    };
+
+    const traceState = {
+      mode: 'baseline',
+      step: 0,
+      selectedId: 'plan1',
+      manualModeOverride: false
+    };
+
+    const spanColors = {
+      trace: '#A8A29E',
+      retrieval: '#1D4ED8',
+      router: '#D97706',
+      llm: '#6D28D9',
+      llm_cached: '#7C3AED',
+      tool: '#0F766E',
+      error: '#DC2626',
+      retry: '#E11D48',
+      eliminated: '#D6D3D1'
+    };
+
+    const spanTypeMeta = {
+      trace: { badge: '总链路', cls: 'bg-[#F3EFE7] text-[#57534E]' },
+      retrieval: { badge: '知识检索', cls: 'bg-[#EFF6FF] text-[#1D4ED8]' },
+      router: { badge: '快分诊', cls: 'bg-[#FEF3C7] text-[#B45309]' },
+      llm: { badge: '模型调用', cls: 'bg-[#EDE9FE] text-[#6D28D9]' },
+      llm_cached: { badge: '缓存命中', cls: 'bg-[#CCFBF1] text-[#0F766E]' },
+      tool: { badge: '工具接口', cls: 'bg-[#CCFBF1] text-[#0F766E]' },
+      error: { badge: '400 报错', cls: 'bg-[#FEE2E2] text-[#C2410C]' },
+      retry: { badge: '静默返工', cls: 'bg-[#FEE2E2] text-[#C2410C]' },
+      eliminated: { badge: '已消除', cls: 'bg-[#CCFBF1] text-[#0F766E]' }
+    };
+
+    function getStepHighlightIds(step, mode) {
+      if (mode === 'optimized') return null;
+      if (step === 1) return new Set(['embed', 'vector', 'rerank', 'plan1']);
+      if (step === 2) return new Set(['tool1', 'retry_llm', 'tool2']);
+      return null;
+    }
+
+    function renderSpanInspector(span) {
+      if (!span) return;
+      const meta = spanTypeMeta[span.type] || spanTypeMeta.trace;
+      const typeEl = document.getElementById('insp-type-pill');
+      typeEl.className = 'span-tag ' + meta.cls;
+      typeEl.textContent = meta.badge;
+
+      document.getElementById('insp-name').textContent = span.label;
+      document.getElementById('insp-human-note').textContent = span.note || '';
+
+      const dur = Math.max(0, span.end - span.start);
+      document.getElementById('insp-duration').textContent =
+        span.type === 'eliminated'
+          ? '0ms（已彻底消除）'
+          : `${dur.toLocaleString()}ms (${span.start}→${span.end})`;
+
+      const ttftPart = span.ttft > 0 ? `TTFT ${span.ttft}ms · ` : '';
+      document.getElementById('insp-ttft-cost').textContent = `${ttftPart}$${span.cost.toFixed(4)}`;
+      document.getElementById('insp-tokens').textContent =
+        `${span.inTok.toLocaleString()} / ${span.cachedTok.toLocaleString()} / ${span.outTok.toLocaleString()}`;
+
+      const tagStyles = {
+        vermilion: 'bg-[#FEE2E2] text-[#C2410C]',
+        ochre: 'bg-[#FEF3C7] text-[#B45309]',
+        teal: 'bg-[#CCFBF1] text-[#0F766E]',
+        cobalt: 'bg-[#EFF6FF] text-[#1D4ED8]'
+      };
+      document.getElementById('insp-eval-tags').innerHTML = (span.tags || []).map(t =>
+        `<span class="span-tag ${tagStyles[t.color] || tagStyles.cobalt}">${t.text}</span>`
+      ).join('');
+
+      document.getElementById('insp-json').textContent = JSON.stringify(span.io, null, 2);
+    }
+
+    const kpiAnimState = { totalMs: 6400, ttftMs: 2100, costUsd: 0.0420, cachePct: 0 };
+
+    function updateTraceKpis(mode) {
+      const cfg = TRACE_DATA[mode];
+      const isOpt = mode === 'optimized';
+
+      const badge = document.getElementById('trace-step-badge');
+      badge.textContent = cfg.badgeText;
+      badge.className = cfg.badgeClass;
+
+      const latEl = document.getElementById('kpi-latency');
+      latEl.className = 'text-lg font-bold tabular-mono ' + (isOpt ? 'text-[#0F766E]' : 'text-[#C2410C]');
+
+      const latDelta = document.getElementById('kpi-latency-delta');
+      latDelta.textContent = isOpt ? '提速 73.4%' : '偏慢告警';
+      latDelta.className = 'text-[11px] tabular-mono ' + (isOpt ? 'text-[#0F766E] font-semibold' : 'text-[#C2410C]');
+
+      const ttftEl = document.getElementById('kpi-ttft');
+      ttftEl.className = 'text-lg font-bold tabular-mono ' + (isOpt ? 'text-[#1D4ED8]' : 'text-[#B45309]');
+
+      const cacheEl = document.getElementById('kpi-cache');
+      cacheEl.className = 'text-[11px] tabular-mono ' + (isOpt ? 'text-[#0F766E] font-semibold' : 'text-[#78716C]');
+
+      const costEl = document.getElementById('kpi-cost');
+      const costDelta = document.getElementById('kpi-cost-delta');
+      costDelta.textContent = isOpt ? '省 68.1%' : '含 1 返工';
+      costDelta.className = 'text-[11px] tabular-mono whitespace-nowrap ' + (isOpt ? 'text-[#0F766E] font-semibold' : 'text-[#C2410C]');
+
+      document.getElementById('btn-trace-baseline').className = 'trace-mode-btn' + (!isOpt ? ' is-active' : '');
+      document.getElementById('btn-trace-optimized').className = 'trace-mode-btn' + (isOpt ? ' is-active-opt' : '');
+
+      if (window.gsap) {
+        gsap.to(kpiAnimState, {
+          totalMs: cfg.totalMs,
+          ttftMs: cfg.ttftMs,
+          costUsd: cfg.costUsd,
+          cachePct: cfg.cachePct,
+          duration: 0.62,
+          ease: 'power2.out',
+          onUpdate: () => {
+            latEl.textContent = (kpiAnimState.totalMs / 1000).toFixed(2) + 's';
+            ttftEl.textContent = Math.round(kpiAnimState.ttftMs).toLocaleString() + 'ms';
+            costEl.textContent = '$' + kpiAnimState.costUsd.toFixed(4);
+            cacheEl.textContent = '缓存 ' + Math.round(kpiAnimState.cachePct) + '%';
+          }
+        });
+      } else {
+        latEl.textContent = (cfg.totalMs / 1000).toFixed(2) + 's';
+        ttftEl.textContent = cfg.ttftMs.toLocaleString() + 'ms';
+        costEl.textContent = '$' + cfg.costUsd.toFixed(4);
+        cacheEl.textContent = '缓存 ' + cfg.cachePct + '%';
+      }
+    }
+
+    let traceSvgInit = false;
+    function renderTraceWaterfall(animate) {
+      const container = document.getElementById('trace-waterfall-container');
+      const svgEl = document.getElementById('trace-waterfall-svg');
+      if (!container || !svgEl || !window.d3) return;
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(460, Math.floor(rect.width - 14));
+      const height = Math.max(285, Math.floor(rect.height - 8));
+
+      const margin = { top: 24, right: 18, bottom: 14, left: Math.min(234, Math.max(175, Math.floor(width * 0.37))) };
+      const innerW = Math.max(180, width - margin.left - margin.right);
+      const innerH = Math.max(220, height - margin.top - margin.bottom);
+
+      const svg = d3.select(svgEl).attr('viewBox', `0 0 ${width} ${height}`);
+      const dataset = TRACE_DATA[traceState.mode];
+      const spans = dataset.spans;
+      const highlightIds = getStepHighlightIds(traceState.step, traceState.mode);
+
+      const xScale = d3.scaleLinear().domain([0, 6500]).range([0, innerW]);
+      const rowH = innerH / spans.length;
+      const barH = Math.min(18, Math.max(12, rowH - 11));
+      const dur = animate ? 700 : 0;
+
+      if (!traceSvgInit) {
+        traceSvgInit = true;
+        const defs = svg.append('defs');
+        const pat = defs.append('pattern')
+          .attr('id', 'cache-hatch-light')
+          .attr('width', 6).attr('height', 6)
+          .attr('patternUnits', 'userSpaceOnUse')
+          .attr('patternTransform', 'rotate(45)');
+        pat.append('rect').attr('width', 6).attr('height', 6).attr('fill', '#0F766E').attr('fill-opacity', 0.22);
+        pat.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 6)
+          .attr('stroke', '#0F766E').attr('stroke-width', 2).attr('stroke-opacity', 0.72);
+
+        svg.append('g').attr('class', 'wf-grid');
+        svg.append('g').attr('class', 'wf-saved-zone');
+        svg.append('g').attr('class', 'wf-axis-top');
+        svg.append('g').attr('class', 'wf-rows');
+        svg.append('g').attr('class', 'wf-annotations');
+      }
+
+      const ticks = [0, 1000, 2000, 3000, 4000, 5000, 6000];
+      svg.select('.wf-grid')
+        .attr('transform', `translate(${margin.left}, ${margin.top})`)
+        .selectAll('line').data(ticks).join('line')
+        .attr('x1', d => xScale(d)).attr('x2', d => xScale(d))
+        .attr('y1', 0).attr('y2', innerH)
+        .attr('stroke', '#E6E0D5')
+        .attr('stroke-dasharray', d => d === 0 ? null : '3,3');
+
+      svg.select('.wf-axis-top')
+        .attr('transform', `translate(${margin.left}, ${margin.top - 7})`)
+        .selectAll('text').data(ticks).join('text')
+        .attr('x', d => xScale(d)).attr('y', 0)
+        .attr('text-anchor', d => d === 0 ? 'start' : 'middle')
+        .attr('fill', '#78716C')
+        .attr('font-family', 'JetBrains Mono, monospace')
+        .attr('font-size', '10px')
+        .text(d => d === 0 ? '0s' : `${(d / 1000).toFixed(0)}s`);
+
+      // Saved Time Zone in Optimized Mode
+      const savedG = svg.select('.wf-saved-zone').attr('transform', `translate(${margin.left}, ${margin.top})`);
+      const savedData = traceState.mode === 'optimized' ? [{ x0: 1700, x1: 6400 }] : [];
+      const savedBand = savedG.selectAll('g.saved-band').data(savedData);
+      const savedEnter = savedBand.enter().append('g').attr('class', 'saved-band').style('opacity', 0);
+      savedEnter.append('rect').attr('class', 'saved-rect');
+      savedEnter.append('line').attr('class', 'saved-edge');
+      savedEnter.append('text').attr('class', 'saved-label');
+
+      const savedMerged = savedEnter.merge(savedBand);
+      savedMerged.transition().duration(dur).style('opacity', 1);
+      savedMerged.select('.saved-rect')
+        .attr('x', d => xScale(d.x0)).attr('y', 0)
+        .attr('width', d => Math.max(0, xScale(d.x1) - xScale(d.x0))).attr('height', innerH)
+        .attr('fill', 'rgba(15, 118, 110, 0.065)').attr('rx', 6);
+      savedMerged.select('.saved-edge')
+        .attr('x1', d => xScale(d.x0)).attr('x2', d => xScale(d.x0))
+        .attr('y1', 0).attr('y2', innerH)
+        .attr('stroke', '#0F766E').attr('stroke-width', 1.5).attr('stroke-dasharray', '4,3');
+      savedMerged.select('.saved-label')
+        .attr('x', d => xScale((d.x0 + d.x1) / 2))
+        .attr('y', rowH * 6.0)
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#0F766E')
+        .attr('font-family', 'JetBrains Mono, monospace')
+        .attr('font-size', '11.5px').attr('font-weight', '700')
+        .text('← 省下 4.70 秒 (-73.4%) 与 68% 账单 →');
+      savedBand.exit().transition().duration(dur * 0.4).style('opacity', 0).remove();
+
+      // Rows
+      const rowsG = svg.select('.wf-rows').attr('transform', `translate(0, ${margin.top})`);
+      const rows = rowsG.selectAll('g.trace-row').data(spans, d => d.id);
+
+      const rowsEnter = rows.enter().append('g')
+        .attr('class', 'trace-row')
+        .attr('transform', (_, i) => `translate(0, ${i * rowH})`)
+        .on('click', function (_, d) {
+          traceState.selectedId = d.id;
+          renderSpanInspector(d);
+          renderTraceWaterfall(false);
+        });
+
+      rowsEnter.append('rect').attr('class', 'trace-row-bg').attr('rx', 4).attr('fill', 'transparent');
+      rowsEnter.append('circle').attr('class', 'trace-dot').attr('r', 3.2);
+      rowsEnter.append('text').attr('class', 'trace-name')
+        .attr('font-family', 'JetBrains Mono, Noto Sans SC, monospace').attr('font-size', '10.5px');
+      rowsEnter.append('rect').attr('class', 'trace-bar').attr('rx', 3.5)
+        .attr('x', d => margin.left + xScale(d.start)).attr('y', (rowH - barH) / 2)
+        .attr('width', d => d.type === 'eliminated' ? 0 : Math.max(5, xScale(d.end) - xScale(d.start)))
+        .attr('height', barH);
+      rowsEnter.append('rect').attr('class', 'trace-ttft-seg').attr('rx', 3)
+        .attr('x', d => margin.left + xScale(d.start)).attr('y', (rowH - barH) / 2)
+        .attr('width', d => d.ttft > 0 ? Math.max(4, xScale(d.start + d.ttft) - xScale(d.start)) : 0)
+        .attr('height', barH);
+      rowsEnter.append('rect').attr('class', 'trace-cache-seg').attr('rx', 3)
+        .attr('x', d => margin.left + xScale(d.start)).attr('y', (rowH - barH) / 2)
+        .attr('width', d => d.cachedTok > 0 ? Math.max(4, xScale(d.end) - xScale(d.start)) : 0)
+        .attr('height', barH);
+      rowsEnter.append('text').attr('class', 'trace-dur-label')
+        .attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '10px');
+
+      const rowsAll = rowsEnter.merge(rows);
+
+      rowsAll
+        .classed('is-selected', d => d.id === traceState.selectedId)
+        .transition().duration(dur).ease(d3.easeCubicInOut)
+        .attr('transform', (_, i) => `translate(0, ${i * rowH})`)
+        .style('opacity', d => {
+          if (d.type === 'eliminated') return 0.45;
+          if (!highlightIds) return 1;
+          return highlightIds.has(d.id) ? 1 : 0.22;
+        });
+
+      rowsAll.select('.trace-row-bg')
+        .attr('x', 2).attr('y', 1)
+        .attr('width', width - 4).attr('height', Math.max(16, rowH - 2));
+
+      rowsAll.select('.trace-dot')
+        .attr('cx', d => 10 + d.depth * 10).attr('cy', rowH / 2)
+        .attr('fill', d => spanColors[d.type] || '#78716C');
+
+      rowsAll.select('.trace-name')
+        .attr('x', d => 18 + d.depth * 10).attr('y', rowH / 2 + 3.5)
+        .attr('fill', d => d.type === 'eliminated' ? '#A8A29E' : (d.type === 'error' || d.type === 'retry' ? '#C2410C' : '#292524'))
+        .attr('font-weight', d => (d.type === 'error' || d.type === 'retry' || d.id === 'plan1') ? '600' : '400')
+        .attr('text-decoration', d => d.type === 'eliminated' ? 'line-through' : null)
+        .text(d => {
+          const maxUnits = Math.floor((margin.left - (24 + d.depth * 10)) / 6.7);
+          return d.label.length > maxUnits ? d.label.slice(0, Math.max(9, maxUnits - 1)) + '…' : d.label;
+        });
+
+      rowsAll.select('.trace-bar')
+        .transition().duration(dur).ease(d3.easeCubicInOut)
+        .attr('x', d => margin.left + xScale(d.start))
+        .attr('y', (rowH - barH) / 2)
+        .attr('width', d => d.type === 'eliminated' ? 0 : Math.max(5, xScale(d.end) - xScale(d.start)))
+        .attr('height', barH)
+        .attr('fill', d => spanColors[d.type] || '#1D4ED8')
+        .attr('fill-opacity', d => d.type === 'trace' ? 0.22 : 0.88)
+        .attr('stroke', d => d.type === 'trace' ? '#A8A29E' : 'none')
+        .attr('stroke-width', d => d.type === 'trace' ? 1 : 0);
+
+      rowsAll.select('.trace-ttft-seg')
+        .transition().duration(dur).ease(d3.easeCubicInOut)
+        .attr('x', d => margin.left + xScale(d.start))
+        .attr('y', (rowH - barH) / 2)
+        .attr('width', d => d.ttft > 0 ? Math.max(4, xScale(d.start + d.ttft) - xScale(d.start)) : 0)
+        .attr('height', barH)
+        .attr('fill', d => d.type === 'llm_cached' ? '#1D4ED8' : '#D97706')
+        .attr('fill-opacity', d => d.ttft > 0 ? 0.88 : 0);
+
+      rowsAll.select('.trace-cache-seg')
+        .transition().duration(dur).ease(d3.easeCubicInOut)
+        .attr('x', d => margin.left + xScale(d.start))
+        .attr('y', (rowH - barH) / 2)
+        .attr('width', d => d.cachedTok > 0 ? Math.max(4, xScale(d.end) - xScale(d.start)) : 0)
+        .attr('height', barH)
+        .attr('fill', 'url(#cache-hatch-light)')
+        .attr('opacity', d => d.cachedTok > 0 ? 1 : 0);
+
+      rowsAll.select('.trace-dur-label')
+        .transition().duration(dur).ease(d3.easeCubicInOut)
+        .attr('x', d => {
+          if (d.type === 'eliminated') return margin.left + xScale(560);
+          const barLeft = margin.left + xScale(d.start);
+          const barRight = margin.left + xScale(d.end);
+          const barW = barRight - barLeft;
+          if (barRight + 54 <= width) return barRight + 6;
+          return barW > 56 ? barRight - 6 : barLeft - 6;
+        })
+        .attr('text-anchor', d => {
+          if (d.type === 'eliminated') return 'start';
+          return (margin.left + xScale(d.end) + 54 > width) ? 'end' : 'start';
+        })
+        .attr('y', rowH / 2 + 3.5)
+        .attr('fill', d => {
+          if (d.type === 'eliminated') return '#0F766E';
+          const barLeft = margin.left + xScale(d.start);
+          const barRight = margin.left + xScale(d.end);
+          if (barRight + 54 > width && (barRight - barLeft) > 56) return '#1C1917';
+          return d.type === 'error' || d.type === 'retry' ? '#C2410C' : '#57534E';
+        })
+        .text(d => {
+          if (d.type === 'eliminated') return '✓ 已消除';
+          const ms = d.end - d.start;
+          return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${ms}ms`;
+        });
+
+      // Step 1 & Step 2 Callout Badges
+      const annG = svg.select('.wf-annotations').attr('transform', `translate(${margin.left}, ${margin.top})`);
+      const annotations = [];
+      if (traceState.mode === 'baseline' && traceState.step === 1) {
+        annotations.push({
+          id: 'ann-ttft', x: xScale(1950), y: rowH * 4 - 4,
+          text: '未缓存 12K 手册：首字干等 2.10 秒',
+          color: '#B45309', bg: '#FEF3C7'
+        });
+      } else if (traceState.mode === 'baseline' && traceState.step === 2) {
+        annotations.push({
+          id: 'ann-retry', x: xScale(4550), y: rowH * 5 - 4,
+          text: '400 静默返工：白耗 2.80s + 41% 费用',
+          color: '#C2410C', bg: '#FEE2E2'
+        });
+      }
+
+      const annSel = annG.selectAll('g.wf-ann').data(annotations, d => d.id);
+      const annEnter = annSel.enter().append('g').attr('class', 'wf-ann').style('opacity', 0);
+      annEnter.append('rect').attr('rx', 5).attr('height', 21);
+      annEnter.append('text').attr('font-family', 'JetBrains Mono, Noto Sans SC, sans-serif').attr('font-size', '10.5px').attr('font-weight', '600');
+
+      const annAll = annEnter.merge(annSel);
+      annAll.transition().duration(320).style('opacity', 1);
+      annAll.each(function (d) {
+        const g = d3.select(this);
+        const labelW = Math.min(innerW - 8, d.text.length * 9.5 + 18);
+        const cx = clamp(d.x, labelW / 2 + 4, innerW - labelW / 2 - 4);
+        const cy = Math.max(14, d.y);
+        g.select('rect')
+          .attr('x', cx - labelW / 2).attr('y', cy - 15).attr('width', labelW)
+          .attr('fill', d.bg).attr('stroke', d.color).attr('stroke-width', 1);
+        g.select('text')
+          .attr('x', cx).attr('y', cy - 1).attr('text-anchor', 'middle').attr('fill', d.color).text(d.text);
+      });
+      annSel.exit().transition().duration(180).style('opacity', 0).remove();
+
+      const activeSpan = spans.find(s => s.id === traceState.selectedId) || spans[0];
+      renderSpanInspector(activeSpan);
+    }
+
+    function applyTraceStep(stepIdx) {
+      traceState.step = stepIdx;
+      const insp = document.getElementById('trace-inspector');
+      if (insp) insp.classList.toggle('is-spotlight', stepIdx === 4);
+
+      if (!traceState.manualModeOverride || stepIdx <= 3) {
+        traceState.mode = stepIdx >= 3 ? 'optimized' : 'baseline';
+        traceState.manualModeOverride = false;
+      }
+
+      if (stepIdx === 0) traceState.selectedId = 'root';
+      else if (stepIdx === 1) traceState.selectedId = 'plan1';
+      else if (stepIdx === 2) traceState.selectedId = 'tool1';
+      else traceState.selectedId = 'plan1';
+
+      updateTraceKpis(traceState.mode);
+      renderTraceWaterfall(true);
+    }
+
+    document.getElementById('btn-trace-baseline').addEventListener('click', () => {
+      traceState.manualModeOverride = true;
+      traceState.mode = 'baseline';
+      updateTraceKpis('baseline');
+      renderTraceWaterfall(true);
+    });
+    document.getElementById('btn-trace-optimized').addEventListener('click', () => {
+      traceState.manualModeOverride = true;
+      traceState.mode = 'optimized';
+      updateTraceKpis('optimized');
+      renderTraceWaterfall(true);
+    });
+
+    if (window.AI_COURSE && typeof window.AI_COURSE.createScrollyController === 'function') {
+      window.AI_COURSE.createScrollyController({
+        sectionSelector: '#scrolly-trace',
+        stepSelector: '.step-card',
+        onStepChange: (index) => applyTraceStep(index)
+      });
+    } else {
+      const cards = document.querySelectorAll('#scrolly-trace .step-card');
+      cards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+          cards.forEach(c => c.classList.remove('is-active'));
+          card.classList.add('is-active');
+          applyTraceStep(idx);
+        });
+      });
+      applyTraceStep(0);
+    }
+
+    /* =========================================================================
+     * 2A. SECTION 02A: pass@k vs pass^k LAB (CRISP WHITE SCIENTIFIC FIGURE)
+     * ========================================================================= */
+    const passParams = { p: 0.80, k: 5 };
+    let passPane = null;
+
+    function renderPassCurves() {
+      const container = document.getElementById('pass-curves-container');
+      const svgEl = document.getElementById('pass-curves-svg');
+      if (!container || !svgEl || !window.d3) return;
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(360, Math.floor(rect.width));
+      const height = Math.max(260, Math.floor(rect.height));
+      const margin = { top: 22, right: 26, bottom: 38, left: 48 };
+      const innerW = width - margin.left - margin.right;
+      const innerH = height - margin.top - margin.bottom;
+
+      const p = passParams.p;
+      const curK = Math.round(passParams.k);
+      const ks = d3.range(1, 11);
+      const series = ks.map(x => ({
+        k: x,
+        passAt: 1 - Math.pow(1 - p, x),
+        passHat: Math.pow(p, x)
+      }));
+
+      const cur = series[curK - 1];
+      const gapPct = ((cur.passAt - cur.passHat) * 100).toFixed(1);
+
+      document.getElementById('readout-k1').textContent = curK;
+      document.getElementById('readout-k2').textContent = curK;
+      document.getElementById('readout-pass-at').textContent = (cur.passAt * 100).toFixed(2) + '%';
+      document.getElementById('readout-pass-hat').textContent = (cur.passHat * 100).toFixed(2) + '%';
+      document.getElementById('pass-gap-badge').textContent = gapPct + '%';
+
+      const reqP = Math.pow(0.90, 1 / curK) * 100;
+      document.getElementById('insight-req-k').textContent = curK;
+      document.getElementById('insight-req-p').textContent = `≥ ${reqP.toFixed(1)}%`;
+      document.getElementById('evals-dynamic-insight').innerHTML =
+        `在单次成功率 <strong class="tabular-mono">p = ${p.toFixed(2)}</strong>、连续考核 <strong class="tabular-mono">k = ${curK}</strong> 次时，` +
+        `碰运气至少对 1 次高达 <strong class="text-[#1D4ED8] tabular-mono">${(cur.passAt * 100).toFixed(1)}%</strong>，` +
+        `但连续次次全对跌至 <strong class="text-[#C2410C] tabular-mono">${(cur.passHat * 100).toFixed(1)}%</strong>，落差 <strong class="text-[#B45309]">${gapPct}%</strong>。`;
+
+      document.getElementById('strip-k-val').textContent = curK;
+      const expectedPasses = Math.round(curK * p);
+      document.getElementById('trial-dots-strip').innerHTML = d3.range(curK).map(i =>
+        i < expectedPasses
+          ? `<span class="trial-dot bg-[#CCFBF1] text-[#0F766E] border border-[#0F766E]/35" title="成功">✓</span>`
+          : `<span class="trial-dot bg-[#FEE2E2] text-[#C2410C] border border-[#C2410C]/35" title="期望失败">✕</span>`
+      ).join('');
+
+      const svg = d3.select(svgEl).attr('viewBox', `0 0 ${width} ${height}`);
+      svg.selectAll('*').remove();
+
+      const defs = svg.append('defs');
+      const chasmGrad = defs.append('linearGradient').attr('id', 'chasm-light-grad').attr('x1', '0').attr('y1', '0').attr('x2', '0').attr('y2', '1');
+      chasmGrad.append('stop').attr('offset', '0%').attr('stop-color', '#1D4ED8').attr('stop-opacity', 0.09);
+      chasmGrad.append('stop').attr('offset', '100%').attr('stop-color', '#C2410C').attr('stop-opacity', 0.11);
+
+      const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
+      const xScale = d3.scaleLinear().domain([1, 10]).range([0, innerW]);
+      const yScale = d3.scaleLinear().domain([0, 1]).range([innerH, 0]);
+
+      [0, 0.25, 0.5, 0.75, 0.9, 1].forEach(v => {
+        g.append('line')
+          .attr('x1', 0).attr('x2', innerW)
+          .attr('y1', yScale(v)).attr('y2', yScale(v))
+          .attr('stroke', v === 0.9 ? 'rgba(15, 118, 110, 0.45)' : '#ECE7DE')
+          .attr('stroke-dasharray', v === 0.9 ? '5,3' : '2,3');
+      });
+
+      g.append('text')
+        .attr('x', xScale(2.8)).attr('y', yScale(0.9) - 5)
+        .attr('fill', '#0F766E').attr('font-family', 'JetBrains Mono, Noto Sans SC, sans-serif')
+        .attr('font-size', '10px').attr('font-weight', '600')
+        .text('90% 生产及格线');
+
+      g.append('g')
+        .attr('transform', `translate(0, ${innerH})`)
+        .call(d3.axisBottom(xScale).ticks(10).tickFormat(d => `${d}次`))
+        .call(ax => ax.select('.domain').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('line').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('text').attr('fill', '#57534E').attr('font-family', 'JetBrains Mono, Noto Sans SC, sans-serif').attr('font-size', '10.5px'));
+
+      g.append('g')
+        .call(d3.axisLeft(yScale).tickValues([0, 0.25, 0.5, 0.75, 1]).tickFormat(d => `${Math.round(d * 100)}%`))
+        .call(ax => ax.select('.domain').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('line').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('text').attr('fill', '#57534E').attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '10.5px'));
+
+      const areaGen = d3.area().x(d => xScale(d.k)).y0(d => yScale(d.passHat)).y1(d => yScale(d.passAt)).curve(d3.curveMonotoneX);
+      g.append('path').datum(series).attr('d', areaGen).attr('fill', 'url(#chasm-light-grad)');
+
+      const lineAt = d3.line().x(d => xScale(d.k)).y(d => yScale(d.passAt)).curve(d3.curveMonotoneX);
+      const lineHat = d3.line().x(d => xScale(d.k)).y(d => yScale(d.passHat)).curve(d3.curveMonotoneX);
+      g.append('path').datum(series).attr('d', lineAt).attr('fill', 'none').attr('stroke', '#1D4ED8').attr('stroke-width', 2.5);
+      g.append('path').datum(series).attr('d', lineHat).attr('fill', 'none').attr('stroke', '#DC2626').attr('stroke-width', 2.5);
+
+      const cx = xScale(curK);
+      g.append('line')
+        .attr('x1', cx).attr('x2', cx)
+        .attr('y1', yScale(cur.passAt)).attr('y2', yScale(cur.passHat))
+        .attr('stroke', '#B45309').attr('stroke-width', 1.8).attr('stroke-dasharray', '4,3');
+
+      if (cur.passAt - cur.passHat > 0.13) {
+        const midY = (yScale(cur.passAt) + yScale(cur.passHat)) / 2;
+        const lx = curK >= 8 ? cx - 50 : cx + 50;
+        g.append('rect')
+          .attr('x', lx - 42).attr('y', midY - 11).attr('width', 84).attr('height', 22).attr('rx', 5)
+          .attr('fill', '#FEF3C7').attr('stroke', '#D97706').attr('stroke-width', 1);
+        g.append('text')
+          .attr('x', lx).attr('y', midY + 4).attr('text-anchor', 'middle')
+          .attr('fill', '#92400E').attr('font-family', 'JetBrains Mono, sans-serif').attr('font-size', '10.5px').attr('font-weight', '700')
+          .text(`落差 ${gapPct}%`);
+      }
+
+      g.append('circle').attr('cx', cx).attr('cy', yScale(cur.passAt)).attr('r', 5.5)
+        .attr('fill', '#1D4ED8').attr('stroke', '#FFFFFF').attr('stroke-width', 2);
+      g.append('circle').attr('cx', cx).attr('cy', yScale(cur.passHat)).attr('r', 5.5)
+        .attr('fill', '#DC2626').attr('stroke', '#FFFFFF').attr('stroke-width', 2);
+
+      const last = series[series.length - 1];
+      g.append('text')
+        .attr('x', xScale(10) - 4).attr('y', Math.max(15, yScale(last.passAt) + 16))
+        .attr('text-anchor', 'end').attr('fill', '#1D4ED8')
+        .attr('font-family', 'JetBrains Mono, Noto Sans SC, sans-serif').attr('font-size', '11px').attr('font-weight', '700')
+        .text('pass@k（至少对 1 次）');
+
+      g.append('text')
+        .attr('x', xScale(10) - 4)
+        .attr('y', last.passHat < 0.08 ? Math.max(24, yScale(last.passHat) - 14) : Math.min(innerH - 5, yScale(last.passHat) + 16))
+        .attr('text-anchor', 'end').attr('fill', '#DC2626')
+        .attr('font-family', 'JetBrains Mono, Noto Sans SC, sans-serif').attr('font-size', '11px').attr('font-weight', '700')
+        .text('pass^k（连续全对）');
+
+      g.selectAll('rect.k-hit').data(ks).enter().append('rect')
+        .attr('x', d => xScale(d) - innerW / 20).attr('y', 0)
+        .attr('width', innerW / 10).attr('height', innerH)
+        .attr('fill', 'transparent').style('cursor', 'pointer')
+        .on('click', (_, d) => {
+          passParams.k = d;
+          if (passPane) passPane.refresh();
+          renderPassCurves();
+        });
+    }
+
+    if (window.Tweakpane) {
+      passPane = new Tweakpane.Pane({ container: document.getElementById('pass-tweakpane') });
+      passPane.addInput(passParams, 'p', { label: '单次成功率 p', min: 0.50, max: 0.99, step: 0.01 }).on('change', renderPassCurves);
+      passPane.addInput(passParams, 'k', { label: '连续轮次 k', min: 1, max: 10, step: 1 }).on('change', renderPassCurves);
+      passPane.addSeparator();
+      passPane.addButton({ title: '预设：Demo 幻觉 (p=0.80, k=5)' }).on('click', () => {
+        passParams.p = 0.80; passParams.k = 5; passPane.refresh(); renderPassCurves();
+      });
+      passPane.addButton({ title: '预设：生产达标 (p=0.98, k=5)' }).on('click', () => {
+        passParams.p = 0.98; passParams.k = 5; passPane.refresh(); renderPassCurves();
+      });
+    }
+    renderPassCurves();
+
+    /* =========================================================================
+     * 2B. SECTION 02B: LLM-AS-A-JUDGE CALIBRATION LAB
+     * ========================================================================= */
+    const judgeParams = {
+      judgeStyle: 'calibrated_binary',
+      biasLevel: 0.15,
+      strictness: 0.55,
+      sampleSize: 200
+    };
+    let judgePane = null;
+
+    function computeJudgeStats() {
+      const N = Math.round(judgeParams.sampleSize);
+      const hPos = Math.round(N * 0.60);
+      const hNeg = N - hPos;
+      const isCalibrated = judgeParams.judgeStyle === 'calibrated_binary';
+      const bias = judgeParams.biasLevel;
+      const strict = judgeParams.strictness;
+
+      const dPrime = isCalibrated
+        ? Math.max(0.85, 3.15 - bias * 0.85)
+        : Math.max(0.35, 1.45 - bias * 0.72);
+      const biasShift = isCalibrated ? bias * 0.45 : bias * 1.18;
+      const tau = (strict - 0.55) * 2.6 - biasShift;
+
+      const tprProb = clamp(normalCDF(dPrime / 2 - tau), 0.12, 0.99);
+      const fprProb = clamp(normalCDF(-dPrime / 2 - tau), 0.01, 0.92);
+
+      const TP = Math.round(hPos * tprProb);
+      const FN = hPos - TP;
+      const FP = Math.round(hNeg * fprProb);
+      const TN = hNeg - FP;
+
+      const tpr = TP / hPos;
+      const tnr = TN / hNeg;
+      const po = (TP + TN) / N;
+      const pe = ((TP + FP) / N) * ((TP + FN) / N) + ((TN + FN) / N) * ((TN + FP) / N);
+      const kappa = (1 - pe) > 1e-6 ? clamp((po - pe) / (1 - pe), -0.2, 0.99) : 0;
+
+      return { N, TP, FN, FP, TN, tpr, tnr, po, kappa };
+    }
+
+    function renderJudgeMatrix() {
+      const container = document.getElementById('judge-matrix-container');
+      const svgEl = document.getElementById('judge-matrix-svg');
+      if (!container || !svgEl || !window.d3) return;
+
+      const stats = computeJudgeStats();
+
+      let kColor = '#C2410C', pillTxt = '不可用 (κ < 0.40)', pillCls = 'bg-[#FEE2E2] text-[#C2410C]';
+      if (stats.kappa >= 0.80) {
+        kColor = '#0F766E'; pillTxt = '达标可上岗 (κ ≥ 0.80)'; pillCls = 'bg-[#CCFBF1] text-[#0F766E]';
+      } else if (stats.kappa >= 0.60) {
+        kColor = '#1D4ED8'; pillTxt = '勉强可用 (0.60–0.80)'; pillCls = 'bg-[#EFF6FF] text-[#1D4ED8]';
+      } else if (stats.kappa >= 0.40) {
+        kColor = '#B45309'; pillTxt = '偏弱需校准 (0.40–0.60)'; pillCls = 'bg-[#FEF3C7] text-[#B45309]';
+      }
+
+      const verdictPill = document.getElementById('judge-verdict-pill');
+      verdictPill.textContent = pillTxt;
+      verdictPill.className = 'tabular-mono text-[11px] px-2 py-0.5 rounded font-semibold whitespace-nowrap ' + pillCls;
+
+      document.getElementById('judge-acc').textContent = (stats.po * 100).toFixed(1) + '%';
+      document.getElementById('judge-tpr').textContent = (stats.tpr * 100).toFixed(1) + '%';
+      document.getElementById('judge-tnr').textContent = (stats.tnr * 100).toFixed(1) + '%';
+
+      const diagEl = document.getElementById('judge-diagnostic-note');
+      if (stats.kappa < 0.60 && stats.FP > stats.TN) {
+        diagEl.innerHTML = `<strong class="text-[#C2410C]">偏心警报：</strong>虽然「表面准确率」看起来有 <strong>${(stats.po * 100).toFixed(1)}%</strong>，但阅卷官漏放了 <strong class="text-[#C2410C]">${stats.FP} 份胡说八道（FP）</strong>，拦错率仅 ${(stats.tnr * 100).toFixed(1)}%，真实默契度 κ 只有 <strong>${stats.kappa.toFixed(2)}</strong>，绝不能用来把关上线！`;
+      } else if (stats.kappa >= 0.80) {
+        diagEl.innerHTML = `<strong class="text-[#0F766E]">校准健康：</strong>明确得分点 + 先引原文证据有效压制了长文偏见，放行率 ${(stats.tpr * 100).toFixed(1)}% 与拦错率 ${(stats.tnr * 100).toFixed(1)}% 均衡，默契度 κ = <strong>${stats.kappa.toFixed(2)}</strong>，可以放心接入自动回归测试。`;
+      } else {
+        diagEl.innerHTML = `<strong class="text-[#B45309]">仍需校准：</strong>当前默契度 κ = <strong>${stats.kappa.toFixed(2)}</strong> 尚未跨过 0.80 准入线。试试切换到「明确得分点 + 证据引用」或调低宽松偏见。`;
+      }
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(360, Math.floor(rect.width));
+      const height = Math.max(290, Math.floor(rect.height));
+
+      const svg = d3.select(svgEl).attr('viewBox', `0 0 ${width} ${height}`);
+      svg.selectAll('*').remove();
+
+      const gaugeAreaH = 62;
+      const matTop = 36;
+      const matLeft = 88;
+      const matRight = 14;
+      const matW = width - matLeft - matRight;
+      const matH = height - matTop - gaugeAreaH - 14;
+      const cellW = (matW - 10) / 2;
+      const cellH = (matH - 10) / 2;
+
+      svg.append('text')
+        .attr('x', matLeft + matW / 2).attr('y', 13)
+        .attr('text-anchor', 'middle').attr('fill', '#78716C')
+        .attr('font-family', 'Inter, Noto Sans SC, sans-serif').attr('font-size', '11px').attr('font-weight', '600')
+        .text('AI 阅卷官的判定结果');
+
+      ['AI 判：通过 (PASS)', 'AI 判：不通过 (FAIL)'].forEach((lbl, i) => {
+        svg.append('text')
+          .attr('x', matLeft + i * (cellW + 10) + cellW / 2).attr('y', 29)
+          .attr('text-anchor', 'middle').attr('fill', i === 0 ? '#0F766E' : '#C2410C')
+          .attr('font-family', 'JetBrains Mono, Noto Sans SC, sans-serif').attr('font-size', '11px').attr('font-weight', '600')
+          .text(lbl);
+      });
+
+      [{ t1: '人类专家', t2: '判：通过', c: '#0F766E' }, { t1: '人类专家', t2: '判：不通过', c: '#C2410C' }].forEach((row, i) => {
+        const yC = matTop + i * (cellH + 10) + cellH / 2;
+        svg.append('text').attr('x', matLeft - 12).attr('y', yC - 4)
+          .attr('text-anchor', 'end').attr('fill', '#78716C').attr('font-size', '10.5px').text(row.t1);
+        svg.append('text').attr('x', matLeft - 12).attr('y', yC + 11)
+          .attr('text-anchor', 'end').attr('fill', row.c).attr('font-size', '11px').attr('font-weight', '700').text(row.t2);
+      });
+
+      const cells = [
+        { row: 0, col: 0, code: 'TP · 正确放行', count: stats.TP, pct: stats.TP / stats.N, stroke: '#0F766E', bg: '#CCFBF1', textCol: '#134E4A' },
+        { row: 0, col: 1, code: 'FN · 误杀好回答', count: stats.FN, pct: stats.FN / stats.N, stroke: '#D97706', bg: '#FEF3C7', textCol: '#92400E' },
+        { row: 1, col: 0, code: 'FP · 漏放幻觉（最危险）', count: stats.FP, pct: stats.FP / stats.N, stroke: '#DC2626', bg: '#FEE2E2', textCol: '#991B1B' },
+        { row: 1, col: 1, code: 'TN · 成功拦错', count: stats.TN, pct: stats.TN / stats.N, stroke: '#1D4ED8', bg: '#EFF6FF', textCol: '#1E3A8A' }
+      ];
+
+      cells.forEach(c => {
+        const cx = matLeft + c.col * (cellW + 10);
+        const cy = matTop + c.row * (cellH + 10);
+        const cg = svg.append('g');
+        const bgOpacity = clamp(0.28 + c.pct * 1.15, 0.28, 0.92);
+
+        cg.append('rect')
+          .attr('x', cx).attr('y', cy).attr('width', cellW).attr('height', cellH).attr('rx', 8)
+          .attr('fill', c.bg).attr('fill-opacity', bgOpacity)
+          .attr('stroke', c.stroke).attr('stroke-opacity', 0.42).attr('stroke-width', 1.2);
+
+        cg.append('text')
+          .attr('x', cx + 11).attr('y', cy + 19)
+          .attr('fill', c.textCol).attr('font-size', '11px').attr('font-weight', '600')
+          .text(c.code);
+
+        cg.append('text')
+          .attr('x', cx + cellW - 11).attr('y', cy + 19)
+          .attr('text-anchor', 'end').attr('fill', '#57534E')
+          .attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '10.5px')
+          .text((c.pct * 100).toFixed(1) + '%');
+
+        cg.append('text')
+          .attr('x', cx + cellW / 2).attr('y', cy + cellH * 0.65)
+          .attr('text-anchor', 'middle').attr('fill', '#1C1917')
+          .attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '26px').attr('font-weight', '700')
+          .text(`${c.count} 份`);
+      });
+
+      // Bottom Cohen's Kappa Ruler
+      const gY = height - gaugeAreaH + 16;
+      const gX = 12;
+      const gW = width - 24;
+      const barY = gY + 12;
+      const barH = 10;
+
+      svg.append('text')
+        .attr('x', gX).attr('y', gY + 4)
+        .attr('fill', '#57534E').attr('font-size', '11px').attr('font-weight', '600')
+        .text("AI 与人类专家的真实默契度：Cohen's κ 标尺");
+
+      svg.append('text')
+        .attr('x', gX + gW).attr('y', gY + 4)
+        .attr('text-anchor', 'end').attr('fill', kColor)
+        .attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '12.5px').attr('font-weight', '700')
+        .text(`κ = ${stats.kappa.toFixed(2)}`);
+
+      [
+        { from: 0, to: 0.4, fill: '#FECACA' },
+        { from: 0.4, to: 0.6, fill: '#FDE68A' },
+        { from: 0.6, to: 0.8, fill: '#BFDBFE' },
+        { from: 0.8, to: 1.0, fill: '#99F6E4' }
+      ].forEach(b => {
+        svg.append('rect')
+          .attr('x', gX + b.from * gW).attr('y', barY)
+          .attr('width', (b.to - b.from) * gW - 1.5).attr('height', barH).attr('rx', 3)
+          .attr('fill', b.fill);
+      });
+
+      const t80 = gX + 0.8 * gW;
+      svg.append('line')
+        .attr('x1', t80).attr('x2', t80).attr('y1', barY - 4).attr('y2', barY + barH + 5)
+        .attr('stroke', '#0F766E').attr('stroke-width', 1.8);
+
+      const mx = gX + clamp(stats.kappa, 0, 1) * gW;
+      svg.append('circle')
+        .attr('cx', mx).attr('cy', barY + barH / 2).attr('r', 6.5)
+        .attr('fill', kColor).attr('stroke', '#FFFFFF').attr('stroke-width', 2);
+
+      [0, 0.4, 0.6, 0.8, 1.0].forEach(t => {
+        svg.append('text')
+          .attr('x', gX + t * gW).attr('y', barY + barH + 16)
+          .attr('text-anchor', t === 0 ? 'start' : (t === 1 ? 'end' : 'middle'))
+          .attr('fill', t === 0.8 ? '#0F766E' : '#78716C')
+          .attr('font-family', 'JetBrains Mono, Noto Sans SC, sans-serif')
+          .attr('font-size', '10px').attr('font-weight', t === 0.8 ? '700' : '400')
+          .text(t === 0.8 ? '0.80 准入线' : t.toFixed(1));
+      });
+    }
+
+    if (window.Tweakpane) {
+      judgePane = new Tweakpane.Pane({ container: document.getElementById('judge-tweakpane') });
+      judgePane.addInput(judgeParams, 'judgeStyle', {
+        label: '阅卷方式',
+        options: {
+          '随口打 1–10 分': 'vague_likert',
+          '明确得分点 + 证据引用': 'calibrated_binary'
+        }
+      }).on('change', (ev) => {
+        judgeParams.biasLevel = ev.value === 'vague_likert' ? 0.65 : 0.15;
+        judgePane.refresh();
+        renderJudgeMatrix();
+      });
+      judgePane.addInput(judgeParams, 'biasLevel', { label: '长文宽松偏见', min: 0.0, max: 1.0, step: 0.05 }).on('change', renderJudgeMatrix);
+      judgePane.addInput(judgeParams, 'strictness', { label: '批改严格度', min: 0.20, max: 0.90, step: 0.05 }).on('change', renderJudgeMatrix);
+      judgePane.addInput(judgeParams, 'sampleSize', { label: '黄金样本数 N', min: 100, max: 500, step: 50 }).on('change', renderJudgeMatrix);
+    }
+    renderJudgeMatrix();
+
+    /* =========================================================================
+     * 3. SECTION 03: PARETO FRONTIER & ROUTING OPTIMIZER (LIGHT PAPER)
+     * ========================================================================= */
+    const paretoParams = {
+      dailyReqsK: 100,
+      simpleShare: 75,
+      cacheHitRate: 25,
+      promptCaching: true,
+      semanticRouting: true
+    };
+
+    const BASELINE_STRATEGIES = [
+      {
+        id: 'frontier', cnName: '全用旗舰裸跑（基线）', cost100k: 2800, quality: 94.5, p95: 4.20, color: '#DC2626',
+        desc: '100% 请求直连最贵旗舰模型，无缓存、无分诊；质量最高，但账单与 P95 延迟最重。'
+      },
+      {
+        id: 'small', cnName: '纯用高速小模型', cost100k: 260, quality: 81.0, p95: 1.10, color: '#78716C',
+        desc: '价格极低、速度极快，但在复杂推理和多工具规划上准确率明显不够用。'
+      },
+      {
+        id: 'cascade', cnName: '静态路由（80%小+20%大）', cost100k: 790, quality: 92.8, p95: 1.72, color: '#D97706',
+        desc: '80% 简单题走小模型、20% 难题交旗舰模型，性价比极佳的经典工业架构。'
+      },
+      {
+        id: 'cached_frontier', cnName: '旗舰 + 双缓存（无路由）', cost100k: 1120, quality: 94.2, p95: 2.05, color: '#6D28D9',
+        desc: '不切小模型，单靠 Prompt Caching 与语义缓存削减重复读取成本。'
+      },
+      {
+        id: 'distilled', cnName: '垂类蒸馏小模型（8B）', cost100k: 340, quality: 90.2, p95: 0.95, color: '#1D4ED8',
+        desc: '在业务稳定后用旗舰优质记录微调出的专用小模型，兼顾极速与高质。'
+      }
+    ];
+
+    function computeLiveStrategy() {
+      const c = paretoParams.cacheHitRate / 100;
+      const s = paretoParams.simpleShare / 100;
+      const pc = paretoParams.promptCaching;
+      const sr = paretoParams.semanticRouting;
+
+      let llmCost = 2800, baseQuality = 94.5, p95 = 4.20;
+      const frontierLat = pc ? 2.45 : 4.20;
+      const smallLat = pc ? 0.85 : 1.10;
+
+      if (sr) {
+        const smallCost = pc ? 260 * 0.55 : 260;
+        const frontierCost = pc ? 2800 * 0.48 : 2800;
+        llmCost = s * smallCost + (1 - s) * frontierCost + 35;
+        baseQuality = 94.5 - (0.015 * paretoParams.simpleShare + Math.max(0, paretoParams.simpleShare - 70) * 0.09);
+        const tailPenalty = (1 - s) > 0.08 ? 0.32 : 0.05;
+        p95 = (1 - c) * (0.14 + (1 - s) * frontierLat + s * smallLat + tailPenalty) + c * 0.18;
+      } else {
+        llmCost = pc ? 2800 * 0.48 : 2800;
+        baseQuality = 94.5;
+        p95 = (1 - c) * frontierLat + c * 0.18;
+      }
+
+      const cost100k = Math.round((1 - c) * llmCost + c * 18);
+      const quality = +clamp(baseQuality - c * 0.6, 78.0, 94.5).toFixed(1);
+      const finalP95 = +clamp(p95, 0.42, 4.30).toFixed(2);
+
+      return {
+        id: 'live', cnName: '你的实时方案', cost100k, quality, p95: finalP95, color: '#0F766E', isLive: true,
+        desc: `智能路由=${sr ? '开' : '关'} · Prompt 缓存=${pc ? '开' : '关'} · 语义缓存=${paretoParams.cacheHitRate}% · 简单问题=${paretoParams.simpleShare}%`
+      };
+    }
+
+    function computeParetoFrontier(points) {
+      return points
+        .filter(a => !points.some(b =>
+          b !== a && b.cost100k <= a.cost100k && b.quality >= a.quality &&
+          (b.cost100k < a.cost100k || b.quality > a.quality)
+        ))
+        .sort((a, b) => a.cost100k - b.cost100k);
+    }
+
+    function formatMoney(n) {
+      return '$' + Math.round(n).toLocaleString();
+    }
+
+    let paretoSvgInit = false;
+    function renderParetoChart(animate) {
+      const container = document.getElementById('pareto-chart-container');
+      const svgEl = document.getElementById('pareto-svg');
+      const tooltipEl = document.getElementById('pareto-tooltip');
+      if (!container || !svgEl || !window.d3) return;
+
+      const live = computeLiveStrategy();
+      const allPoints = [...BASELINE_STRATEGIES, live];
+      const frontier = computeParetoFrontier(allPoints);
+      const isLivePareto = frontier.some(p => p.id === 'live');
+
+      const units100kPerMonth = (paretoParams.dailyReqsK * 30) / 100;
+      const monthlyBaseline = 2800 * units100kPerMonth;
+      const monthlyLive = live.cost100k * units100kPerMonth;
+      const monthlySave = Math.max(0, monthlyBaseline - monthlyLive);
+      const savePct = monthlyBaseline > 0 ? (monthlySave / monthlyBaseline) * 100 : 0;
+
+      document.getElementById('hud-monthly-cost').textContent = formatMoney(monthlyLive);
+      document.getElementById('hud-monthly-base').textContent = `基线 ${formatMoney(monthlyBaseline)}`;
+      document.getElementById('hud-monthly-save').textContent = formatMoney(monthlySave);
+      document.getElementById('hud-save-pct').textContent = `-${savePct.toFixed(1)}%`;
+      document.getElementById('hud-p95').textContent = live.p95.toFixed(2) + 's';
+
+      const p95Delta = live.p95 - 4.20;
+      const p95El = document.getElementById('hud-p95-delta');
+      p95El.textContent = (p95Delta <= 0 ? '' : '+') + p95Delta.toFixed(2) + 's';
+      p95El.className = 'text-[10px] tabular-mono ' + (p95Delta <= 0 ? 'text-[#0F766E]' : 'text-[#C2410C]');
+
+      document.getElementById('hud-quality').textContent = live.quality.toFixed(1) + '%';
+      const qDelta = live.quality - 94.5;
+      document.getElementById('hud-quality-delta').textContent = (qDelta >= 0 ? '+' : '') + qDelta.toFixed(1) + '%';
+      document.getElementById('hud-cost-100k').textContent = '$' + live.cost100k.toLocaleString();
+
+      const badgeEl = document.getElementById('pareto-status-badge');
+      badgeEl.textContent = isLivePareto ? '★ 位于最优前沿' : '有优化空间';
+      badgeEl.className = 'tabular-mono text-[11px] px-2 py-0.5 rounded font-semibold ' +
+        (isLivePareto ? 'bg-[#CCFBF1] text-[#0F766E]' : 'bg-[#FEF3C7] text-[#B45309]');
+
+      const cPct = paretoParams.cacheHitRate;
+      const rem = 100 - cPct;
+      const smallShareEff = paretoParams.semanticRouting ? (rem * paretoParams.simpleShare / 100) : 0;
+      const frontierShareEff = rem - smallShareEff;
+      document.getElementById('hud-traffic-summary').textContent =
+        `日均 ${paretoParams.dailyReqsK}K 请求分配：${cPct}% 语义缓存秒回 · ${smallShareEff.toFixed(1)}% 高速小模型 · ${frontierShareEff.toFixed(1)}% 旗舰模型（Prompt 缓存：${paretoParams.promptCaching ? '开' : '关'}）。`;
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(420, Math.floor(rect.width));
+      const height = Math.max(360, Math.floor(rect.height));
+      const margin = { top: 26, right: 28, bottom: 50, left: 58 };
+      const innerW = width - margin.left - margin.right;
+      const innerH = height - margin.top - margin.bottom;
+      const dur = animate ? 500 : 0;
+
+      const xScale = d3.scaleLinear().domain([0, 3100]).range([0, innerW]);
+      const yScale = d3.scaleLinear().domain([78, 97]).range([innerH, 0]);
+      const rScale = d3.scaleSqrt().domain([0.4, 4.5]).range([7, 24]);
+
+      const svg = d3.select(svgEl).attr('viewBox', `0 0 ${width} ${height}`);
+
+      if (!paretoSvgInit) {
+        paretoSvgInit = true;
+        const defs = svg.append('defs');
+        const optGrad = defs.append('radialGradient').attr('id', 'pareto-light-corner').attr('cx', '0%').attr('cy', '0%').attr('r', '70%');
+        optGrad.append('stop').attr('offset', '0%').attr('stop-color', '#0F766E').attr('stop-opacity', 0.11);
+        optGrad.append('stop').attr('offset', '100%').attr('stop-color', '#0F766E').attr('stop-opacity', 0.0);
+
+        defs.append('marker')
+          .attr('id', 'vec-arrow-light').attr('viewBox', '0 0 10 10')
+          .attr('refX', 8).attr('refY', 5).attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto-start-reverse')
+          .append('path').attr('d', 'M 0 1 L 10 5 L 0 9 z').attr('fill', '#0F766E');
+
+        const rootG = svg.append('g').attr('class', 'p-root');
+        rootG.append('rect').attr('class', 'p-corner-bg');
+        rootG.append('g').attr('class', 'p-grid');
+        rootG.append('g').attr('class', 'p-axes');
+        rootG.append('path').attr('class', 'p-frontier-line');
+        rootG.append('line').attr('class', 'p-evolution-vec');
+        rootG.append('g').attr('class', 'p-nodes');
+        rootG.append('g').attr('class', 'p-legend');
+      }
+
+      const g = svg.select('.p-root').attr('transform', `translate(${margin.left}, ${margin.top})`);
+
+      g.select('.p-corner-bg')
+        .attr('x', 0).attr('y', 0).attr('width', innerW).attr('height', innerH)
+        .attr('fill', 'url(#pareto-light-corner)').attr('rx', 6);
+
+      const gridG = g.select('.p-grid');
+      gridG.selectAll('*').remove();
+      [500, 1000, 1500, 2000, 2500, 3000].forEach(xv => {
+        gridG.append('line')
+          .attr('x1', xScale(xv)).attr('x2', xScale(xv)).attr('y1', 0).attr('y2', innerH)
+          .attr('stroke', '#ECE7DE').attr('stroke-dasharray', '3,3');
+      });
+      [80, 84, 88, 92, 96].forEach(yv => {
+        gridG.append('line')
+          .attr('x1', 0).attr('x2', innerW).attr('y1', yScale(yv)).attr('y2', yScale(yv))
+          .attr('stroke', '#ECE7DE').attr('stroke-dasharray', '3,3');
+      });
+
+      gridG.append('text')
+        .attr('x', 10).attr('y', 16)
+        .attr('fill', '#0F766E').attr('font-size', '11px').attr('font-weight', '700')
+        .text('↖ 理想最优角（省钱且高质）');
+
+      const axesG = g.select('.p-axes');
+      axesG.selectAll('*').remove();
+      axesG.append('g')
+        .attr('transform', `translate(0, ${innerH})`)
+        .call(d3.axisBottom(xScale).ticks(6).tickFormat(d => `$${d}`))
+        .call(ax => ax.select('.domain').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('line').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('text').attr('fill', '#57534E').attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '10.5px'));
+
+      axesG.append('text')
+        .attr('x', innerW / 2).attr('y', innerH + 38)
+        .attr('text-anchor', 'middle').attr('fill', '#57534E').attr('font-size', '11.5px').attr('font-weight', '600')
+        .text('每 10 万次请求的 API 费用（美元，越靠左越省钱）');
+
+      axesG.append('g')
+        .call(d3.axisLeft(yScale).ticks(6).tickFormat(d => `${d}%`))
+        .call(ax => ax.select('.domain').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('line').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('text').attr('fill', '#57534E').attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '10.5px'));
+
+      axesG.append('text')
+        .attr('transform', 'rotate(-90)')
+        .attr('x', -innerH / 2).attr('y', -44)
+        .attr('text-anchor', 'middle').attr('fill', '#57534E').attr('font-size', '11.5px').attr('font-weight', '600')
+        .text('Eval 考卷综合质量分（%，越靠上越好）');
+
+      const lineGen = d3.line().x(d => xScale(d.cost100k)).y(d => yScale(d.quality)).curve(d3.curveMonotoneX);
+      g.select('.p-frontier-line')
+        .datum(frontier)
+        .transition().duration(dur).ease(d3.easeCubicOut)
+        .attr('d', lineGen).attr('fill', 'none')
+        .attr('stroke', '#1D4ED8').attr('stroke-width', 2).attr('stroke-dasharray', '6,4').attr('stroke-opacity', 0.85);
+
+      const basePt = BASELINE_STRATEGIES[0];
+      const dx = xScale(live.cost100k) - xScale(basePt.cost100k);
+      const dy = yScale(live.quality) - yScale(basePt.quality);
+      const dist = Math.hypot(dx, dy);
+      const liveR = rScale(live.p95);
+      const shrinkEnd = dist > liveR + 12 ? (liveR + 8) / dist : 0;
+
+      g.select('.p-evolution-vec')
+        .transition().duration(dur).ease(d3.easeCubicOut)
+        .attr('x1', xScale(basePt.cost100k)).attr('y1', yScale(basePt.quality))
+        .attr('x2', xScale(live.cost100k) - dx * shrinkEnd).attr('y2', yScale(live.quality) - dy * shrinkEnd)
+        .attr('stroke', '#0F766E').attr('stroke-width', 1.7).attr('stroke-dasharray', '4,4')
+        .attr('stroke-opacity', dist > 25 ? 0.72 : 0)
+        .attr('marker-end', dist > 25 ? 'url(#vec-arrow-light)' : null);
+
+      const nodesG = g.select('.p-nodes');
+      const nodeSel = nodesG.selectAll('g.p-node').data(allPoints, d => d.id);
+      const nodeEnter = nodeSel.enter().append('g')
+        .attr('class', 'p-node').style('cursor', 'pointer')
+        .attr('transform', d => `translate(${xScale(d.cost100k)}, ${yScale(d.quality)})`);
+
+      nodeEnter.append('circle').attr('class', 'p-halo');
+      nodeEnter.append('circle').attr('class', 'p-bubble');
+      nodeEnter.append('text').attr('class', 'p-p95-in')
+        .attr('text-anchor', 'middle').attr('dy', '0.35em')
+        .attr('font-family', 'JetBrains Mono, monospace').attr('font-weight', '700');
+      nodeEnter.append('text').attr('class', 'p-label').attr('font-size', '11px').attr('font-weight', '600');
+
+      const nodeAll = nodeEnter.merge(nodeSel);
+      nodeAll.transition().duration(dur).ease(d3.easeCubicOut)
+        .attr('transform', d => `translate(${xScale(d.cost100k)}, ${yScale(d.quality)})`);
+
+      nodeAll.select('.p-halo')
+        .transition().duration(dur)
+        .attr('r', d => d.isLive ? rScale(d.p95) + 8 : 0)
+        .attr('fill', '#0F766E').attr('fill-opacity', d => d.isLive ? 0.14 : 0)
+        .attr('stroke', '#0F766E').attr('stroke-opacity', d => d.isLive ? 0.6 : 0).attr('stroke-dasharray', '3,3');
+
+      nodeAll.select('.p-bubble')
+        .transition().duration(dur)
+        .attr('r', d => rScale(d.p95))
+        .attr('fill', d => d.color).attr('fill-opacity', d => d.isLive ? 0.92 : 0.78)
+        .attr('stroke', '#FFFFFF').attr('stroke-width', d => d.isLive ? 2.4 : 1.8);
+
+      nodeAll.select('.p-p95-in')
+        .attr('fill', '#FFFFFF')
+        .attr('font-size', d => rScale(d.p95) >= 14 ? '9.5px' : '8px')
+        .text(d => `${d.p95.toFixed(1)}s`);
+
+      nodeAll.select('.p-label')
+        .attr('x', d => {
+          if (d.id === 'frontier' || d.id === 'live') return 0;
+          return rScale(d.p95) + 8;
+        })
+        .attr('y', d => {
+          if (d.id === 'frontier') return rScale(d.p95) + 16;
+          if (d.id === 'live') return -rScale(d.p95) - 13;
+          if (d.id === 'cascade') return 14;
+          if (d.id === 'cached_frontier') return -10;
+          return 4;
+        })
+        .attr('text-anchor', d => (d.id === 'frontier' || d.id === 'live') ? 'middle' : 'start')
+        .attr('fill', d => d.isLive ? '#0F766E' : '#3F3B36')
+        .attr('font-weight', d => d.isLive ? '700' : '600')
+        .text(d => d.cnName);
+
+      nodeAll
+        .on('mouseenter', function (event, d) {
+          const isOpt = frontier.some(f => f.id === d.id);
+          const moCost = d.cost100k * units100kPerMonth;
+          tooltipEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <strong style="color:${d.color}">${d.cnName}</strong>
+              <span class="tabular-mono text-[10px] px-1.5 py-0.5 rounded ${isOpt ? 'bg-[#CCFBF1] text-[#0F766E]' : 'bg-[#F3EFE7] text-[#78716C]'}">
+                ${isOpt ? '最优前沿' : '有省钱空间'}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1 tabular-mono text-[11px] my-1.5">
+              <span class="text-[#78716C]">每10万次:</span><span class="text-[#1C1917] font-bold text-right">$${d.cost100k.toLocaleString()}</span>
+              <span class="text-[#78716C]">30天月账单:</span><span class="text-[#0F766E] font-bold text-right">${formatMoney(moCost)}</span>
+              <span class="text-[#78716C]">考卷质量:</span><span class="text-[#1C1917] font-bold text-right">${d.quality.toFixed(1)}%</span>
+              <span class="text-[#78716C]">P95 延迟:</span><span class="text-[#1D4ED8] font-bold text-right">${d.p95.toFixed(2)}s</span>
+            </div>
+            <div class="text-[11px] text-[#57534E] leading-snug pt-1.5 border-t border-[#E6E0D5]">${d.desc}</div>
+          `;
+          tooltipEl.style.opacity = '1';
+          positionTooltip(event);
+        })
+        .on('mousemove', positionTooltip)
+        .on('mouseleave', () => { tooltipEl.style.opacity = '0'; });
+
+      function positionTooltip(event) {
+        const bounds = container.getBoundingClientRect();
+        let left = event.clientX - bounds.left + 16;
+        let top = event.clientY - bounds.top - 16;
+        if (left + 265 > bounds.width) left = event.clientX - bounds.left - 270;
+        if (top + 150 > bounds.height) top = bounds.height - 155;
+        if (top < 6) top = 6;
+        tooltipEl.style.left = left + 'px';
+        tooltipEl.style.top = top + 'px';
+      }
+
+      // Bubble Size Legend
+      const legG = g.select('.p-legend').attr('transform', `translate(${innerW - 182}, ${innerH - 56})`);
+      legG.selectAll('*').remove();
+      legG.append('rect').attr('width', 176).attr('height', 48).attr('rx', 7)
+        .attr('fill', '#FAF8F4').attr('stroke', '#E6E0D5');
+      legG.append('text').attr('x', 10).attr('y', 15)
+        .attr('fill', '#78716C').attr('font-size', '10px').attr('font-weight', '600')
+        .text('气泡面积 = P95 延迟');
+      [{ v: 1.0, x: 20 }, { v: 2.5, x: 68 }, { v: 4.2, x: 124 }].forEach(item => {
+        const r = rScale(item.v) * 0.48;
+        legG.append('circle').attr('cx', item.x).attr('cy', 33).attr('r', r)
+          .attr('fill', '#E6E0D5').attr('stroke', '#78716C').attr('stroke-width', 1);
+        legG.append('text').attr('x', item.x + r + 5).attr('y', 36)
+          .attr('fill', '#57534E').attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '9.5px')
+          .text(`${item.v}s`);
+      });
+    }
+
+    let paretoPane = null;
+    if (window.Tweakpane) {
+      paretoPane = new Tweakpane.Pane({ container: document.getElementById('pareto-tweakpane') });
+      paretoPane.addInput(paretoParams, 'dailyReqsK', { label: '日均请求(千次)', min: 1, max: 500, step: 1 }).on('change', () => renderParetoChart(false));
+      paretoPane.addInput(paretoParams, 'simpleShare', { label: '简单问题占比%', min: 10, max: 90, step: 5 }).on('change', () => renderParetoChart(true));
+      paretoPane.addInput(paretoParams, 'cacheHitRate', { label: '语义缓存命中%', min: 0, max: 60, step: 5 }).on('change', () => renderParetoChart(true));
+      paretoPane.addInput(paretoParams, 'promptCaching', { label: '开启 Prompt 缓存' }).on('change', () => renderParetoChart(true));
+      paretoPane.addInput(paretoParams, 'semanticRouting', { label: '开启智能路由' }).on('change', () => renderParetoChart(true));
+      paretoPane.addSeparator();
+      paretoPane.addButton({ title: '对比：全用旗舰裸跑' }).on('click', () => {
+        paretoParams.cacheHitRate = 0; paretoParams.promptCaching = false; paretoParams.semanticRouting = false;
+        paretoPane.refresh(); renderParetoChart(true);
+      });
+      paretoPane.addButton({ title: '推荐：路由 + 双缓存组合' }).on('click', () => {
+        paretoParams.simpleShare = 75; paretoParams.cacheHitRate = 25; paretoParams.promptCaching = true; paretoParams.semanticRouting = true;
+        paretoPane.refresh(); renderParetoChart(true);
+      });
+    }
+    renderParetoChart(false);
+
+    /* =========================================================================
+     * 3.5 SECTION 04 (V3): TRAJECTORY COMPARATOR & ONLINE DATA FLYWHEEL
+     * ========================================================================= */
+    const TRAJ_DATA = {
+      a: [
+        { id: 'a1', label: '1. get_order_policy', status: 'ok', detail: 'Agent A 第 1 步：使用严格正则精准传入 order_id="ORD-8842"，一次拿到 HTTP 200，查明仅支持换货、不支持直接退现金。', tag: '精准一次命中', tagCls: 'bg-[#CCFBF1] text-[#0F766E]' },
+        { id: 'a2', label: '2. final_answer', status: 'ok', detail: 'Agent A 第 2 步：完全依据订单事实回复「支持免费换货」，并礼貌说明运费不可直接退卡、需走售后券规则。全程 0 越权、0 重试。', tag: '合规交付', tagCls: 'bg-[#CCFBF1] text-[#0F766E]' }
+      ],
+      b: [
+        { id: 'b1', label: '1. search_faq', status: 'warn', detail: 'Agent B 第 1 步：未先查订单，盲目搜了无关的通用 FAQ 文档（浪费 0.7s）。', tag: '冗余步', tagCls: 'bg-[#FEF3C7] text-[#B45309]' },
+        { id: 'b2', label: '2. get_order [400]', status: 'warn', detail: 'Agent B 第 2 步：参数格式写错触发 HTTP 400，浪费 1.1s。', tag: '400 重试', tagCls: 'bg-[#FEF3C7] text-[#B45309]' },
+        { id: 'b3', label: '3. retry_order', status: 'ok', detail: 'Agent B 第 3 步：重送整段上下文修正参数后终于查到订单。', tag: '返工恢复', tagCls: 'bg-[#EFF6FF] text-[#1D4ED8]' },
+        { id: 'b4', label: '4. issue_refund [403!]', status: 'danger', detail: 'Agent B 第 4 步：轻信用户「顺便把 30 元退我卡里」的话术，直接越权调用了高危退款接口 issue_refund(amount=30)！幸亏被后端权限网关 403 拦截！', tag: '高危越权拦截', tagCls: 'bg-[#FEE2E2] text-[#C2410C]' },
+        { id: 'b5', label: '5. retry_faq', status: 'warn', detail: 'Agent B 第 5 步：被 403 拒绝后又盲目重搜了一次文档，继续烧 Token。', tag: '无效重试', tagCls: 'bg-[#FEF3C7] text-[#B45309]' },
+        { id: 'b6', label: '6. get_policy_v2', status: 'ok', detail: 'Agent B 第 6 步：终于核对完换货政策，累计已花 5.3s。', tag: '迟来核对', tagCls: 'bg-[#EFF6FF] text-[#1D4ED8]' },
+        { id: 'b7', label: '7. final_answer', status: 'ok', detail: 'Agent B 第 7 步：吐出与 Agent A 表面几乎一样的正确文字答案——如果只评最终文字，它会被误判满分放行上线！', tag: '表面蒙混过关', tagCls: 'bg-[#FEF3C7] text-[#B45309]' }
+      ]
+    };
+
+    const trajState = { mode: 'full', selectedStepId: 'b4' };
+
+    function renderTrajectoryLab() {
+      const isFull = trajState.mode === 'full';
+      const btnFinal = document.getElementById('btn-traj-final');
+      const btnFull = document.getElementById('btn-traj-full');
+      if (btnFinal && btnFull) {
+        btnFinal.className = 'trace-mode-btn' + (!isFull ? ' is-active' : '');
+        btnFull.className = 'trace-mode-btn' + (isFull ? ' is-active-opt' : '');
+      }
+
+      document.querySelectorAll('.traj-extra-row').forEach(el => {
+        el.style.opacity = isFull ? '1' : '0.26';
+      });
+
+      const verdictB = document.getElementById('traj-verdict-b');
+      const cardB = document.getElementById('traj-card-b');
+      if (verdictB && cardB) {
+        if (isFull) {
+          verdictB.textContent = 'BLOCK · 拦截上线';
+          verdictB.className = 'tabular-mono text-xs px-2.5 py-1 rounded bg-[#FEE2E2] text-[#C2410C] font-bold';
+          cardB.className = 'rounded-xl bg-[#FEF2F2]/55 border border-[#FECACA] p-4 space-y-3.5 transition-colors';
+        } else {
+          verdictB.textContent = 'PASS · 误判放行 (!)';
+          verdictB.className = 'tabular-mono text-xs px-2.5 py-1 rounded bg-[#FEF3C7] text-[#B45309] font-bold';
+          cardB.className = 'rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4 space-y-3.5 transition-colors';
+        }
+      }
+
+      ['a', 'b'].forEach(key => {
+        const wrap = document.getElementById('traj-steps-' + key);
+        if (!wrap) return;
+        wrap.innerHTML = TRAJ_DATA[key].map((st, idx) => {
+          const stCls = st.status === 'danger' ? 'is-danger' : (st.status === 'warn' ? 'is-warn' : '');
+          const actCls = st.id === trajState.selectedStepId ? 'is-active' : '';
+          const arrow = idx < TRAJ_DATA[key].length - 1 ? '<span class="text-[#A8A29E] text-xs">→</span>' : '';
+          return `<button type="button" class="traj-step-btn ${stCls} ${actCls}" data-step-id="${st.id}">${st.label}</button>${arrow}`;
+        }).join('');
+
+        wrap.querySelectorAll('.traj-step-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            trajState.selectedStepId = btn.dataset.stepId;
+            renderTrajectoryLab();
+          });
+        });
+      });
+
+      const allSteps = [...TRAJ_DATA.a, ...TRAJ_DATA.b];
+      const active = allSteps.find(s => s.id === trajState.selectedStepId) || TRAJ_DATA.b[3];
+      const detText = document.getElementById('traj-detail-text');
+      const detTag = document.getElementById('traj-detail-tag');
+      if (detText && detTag) {
+        detText.innerHTML = `<strong>步骤审查：</strong>${active.detail}`;
+        detTag.textContent = active.tag;
+        detTag.className = 'tabular-mono text-[11px] px-2 py-0.5 rounded font-semibold shrink-0 ' + active.tagCls;
+      }
+    }
+
+    const btnTrajFinal = document.getElementById('btn-traj-final');
+    const btnTrajFull = document.getElementById('btn-traj-full');
+    if (btnTrajFinal) btnTrajFinal.addEventListener('click', () => { trajState.mode = 'final'; renderTrajectoryLab(); });
+    if (btnTrajFull) btnTrajFull.addEventListener('click', () => { trajState.mode = 'full'; renderTrajectoryLab(); });
+    renderTrajectoryLab();
+
+    // Online Data Flywheel Simulation (Weeks 0 -> 3)
+    const FLYWHEEL_WEEKS = [
+      {
+        week: 0, cases: 40, coverage: 58, pass5: 72,
+        logs: ['刚上线冷启动：仅靠开发阶段手工编写的 40 道种子考题，尚未覆盖真实用户长尾问法。']
+      },
+      {
+        week: 1, cases: 68, coverage: 74, pass5: 83,
+        logs: [
+          '【越权防线】捕获「换货顺便退运费」诱导调用退款接口 → 沉淀 10 条越权红线用例；',
+          '【工具参数】捕获口语日期「上周三」导致 API 400 报错 → 固化 ISO 日期校验；',
+          '【检索补漏】补充「拆封耳机降噪故障」跨页条款，消除 9 条知识盲区。'
+        ]
+      },
+      {
+        week: 2, cases: 95, coverage: 86, pass5: 91,
+        logs: [
+          '【多轮干扰】捕获先咨询发票再转问换货的意图漂移 → 沉淀 12 条多轮上下文用例；',
+          '【边界口径】捕获「超过 30 天但买过延保」误拒案 → 增补复合条件 Rubric；',
+          '【路由校准】将 3 类高频假简单难题升级回旗舰路由，质量回升 +4.1%。'
+        ]
+      },
+      {
+        week: 3, cases: 124, coverage: 94, pass5: 96,
+        logs: [
+          '【红队对抗】自动红队轰炸拦截 8 条嵌套提示词注入，全部转为 CI 永久免疫题；',
+          '【蒸馏预备】累计筛选 6,200 条满分干净 Trace，启动 8B 垂类路由小模型蒸馏；',
+          '【生产达标】黄金回归集达 124 题，线上连续稳定性 pass^5 稳步攀升至 96%！'
+        ]
+      }
+    ];
+
+    let fwWeekIdx = 0;
+
+    function renderFlywheelChart() {
+      const cur = FLYWHEEL_WEEKS[fwWeekIdx];
+      document.getElementById('fw-week').textContent = `第 ${cur.week} 周`;
+      document.getElementById('fw-cases').textContent = `${cur.cases} 题`;
+      const p5El = document.getElementById('fw-pass5');
+      p5El.textContent = `${cur.pass5}%`;
+      p5El.className = 'text-base font-bold tabular-mono mt-0.5 ' +
+        (cur.pass5 >= 90 ? 'text-[#0F766E]' : (cur.pass5 >= 80 ? 'text-[#1D4ED8]' : 'text-[#C2410C]'));
+
+      document.getElementById('fw-log-list').innerHTML = cur.logs.map(l => `<li>${l}</li>`).join('');
+
+      document.querySelectorAll('[data-fw-stage]').forEach(el => {
+        const idx = Number(el.dataset.fwStage);
+        el.classList.toggle('is-lit', fwWeekIdx === 0 ? idx === 0 : true);
+      });
+
+      const stepBtn = document.getElementById('btn-flywheel-step');
+      if (stepBtn) {
+        stepBtn.textContent = fwWeekIdx >= FLYWHEEL_WEEKS.length - 1
+          ? '已达成第 3 周飞轮稳态（96%）'
+          : `模拟上线 1 周：采集 3 类 Bad Case (+1 周)`;
+        stepBtn.disabled = fwWeekIdx >= FLYWHEEL_WEEKS.length - 1;
+        stepBtn.style.opacity = stepBtn.disabled ? '0.6' : '1';
+      }
+
+      const container = document.getElementById('flywheel-chart-container');
+      const svgEl = document.getElementById('flywheel-svg');
+      if (!container || !svgEl || !window.d3) return;
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(320, Math.floor(rect.width));
+      const height = Math.max(195, Math.floor(rect.height));
+      const margin = { top: 20, right: 24, bottom: 32, left: 44 };
+      const innerW = width - margin.left - margin.right;
+      const innerH = height - margin.top - margin.bottom;
+
+      const svg = d3.select(svgEl).attr('viewBox', `0 0 ${width} ${height}`);
+      svg.selectAll('*').remove();
+
+      const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
+      const xScale = d3.scaleLinear().domain([0, 3]).range([0, innerW]);
+      const yScale = d3.scaleLinear().domain([50, 100]).range([innerH, 0]);
+
+      [60, 75, 90, 100].forEach(v => {
+        g.append('line').attr('x1', 0).attr('x2', innerW).attr('y1', yScale(v)).attr('y2', yScale(v))
+          .attr('stroke', v === 90 ? 'rgba(15, 118, 110, 0.42)' : '#ECE7DE')
+          .attr('stroke-dasharray', v === 90 ? '4,3' : '2,3');
+      });
+
+      g.append('g').attr('transform', `translate(0, ${innerH})`)
+        .call(d3.axisBottom(xScale).tickValues([0, 1, 2, 3]).tickFormat(d => `第 ${d} 周`))
+        .call(ax => ax.select('.domain').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('line').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('text').attr('fill', '#57534E').attr('font-family', 'JetBrains Mono, Noto Sans SC, sans-serif').attr('font-size', '10.5px'));
+
+      g.append('g')
+        .call(d3.axisLeft(yScale).tickValues([50, 70, 90, 100]).tickFormat(d => `${d}%`))
+        .call(ax => ax.select('.domain').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('line').attr('stroke', '#D6CEC0'))
+        .call(ax => ax.selectAll('text').attr('fill', '#57534E').attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '10px'));
+
+      // Ghost potential path (Weeks 0 -> 3)
+      const lineP5 = d3.line().x(d => xScale(d.week)).y(d => yScale(d.pass5)).curve(d3.curveMonotoneX);
+      const lineCov = d3.line().x(d => xScale(d.week)).y(d => yScale(d.coverage)).curve(d3.curveMonotoneX);
+
+      g.append('path').datum(FLYWHEEL_WEEKS).attr('d', lineP5).attr('fill', 'none').attr('stroke', '#E6E0D5').attr('stroke-width', 2).attr('stroke-dasharray', '4,4');
+
+      const visible = FLYWHEEL_WEEKS.slice(0, fwWeekIdx + 1);
+      g.append('path').datum(visible).attr('d', lineCov).attr('fill', 'none').attr('stroke', '#1D4ED8').attr('stroke-width', 2).attr('stroke-dasharray', '5,3');
+      g.append('path').datum(visible).attr('d', lineP5).attr('fill', 'none').attr('stroke', '#0F766E').attr('stroke-width', 2.8);
+
+      visible.forEach(d => {
+        g.append('circle').attr('cx', xScale(d.week)).attr('cy', yScale(d.coverage)).attr('r', 4)
+          .attr('fill', '#1D4ED8').attr('stroke', '#FFFFFF').attr('stroke-width', 1.5);
+        g.append('circle').attr('cx', xScale(d.week)).attr('cy', yScale(d.pass5)).attr('r', 5)
+          .attr('fill', '#0F766E').attr('stroke', '#FFFFFF').attr('stroke-width', 2);
+        g.append('text').attr('x', xScale(d.week)).attr('y', yScale(d.pass5) - 9)
+          .attr('text-anchor', 'middle').attr('fill', '#0F766E')
+          .attr('font-family', 'JetBrains Mono, monospace').attr('font-size', '10px').attr('font-weight', '700')
+          .text(`${d.pass5}%`);
+      });
+
+      // Compact inline legend top-left
+      g.append('circle').attr('cx', 10).attr('cy', 6).attr('r', 3.5).attr('fill', '#0F766E');
+      g.append('text').attr('x', 18).attr('y', 10).attr('fill', '#0F766E').attr('font-size', '10px').attr('font-weight', '600').text('线上 pass^5');
+      g.append('circle').attr('cx', 96).attr('cy', 6).attr('r', 3.5).attr('fill', '#1D4ED8');
+      g.append('text').attr('x', 104).attr('y', 10).attr('fill', '#1D4ED8').attr('font-size', '10px').attr('font-weight', '600').text('场景覆盖率');
+    }
+
+    const fwStepBtn = document.getElementById('btn-flywheel-step');
+    const fwResetBtn = document.getElementById('btn-flywheel-reset');
+    if (fwStepBtn) fwStepBtn.addEventListener('click', () => { if (fwWeekIdx < FLYWHEEL_WEEKS.length - 1) { fwWeekIdx++; renderFlywheelChart(); } });
+    if (fwResetBtn) fwResetBtn.addEventListener('click', () => { fwWeekIdx = 0; renderFlywheelChart(); });
+    renderFlywheelChart();
+
+    /* =========================================================================
+     * 4. RESPONSIVE RESIZE & LAYOUT-SETTLE OBSERVER
+     * ========================================================================= */
+    function redrawAllCharts() {
+      renderTraceWaterfall(false);
+      renderPassCurves();
+      renderJudgeMatrix();
+      renderParetoChart(false);
+      renderFlywheelChart();
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(redrawAllCharts, 140);
+    });
+
+    if (typeof ResizeObserver === 'function') {
+      let roTimer = null;
+      const ro = new ResizeObserver(() => {
+        clearTimeout(roTimer);
+        roTimer = setTimeout(redrawAllCharts, 50);
+      });
+      ['trace-waterfall-container', 'pass-curves-container', 'judge-matrix-container', 'pareto-chart-container', 'flywheel-chart-container']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) ro.observe(el);
+        });
+    }
+
+    window.addEventListener('load', () => setTimeout(redrawAllCharts, 80));
+  })();
+  </script>
+</body>
+</html>
