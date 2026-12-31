@@ -4,11 +4,11 @@
 
 ### 从重度 AI 对话用户到生产级 AI Agent 工程师的交互式视觉读本
 
-**Scrollytelling 滚动叙事 × 30+ 可调参视觉实验室 × 144 词条互动词典 × 2025–2026 LLM & Agent 前沿综述**
+**Scrollytelling 滚动叙事 × 30+ 可调参视觉实验室 × 153 词条互动词典 × 2025–2026 LLM & Agent 前沿综述**
 
 [![Chapters](https://img.shields.io/badge/课程体量-8_章_·_5_大阶段-1D4ED8?style=flat-square)](#完整课程地图)
 [![Labs](https://img.shields.io/badge/交互实验-30+_实时可调实验室-0F766E?style=flat-square)](#视觉与交互实验一览)
-[![Glossary](https://img.shields.io/badge/互动词典-144_词条点击即查-B45309?style=flat-square)](#四大体验设计)
+[![Glossary](https://img.shields.io/badge/互动词典-153_词条点击即查-B45309?style=flat-square)](#四大体验设计)
 [![Zero Build](https://img.shields.io/badge/运行依赖-零构建_·_HTML_%2B_Python_标准库-6D28D9?style=flat-square)](#快速开始与密钥配置)
 [![License: MIT](https://img.shields.io/badge/License-MIT-44403C?style=flat-square)](LICENSE)
 
@@ -17,7 +17,7 @@
 <p align="center">
   <img src="docs/screenshots/01-portal-glossary.png" alt="ai-rookie 暖白典藏杂志风首页与点击钉住术语小抄" width="100%" />
   <br />
-  <sub>暖白典藏纸排版 · 循序渐进的视觉拆解 · 任意带虚线下划线的术语均可悬停预览、点击钉住或打开 144 词条全站搜索词典</sub>
+  <sub>暖白典藏纸排版 · 循序渐进的视觉拆解 · 任意带虚线下划线的术语均可悬停预览、点击钉住或打开 153 词条全站搜索词典</sub>
 </p>
 
 ---
@@ -85,22 +85,22 @@
 
 | 阶段 | 章节 | 核心主题与代表性交互实验室 | 2025–2026 前沿扩展 |
 | :--- | :--- | :--- | :--- |
-| **Phase I · 打破黑盒** | **第 01 章**<br />`chapters/01-llm-engine.html` | 无状态 API 与 $O(N^2)$ 滚雪球账单、BPE Token 切分机、D3 Logits/Softmax/Temperature 采样轮盘、Prefill/Decode 与 Prompt Caching 物理模拟 | 投机解码（Speculative Decoding）实验、`reasoning_effort` 思考挡位、Vision Token 与 Realtime 语音 |
-| **Phase I · 打破黑盒** | **第 02 章**<br />`chapters/02-prompt-context.html` | 128K 书桌内存模型、p5.js「Lost in the Middle」U 形注意力衰减模拟器、D3 四种长对话记忆策略沙盒、间接 Prompt Injection 攻防 | **Harness Engineering**、120 轮文件外置卸载（Offloading）+ 75% 自动压缩（Compaction）、推理模型 Prompt 心法 |
-| **Phase II · 知识增强** | **第 03 章**<br />`chapters/03-rag-3d.html` | 2D 语义坐标热身、**Three.js 3D 语义向量宇宙**与纯向量盲区、切片边界破坏检测、D3 混合检索（BM25 + Dense → RRF → Cross-Encoder Rerank） | **Agentic RAG** 自主多步查证、视觉 PDF 直检（ColPali）、Late Chunking、企业级 Pre-Filtering ACL 权限隔离 |
-| **Phase III · Agent 实战** | **第 04 章**<br />`chapters/04-agent-loop.html` | 拆解 Agent 30 行核心 While 循环（主厨↔传菜员模型）、Canvas ReAct 运行时沙盒（并发调用/报错自纠/熔断）、D3 MCP `M×N → M+N` 协议总线与 Skills 懒加载 | **CodeAct** 沙盒代码编排对比实验、Computer Use GUI Agent、沙盒/最小权限/防注入安全三道防线、MCP Apps |
-| **Phase III · Agent 实战** | **第 05 章**<br />`chapters/05-workflows-multiagent.html` | D3 六种 Agentic 架构实时形变图谱、Canvas 复利误差定律（$p^N$）粒子物理模拟器、Durable Execution 状态机与断点审批回滚 | **MCP × A2A** 协议分工全景、Git Worktree 并行 Coding Swarm、Deep Research 与长程 Watchdog 蓝图 |
-| **Phase IV · 生产落地** | **第 06 章**<br />`chapters/06-evals-production.html` | D3 OpenTelemetry Trace 瀑布图性能诊断、`pass@k` vs `pass^k` 可靠性鸿沟、LLM-as-a-Judge 混淆矩阵与 Cohen's $\kappa$ 校准、成本-延迟-质量 Pareto 前沿 | **Trajectory 轨迹评估**、线上 Bad Case 数据飞轮、旗舰到小模型**蒸馏（Distillation）**降本、PII 护栏与红队攻防 |
-| **Phase V · 深度综述** | **第 07 章**<br />`chapters/07-llm-internals-survey.html` | **Three.js 3D 自注意力与 RoPE 时钟**、Chinchilla vs Test-Time Compute 双引擎扩展法则、GRPO 后训练分布塑形与 vLLM PagedAttention 显存解剖 | **1M 上下文 KV 显存实验室**（MHA/GQA/MLA/Hybrid SSM/NSA）、RLVR（ORM vs PRM）、合成数据蒸馏、PD 分离部署、**10 篇经典论文精读地图** |
-| **Phase V · 综述与系统设计** | **第 08 章**<br />`chapters/08-agent-survey-interview.html` | 28 节点 2022–2026 Agent 技术演进谱系、4 大场景系统设计白板模拟器、工程进阶题库 + 6 维能力自测雷达、30 天实战项目路线图 | Wave 6 前沿（Agentic RL / Harness / A2A / Procedural Memory / VLA / Terminal-Bench / BrowseComp）、**The Bitter Lesson 边界**与工程实战表达 |
+| **Phase I · 打破黑盒** | **第 01 章**<br />`chapters/01-llm-engine.html` | 无状态 API 与 $O(N^2)$ 滚雪球账单、BPE Token 切分机、D3 Logits/Softmax/Temperature 采样轮盘、Prefill/Decode 与 Prompt Caching 物理模拟 | 用时间戳比较三种缓存结果，算一遍投机解码的时间账，读懂多 Token 预测（MTP）、Vision Token 和实时语音 |
+| **Phase I · 打破黑盒** | **第 02 章**<br />`chapters/02-prompt-context.html` | 128K 书桌内存模型、p5.js「Lost in the Middle」U 形注意力衰减模拟器、D3 四种长对话记忆策略沙盒、间接 Prompt Injection 攻防 | **Harness Engineering** 的 120 轮实验，区分日志外置、清理旧工具回执和压缩会话 |
+| **Phase II · 知识增强** | **第 03 章**<br />`chapters/03-rag-3d.html` | 2D 语义坐标热身、**Three.js 3D 语义向量宇宙**与纯向量盲区、切片边界破坏检测、D3 混合检索（BM25 + Dense → RRF → Cross-Encoder Rerank） | **Agentic RAG** 对照报表与生效条款，借 τ-Knowledge 的参考文档区分漏查和误读。另有 ColPali、Late Chunking 与 ACL 权限过滤 |
+| **Phase III · Agent 实战** | **第 04 章**<br />`chapters/04-agent-loop.html` | 拆解 Agent 30 行核心 While 循环（主厨↔传菜员模型）、Canvas ReAct 运行时沙盒（并发调用/报错自纠/熔断）、D3 MCP `M×N → M+N` 协议总线、Skills 与工具检索的上下文开销 | MCP 版本协商与服务发现、MCP Apps、**CodeAct** 沙盒编排、Computer Use 与最小权限 |
+| **Phase III · Agent 实战** | **第 05 章**<br />`chapters/05-workflows-multiagent.html` | D3 六种 Agentic 架构实时形变图谱、Canvas 复利误差定律（$p^N$）粒子物理模拟器、审批存档与计费回执，模拟回执丢失后的重试 | LangGraph 暂停与恢复、MCP Tasks 与 A2A 分工、Git Worktree 并行开发和 Deep Research |
+| **Phase IV · 生产落地** | **第 06 章**<br />`chapters/06-evals-production.html` | D3 OpenTelemetry Trace 瀑布图性能诊断、`pass@k` vs `pass^k` 可靠性鸿沟、LLM-as-a-Judge 混淆矩阵与 Cohen's $\kappa$ 校准、成本-延迟-质量 Pareto 前沿 | **轨迹评估**核对请求和账本，对照增长的回归集、每周固定卷和最终留出集。另有蒸馏、PII 脱敏和红队测试 |
+| **Phase V · 深度综述** | **第 07 章**<br />`chapters/07-llm-internals-survey.html` | **Three.js 3D 自注意力与 RoPE 时钟**、Chinchilla vs Test-Time Compute 双引擎扩展法则、GRPO 后训练分布塑形与 vLLM PagedAttention 显存解剖 | **1M 上下文实验**比较 MHA、GQA、MLA 和混合架构的显存，另算 DeepSeek-V4 的 CSA 与 HCA 每层查看多少条记录。另有 RLVR、PD 分离和论文地图 |
+| **Phase V · 综述与系统设计** | **第 08 章**<br />`chapters/08-agent-survey-interview.html` | 28 节点 2022–2026 Agent 技术演进谱系、4 大场景系统设计白板模拟器、工程进阶题库 + 6 维能力自测雷达、30 天实战项目路线图 | τ-bench 2.0 文字与全双工语音对照、Terminal-Bench 2.0 工作结果验收，以及 4 道白板题的验收条件 |
 
 ---
 
 ## 四大体验设计
 
-- **144 词条互动术语系统**：文中所有带虚线下划线的技术术语均支持悬停预览、点击钉住卡片（含分类徽标、通俗释义、生活类比、直达精讲章节链接）；按 `/` 或点顶栏 **「术语词典」** 就能用中英文检索，并内置安全的正文首现自动标注器。
+- **153 词条互动术语系统**：文中所有带虚线下划线的技术术语均支持悬停预览、点击钉住卡片（含分类徽标、通俗释义、生活类比、直达对应小节或段落的链接）；按 `/` 或点顶栏 **「术语词典」** 就能用中英文检索，并内置安全的正文首现自动标注器。
 - **低单屏负载 + 分层深潜**：每章先立生活类比与因果脉络，把复杂数学推导与底层硬件细节收进可折叠的 **「进阶深潜」** 抽屉，顺滑建立直觉的同时保留完整工程深度。
-- **逐行白话注释的通用工程代码**：所有代码示例均采用 OpenAI Python SDK 标准写法，并附带「30 秒架构导读 + 逐行中文注释」。
+- **带中文注释的工程代码**。从接收流式回复、收拾长对话，到 LangGraph 审批恢复和 pytest 发版检查，代码沿用正文里的业务场景。文中标明了演示数据，在相关段落附有规范、论文和开源项目的链接。
 - **可选的「实操实验台」（Live AI Lab）**：启动内置零依赖 Python 代理后端后，顶栏的「实操实验台」会随章节切换实验（如第 1 章实测真实 SSE / TTFT / 原始报文、第 4 章真实跑通 Native Function Calling ReAct 闭环、第 6 章真实跑 LLM-as-a-Judge 评分等）。
 
 ---
@@ -111,7 +111,7 @@
 
 ### 方式一：零配置直接学习（无需 API Key）
 
-全部 8 章正文、30+ 可视化交互实验室、144 词条词典、自测题与本地阅读进度均可**完全离线 / 免 Key 使用**：
+全部 8 章正文、30+ 可视化交互实验室、153 词条词典、自测题与本地阅读进度均可**完全离线 / 免 Key 使用**：
 
 ```bash
 git clone https://github.com/TengLi001/ai-rookie.git
@@ -206,7 +206,7 @@ ai-rookie/
 │   ├── mark.svg / plates/               # 站点图标和八章插图
 │   ├── vendor/                          # 随书附带的前端库、字体、样式和许可
 │   ├── styles.css                       # 科学出版物排版体系、浅色 Tweakpane 与弹窗样式
-│   ├── scrolly-core.js                  # ScrollTrigger 控制器、144 词条词典与自动标注器
+│   ├── scrolly-core.js                  # ScrollTrigger 控制器、153 词条词典与自动标注器
 │   └── live-lab.js                      # 实操实验台抽屉与口令解锁 UI
 ├── chapters/
 │   ├── 01-llm-engine.html               # 第 01 章：无状态推理引擎、采样与投机解码

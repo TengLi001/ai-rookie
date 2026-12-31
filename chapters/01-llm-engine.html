@@ -613,7 +613,7 @@
               模型思考完并不是瞬间变出一整段话，而是一次只能吐出 <strong>1 块 Token 积木</strong>。如果等 300 块全部算完才发给用户，屏幕会死白卡住十秒。因此生产系统默认开启<span class="term" data-term="sse" data-tip="Server-Sent Events（服务端流式推送）：像厨师炒好一道菜就先上一道，模型每算出一个字就立刻顺着网线推到你的屏幕上。">流式传输（SSE）</span>——你看到的打字机效果不是装酷动画，而是救命的等待体验优化。
             </p>
             <p class="text-[15.5px] leading-[1.85] text-[#3F3B36]">
-              那如果我们希望模型<strong>100% 乖乖输出格式严谨的 JSON</strong>、绝不废话呢？在 Prompt 里求它「请千万别写多余文字」总有翻车的时候。真正的工程绝招叫<span class="term" data-term="structured_output" data-tip="结构化输出：在模型每一步挑词前，用规则状态机强行屏蔽所有会破坏格式合法性的候选词，从数学上保证 100% 符合预设格式。">结构化输出</span>：后台用一台<span class="term" data-term="fsm" data-tip="有限状态机（Finite State Machine）：一张画死了「当前这一步只允许哪些字符通过」的铁轨路线图，就像给模型嘴巴套上的镂空模具。">文法状态机（FSM）</span>充当镂空模具，在选词前直接把所有违规选项画上红叉踢出局！在右侧切换两个标签亲手体验。
+              聊天时多说一句“好的，帮你查到了”，听起来挺客气。把这句话放在一段 JSON 前头，接手的程序第一眼就读不下去了。<span class="term" data-term="structured_output">结构化输出</span>给模型套了个镂空模具，轮到填“优先级”时，只能从约定好的几项里选。右图的<span class="term" data-term="fsm">有限状态机（FSM）</span>就能管住这样一张简单的表。
             </p>
           </article>
 
@@ -1197,8 +1197,7 @@
 
         <!-- Post-Lab 1 Takeaway & Causal Bridge to Lab 2 -->
         <div class="mt-8 rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] px-6 py-5 text-[15.5px] leading-[1.85] text-[#3F3B36]">
-          <strong class="text-[#1C1917]">刚才我们验证了什么 → 下一个真实痛点：</strong>
-          亲手拨完温度和合法词模具，你已经知道怎么让模型「该稳时稳、该活时活」。可一旦你真的把这套能力上线成产品，用户和老板很快会同时来找你：用户抱怨<strong>「我贴了一份长制度文档，干等了 3 秒才蹦出第一个字！」</strong>，财务看着账单皱眉<strong>「同一份岗位说明书每天被问 5,000 次，为什么每次都要花全价重读？」</strong>要同时治好「慢」和「贵」，我们得看看机房里的显卡到底把时间花在了哪两件事上。
+          说明书贴了书签，<strong>第一个字</strong>出来得快了。往后写到第 200 个字，该翻的笔记还是得翻。平时让 Claude 改一篇长文章，常常是开头那句“好的”很快就冒了出来，后面整篇改稿还得等上一阵。
         </div>
       </div>
     </section>
@@ -1231,8 +1230,11 @@
             写答案没法并行，只能一个字接一个字写。更关键的是，<strong>每写一个新字，大脑都必须把前面整套阅读笔记从显存里搬过来重翻一遍</strong>！此时卡住速度的不再是脑子算得快不快，而是「翻书搬运的速度」（<span class="term" data-term="bandwidth" data-tip="显存带宽：把数据从显卡仓库（HBM）搬到计算核心的传送带宽度。Decode 阶段每个字都要搬运巨量数据，传送带瞬间堵满。">显存带宽</span>），它决定了吐字流畅度（<span class="term" data-term="tpot" data-tip="Time Per Output Token（单 Token 生成耗时）：吐出每个新 Token 平均花多少毫秒，换算过来就是每秒吐多少 Token。">TPOT</span>）。
           </p>
           <p>
-            <strong class="text-[#6D28D9]">③ 省钱提速外挂：给固定资料贴书签（<span class="term" data-term="prompt_caching" data-tip="提示词前缀缓存：开头固定不变的规则与参考资料算好的 KV 笔记留存 5 分钟，下次直接复用，首字大幅提速且输入费用立省 90%。">Prompt Caching</span>）</strong> ——
-            如果你们公司的岗位说明书和参考文档 5 分钟内会被反复问几百次，何必每次重读？把上次写好的阅读笔记<strong>贴上书签留在显存里</strong>，下次直接复用紫色区块，<strong>首字提速 4–5 倍，这部分输入费用立打 1 折（省 90%）</strong>！
+            <strong class="text-[#6D28D9]">③ 给固定资料贴书签（<span class="term" data-term="prompt_caching">Prompt Caching</span>）</strong> ——
+            公司那份岗位说明书，第一轮发给模型，第二轮还得跟着整段对话再发一次。好在发归发，上回读到哪儿，服务器可以替它留个书签。只要从头往下读，前面这一长串 Token 跟上回对得上，算好的阅读笔记就能接着用。
+          </p>
+          <p>
+            有些程序会顺手往第一行填上当前时间。两次请求只隔了一秒，后面几千字的说明书一字没动，也得重读。因为模型读到每个词时，<strong>连它前面写了什么也一并记下来了</strong>。把时间随这次的问题一起发，前面的说明书和旧对话就都能沿用。
           </p>
         </div>
       </div>
@@ -1240,10 +1242,7 @@
       <!-- Lab 2 Crisp White Figure Card -->
       <figure class="lab-panel rounded-2xl bg-[#FFFFFF] border border-[#E6E0D5] p-6 sm:p-8 shadow-sm">
         <div class="try-this mb-6 text-[14.5px] leading-[1.75]">
-          <strong>动手试一试：</strong>
-          ① 先看默认开启「书签缓存」时，左上方紫色笔记区块直接点亮复用，首字延迟仅零点几秒；
-          ② 点击右侧「关闭书签缓存对比」，观察紫色瞬间全部变成必须重算的钴蓝色，<strong>首字延迟与每千次请求账单会立刻飙升</strong>；
-          ③ 再试着把「流式吐字 SSE」关掉，观察底部用户屏幕如何陷入漫长白屏等待。
+          图里这通对话已经聊到第 6 轮。前面是 6,000 个 Token 的固定资料和 2,250 个 Token 的旧对话，末尾 350 个 Token 才是时间和这次的新问题。<strong>同样是 8,600 个 Token，放时间戳的位置一变，紫色那段能沿用的笔记就跟着变。</strong>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
@@ -1257,18 +1256,18 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] px-4 py-3">
                 <div class="text-xs text-[#78716C]">首字等待时间 (TTFT)</div>
-                <div id="kv-stat-ttft" class="text-xl font-bold ch1-mono text-[#1D4ED8] mt-0.5">0.34 s</div>
-                <div id="kv-stat-ttft-note" class="text-[11px] ch1-mono text-[#6D28D9] mt-0.5">书签缓存提速 4.8x</div>
+                <div id="kv-stat-ttft" class="text-xl font-bold ch1-mono text-[#1D4ED8] mt-0.5">0.32 s</div>
+                <div id="kv-stat-ttft-note" class="text-[11px] ch1-mono text-[#6D28D9] mt-0.5">书签缓存提速 4.5×</div>
               </div>
               <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] px-4 py-3">
                 <div class="text-xs text-[#78716C]">吐字流畅度 (TPOT)</div>
-                <div id="kv-stat-tpot" class="text-xl font-bold ch1-mono text-[#0F766E] mt-0.5">16.2 ms</div>
-                <div id="kv-stat-tps" class="text-[11px] ch1-mono text-[#78716C] mt-0.5">约 61.7 Token/秒</div>
+                <div id="kv-stat-tpot" class="text-xl font-bold ch1-mono text-[#0F766E] mt-0.5">16.5 ms</div>
+                <div id="kv-stat-tps" class="text-[11px] ch1-mono text-[#78716C] mt-0.5">约 60.7 Token/秒</div>
               </div>
               <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] px-4 py-3">
                 <div class="text-xs text-[#78716C]">每千次请求预估账单</div>
-                <div id="kv-stat-cost" class="text-xl font-bold ch1-mono text-[#B45309] mt-0.5"><code class="ch1-price">$7.85</code></div>
-                <div id="kv-stat-savings" class="text-[11px] ch1-mono text-[#0F766E] mt-0.5">较无缓存省 74%</div>
+                <div id="kv-stat-cost" class="text-xl font-bold ch1-mono text-[#B45309] mt-0.5"><code class="ch1-price">$8.05</code></div>
+                <div id="kv-stat-savings" class="text-[11px] ch1-mono text-[#0F766E] mt-0.5">较无缓存省 73%</div>
               </div>
             </div>
           </div>
@@ -1283,30 +1282,31 @@
             <div class="rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] p-4 space-y-3">
               <div class="flex items-center justify-between text-xs font-bold text-[#1C1917]">
                 <span>本次请求的 Token 账本</span>
-                <span id="kv-total-tokens" class="ch1-mono text-[#1D4ED8]">8,700 in + 300 out</span>
+                <span id="kv-total-tokens" class="ch1-mono text-[#1D4ED8]">8,600 读 + 300 写</span>
               </div>
 
               <div class="h-3 rounded-full bg-[#E6E0D5] overflow-hidden flex">
-                <div id="kv-bar-cached" class="bg-[#6D28D9] transition-all duration-300" style="width: 78%"></div>
-                <div id="kv-bar-fresh" class="bg-[#1D4ED8] transition-all duration-300" style="width: 18%"></div>
-                <div id="kv-bar-out" class="bg-[#0F766E] transition-all duration-300" style="width: 4%"></div>
+                <div id="kv-bar-cached" class="bg-[#6D28D9] transition-all duration-300" style="width: 92.58%"></div>
+                <div id="kv-bar-fresh" class="bg-[#1D4ED8] transition-all duration-300" style="width: 4.05%"></div>
+                <div id="kv-bar-out" class="bg-[#0F766E] transition-all duration-300" style="width: 3.37%"></div>
               </div>
 
               <div class="space-y-1.5 text-xs ch1-mono text-[#44403C]">
                 <div class="flex justify-between">
-                  <span class="text-[#6D28D9]">● 复用书签 (降价 90%)</span>
-                  <span id="kv-num-cached" class="font-semibold">7,800</span>
+                  <span class="text-[#6D28D9]">● 复用书签 (按一折算)</span>
+                  <span id="kv-num-cached" class="font-semibold">8,240 Token</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="text-[#1D4ED8]">● 新算通读 (全价)</span>
-                  <span id="kv-num-fresh" class="font-semibold">900</span>
+                  <span id="kv-num-fresh" class="font-semibold">360 Token</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="text-[#0F766E]">● 逐字写答案</span>
-                  <span id="kv-num-out" class="font-semibold">300</span>
+                  <span id="kv-num-out" class="font-semibold">300 Token</span>
                 </div>
               </div>
 
+              <p id="kv-prefix-note" class="text-xs text-[#57534E] leading-relaxed" aria-live="polite">前 8,250 个 Token 相同，能复用 515 个整块。余下 10 个跟新问题一起读。</p>
               <p id="kv-stat-stream-note" class="text-xs text-[#57534E] pt-2 border-t border-[#E6E0D5] leading-relaxed">
                 开启流式后，用户仅需等待首字延迟即可开始阅读，无需干等全部写完。
               </p>
@@ -1316,7 +1316,7 @@
 
         <figcaption class="ch1-figure-cap mt-6 pt-4 border-t border-[#E6E0D5]">
           <strong>图 1.3 · 推理物理过程模拟器。</strong>
-          左侧为显存中的阅读笔记（KV Cache），中间为显存搬运传送带，右侧为 GPU 计算核心。注意观察：通读阶段（Prefill）算力接近打满；写答案阶段（Decode）算力反而闲置，真正堵死的是中间的琥珀色搬运总线。
+          紫色是上回算好的笔记，蓝色是这回还得读的。借用 <a class="source-ref" href="https://github.com/vllm-project/vllm/blob/fd2d787a09a06e20ca91f8bde53df750c022c33b/docs/design/prefix_caching.md" target="_blank" rel="noopener noreferrer">vLLM 按整块复用前缀的做法</a>，假设同一个模型、同一缓存分区，上轮的笔记还在，每 16 个 Token 存一块，时间戳从第一个 Token 起就有变化。为了方便算账，每百万 Token 的新输入、缓存读取和输出分别按 3、0.30、15 美元算。时间和价格都是演示用的假设。
         </figcaption>
       </figure>
 
@@ -1326,10 +1326,10 @@
           <summary>进阶深潜：为什么 Prefill 受算力限制（Compute-Bound），而 Decode 受显存带宽限制（Memory-Bandwidth-Bound）？</summary>
           <div class="pt-4 space-y-3 text-[15px] leading-[1.8] text-[#44403C]">
             <p>
-              <strong>① Prefill = 矩阵 × 矩阵（GEMM）：</strong>输入的所有 $L$ 个 Token 打包成大矩阵，一次性乘以模型权重。模型权重只从显存（HBM）搬进来一次，却被几千个 Token 共享着疯狂做乘加运算，GPU 的 Tensor Core 利用率轻松冲上 85%–95%，所以谁的算力（FLOPS）大，TTFT 就越短。
+              <strong>① Prefill = 矩阵 × 矩阵（GEMM）：</strong>一整篇资料里每个词的位置都是已知的，可以把许多位置放在一起算。权重从显存里搬过来一趟，许多位置都用得上。要重读的资料越少，通常越早能看到第一个字。实际等待时间里还有排队、网络传输等开销。
             </p>
             <p>
-              <strong>② Decode = 矩阵 × 向量（GEMV）：</strong>每生成一个新词，输入向量长度只有 1，却必须把几十 GB 的模型权重 + 全部历史 KV Cache 从 HBM 重新搬进片上 SRAM。算力核心 85% 的时间都在发呆等数据送过来——这解释了为什么<strong>Prompt Caching 能把 TTFT 提速 5 倍，却对吐字速度（TPOT）几乎没有直接加速</strong>：因为写答案时，缓存下来的笔记依然得逐字扫描一遍。
+              <strong>② Decode 与显存带宽。</strong> 单独给一个人写答案时，一轮只多出一个位置，许多权重搬过来只用一次。用全注意力的模型还要翻阅前面的 KV 笔记。服务端把许多人的请求凑成一批，就能让同一份权重多派几次用场。所以单人看着流畅和一台机器每秒能服务多少人，得分开测。
             </p>
           </div>
         </details>
@@ -1351,36 +1351,33 @@
           第四节 · 2025–2026 推理加速与思考挡位
         </p>
         <h2 class="ch1-serif text-2xl sm:text-3xl font-bold text-[#1C1917] mb-4">
-          让吐字快 3 倍的魔术：投机解码与思考挡位选型
+          投机解码与思考挡位
         </h2>
         <p class="text-[17px] leading-[1.85] text-[#3F3B36] mb-4">
-          上一节我们看到了一个有点反直觉的物理事实：在手写答案（Decode）阶段，GPU 算力核心其实 85% 的时间都在闲着，全卡在显存搬运上。换句话说，<strong>把整套模型参数从显存搬进核心跑一趟，算 1 个 Token 和同时并行核对 4–5 个 Token 花的时间几乎一模一样！</strong>
+          一张显卡只给你一个人改稿时，模型每搬一趟权重，只定下来一个词。其实趁着这趟搬运，显卡还有余力同时核对好几个位置。
         </p>
         <p class="text-[17px] leading-[1.85] text-[#3F3B36] mb-5">
-          工程师正是顺着这条物理缝隙，发明了把吐字速度直接拉快 2–3 倍的 <span class="term" data-term="speculative_decoding" data-tip="投机解码：用一个小而快的草稿模型一口气猜出后面几个 Token，再由旗舰大模型一次性并行批改验证，在不损失任何输出质量的前提下把生成速度提快 2–3 倍。">投机解码（Speculative Decoding）</span>：
+          你让 Claude “只改错别字，原来的措辞都别动”，改稿里绝大部分字在原文里就能找到。把原文中可能用到的一截先抄下来，让模型一趟核对好几个字，就是 <span class="term" data-term="speculative_decoding">投机解码（Speculative Decoding）</span>。
         </p>
 
         <div class="analogy-box rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] border-l-4 border-l-[#0F766E] px-5 py-4 text-[15px] leading-[1.85] text-[#44403C]">
           <strong class="text-[#0F766E]">生活类比：实习生飞快起草 + 老专家一眼批改。</strong>
-          别让昂贵的大模型（老专家）亲自一笔一划慢慢写，而是先让一个体积极小、速度飞快的<strong>草稿模型（实习生）</strong>一口气飞快猜出后面 4 个 Token；然后把这 4 个草稿一次性递给老专家并行核对——
-          如果全猜对了，老专家顺手盖章全收、再白送第 5 个 Token，1 趟跑出 5 个字！哪怕第 3 个猜错了，前 2 个照单全收、第 3 个当场改成老专家的正确答案。<strong>数学上严格证明：最终输出的答案分布与纯老专家一字一字手写 100% 等价，质量零打折！</strong>
+          实习生先起草 4 个词，老专家把这 4 个位置一起批。前两个词合适，第 3 个词改了，第 4 个哪怕看着没错也得放下。它是顺着批改前的第 3 个词写出来的。要是 4 个都合适，老专家这一趟还能顺手往下写第 5 个。
         </div>
       </div>
 
       <!-- Interactive Mini-Lab (实验 1.4) -->
       <figure class="lab-panel rounded-2xl bg-[#FFFFFF] border border-[#E6E0D5] p-6 sm:p-8 shadow-sm mb-10">
         <div class="try-this mb-6 text-[14.5px] leading-[1.75]">
-          <strong>动手试一试（实验 1.4）：</strong>
-          ① 连续点击「推进 1 轮专家前向」（或点「自动播放」），看上方「传统逐字解码」每轮只能挪 1 格，而下方「投机解码」靠实习生起草 4 格 + 专家并行核对如何大步跃进；
-          ② 切换「草稿命中率（50% / 75% / 90%）」，亲眼观察为什么代码补全、JSON 改写这类规律性强的任务最容易飙出 3× 加速！
+          下面这张退款工单，照「偶尔要改」这份草稿，实习生把优先级填成了「P2」，老专家改成「P1」。下一趟又把「24 小时」改成了「2 小时」。<strong>两趟下来，批过的稿子已经定了 8 格</strong>，老专家自己从头写，才刚写完「优先级」。
         </div>
 
         <!-- Quiet Controls Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-[#E6E0D5]">
           <div class="flex flex-wrap items-center gap-1.5" id="spec-rate-tabs">
-            <button type="button" class="ch1-tab" data-spec-rate="50">命中率 50%（创意写作）</button>
-            <button type="button" class="ch1-tab is-active" data-spec-rate="75">命中率 75%（常规问答）</button>
-            <button type="button" class="ch1-tab" data-spec-rate="90">命中率 90%（代码/改写）</button>
+            <button type="button" class="ch1-tab" data-spec-rate="50">常常要改</button>
+            <button type="button" class="ch1-tab is-active" data-spec-rate="75">偶尔要改</button>
+            <button type="button" class="ch1-tab" data-spec-rate="90">几乎全对</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-spec-step" class="ch1-btn-primary text-xs py-1.5 px-3">
@@ -1416,11 +1413,11 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span>
                 <span class="text-xs font-bold text-[#1C1917]">路线 B · 投机解码（小模型起草 K=4 → 专家 1 趟并行批改）</span>
               </div>
-              <span id="spec-opt-progress" class="text-xs ch1-mono text-[#0F766E] font-semibold">已耗 2 轮专家前向 · 产出 6 / 16 Token</span>
+              <span id="spec-opt-progress" class="text-xs ch1-mono text-[#0F766E] font-semibold">已耗 2 轮专家前向 · 产出 8 / 16 Token</span>
             </div>
             <div id="spec-opt-track" class="flex flex-wrap gap-1.5 mb-3"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#E6E0D5] text-xs">
-              <span id="spec-round-log" class="text-[#44403C]">第 2 轮：实习生猜对 2/4 格，第 3 格被专家当场纠正，单轮推进 +3 Token！</span>
+              <span id="spec-round-log" class="text-[#44403C]">第 2 轮 · 收下前 3 格，把「24小时」改成「2小时」。这一趟定下 4 格。</span>
               <div class="flex flex-wrap items-center gap-3 text-[11px] text-[#57534E]">
                 <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#0F766E] inline-block"></i>✓ 采纳草稿</span>
                 <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#C2410C] inline-block"></i>✗→✓ 专家纠正</span>
@@ -1433,50 +1430,62 @@
         <!-- 3 Crisp Speedup Readouts -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] px-4 py-3">
-            <div class="text-xs text-[#78716C]">预估实际提速比（含草稿开销）</div>
-            <div id="spec-kpi-speedup" class="text-xl font-bold ch1-mono text-[#0F766E] mt-0.5">2.5×</div>
-            <div class="text-[11px] text-[#78716C] mt-0.5">输出质量 100% 无损等价</div>
+            <div class="text-xs text-[#78716C]">成稿里沿用的草稿</div>
+            <div id="spec-kpi-accepted" class="text-xl font-bold ch1-mono text-[#0F766E] mt-0.5">11 / 16 格</div>
+            <div class="text-[11px] text-[#78716C] mt-0.5">其余由老专家改写或续写</div>
           </div>
           <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] px-4 py-3">
             <div class="text-xs text-[#78716C]">完成全部 16 Token 所需专家前向</div>
             <div id="spec-kpi-passes" class="text-xl font-bold ch1-mono text-[#1D4ED8] mt-0.5">5 轮 vs 16 轮</div>
-            <div class="text-[11px] text-[#78716C] mt-0.5">省掉 69% 的显存全量搬运</div>
+            <div class="text-[11px] text-[#78716C] mt-0.5">左边是批稿，右边是逐字写</div>
           </div>
           <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] px-4 py-3">
             <div class="text-xs text-[#78716C]">每轮专家前向平均推进</div>
-            <div id="spec-kpi-avg" class="text-xl font-bold ch1-mono text-[#B45309] mt-0.5">3.0 Token / 轮</div>
+            <div id="spec-kpi-avg" class="text-xl font-bold ch1-mono text-[#B45309] mt-0.5">3.2 Token / 轮</div>
             <div class="text-[11px] text-[#78716C] mt-0.5">最差情况也保底 +1 Token</div>
           </div>
         </div>
 
         <figcaption class="ch1-figure-cap mt-6 pt-4 border-t border-[#E6E0D5]">
           <strong>图 1.4 · 投机解码（Speculative Decoding）步进模拟器。</strong>
-          把原本必须串行执行 16 趟的显存搬运，压缩成 4–6 趟并行批改；2025 年后的工业引擎（vLLM / SGLang / EAGLE-3）甚至直接在主模型末端挂载轻量预测头，连单独部署草稿模型都省了。
+          为看清批改顺序，把回复简写成 16 格，每格算一个 Token。三组草稿都是预设的。<span id="spec-budget-note">按普通解码每格 12 毫秒算，逐字写完要 192 毫秒。起草加批改平均每轮用时低于 38.4 毫秒，才省时间。</span>
         </figcaption>
       </figure>
 
       <div class="max-w-3xl mb-14">
+        <p id="mtp-example" data-glossary-target class="text-[17px] leading-[1.85] text-[#3F3B36] mb-4">
+          这个“实习生”也可以是大模型自己的一部分。<a class="source-ref" href="https://github.com/deepseek-ai/DeepSeek-V3/blob/9b4e9788e4a3a731f7567338ed15d3ec549ce03b/README.md" target="_blank" rel="noopener noreferrer">DeepSeek-V3</a> 训练时，除了练习预测下一个词，还让一个附加模块接着往后猜。这叫<span class="term" data-term="mtp">多 Token 预测（MTP）</span>。用它来<a class="source-ref" href="https://github.com/vllm-project/vllm/blob/fd2d787a09a06e20ca91f8bde53df750c022c33b/docs/features/speculative_decoding/mtp.md" target="_blank" rel="noopener noreferrer">起草</a>，就省去了单独再养一套小模型的麻烦。草稿照样得批过才算数。
+        </p>
+        <p class="text-[17px] leading-[1.85] text-[#3F3B36] mb-5">
+          一台服务器同时给几十个人改稿，原先那点空余算力也有人用了。每人多起草 4 个词，几十份稿子就多了上百个位置要批。<a class="source-ref" href="https://github.com/vllm-project/vllm/blob/fd2d787a09a06e20ca91f8bde53df750c022c33b/docs/features/speculative_decoding/dynamic_speculative_decoding.md" target="_blank" rel="noopener noreferrer">vLLM 可以按批次大小调节草稿长度</a>，人多时少猜几个，人少时再多猜几个。上线前拿同一批请求，分别在闲时和忙时测每个字要等多久，才知道这笔账划不划算。
+        </p>
         <details class="deep-dive">
-          <summary><span>进阶深潜：投机解码怎么在数学上保证「温度大于 0 时也 100% 无损」？以及 EAGLE / Medusa 自投机演进</span></summary>
+          <summary><span>进阶深潜 · 拒绝采样怎样保留大模型的输出分布</span></summary>
           <div class="pt-4 space-y-3 text-[15px] leading-[1.8] text-[#44403C]">
             <p>
-              <strong>① 数学无损的关键——修改版拒绝采样（Speculative Rejection Sampling）：</strong>
-              对于小模型猜出的 Token $x$，设小模型概率为 $q(x)$、大模型算出的真实概率为 $p(x)$。若 $p(x) \ge q(x)$ 则直接 100% 采纳；若 $p(x) &lt; q(x)$，则以概率 $p(x)/q(x)$ 采纳，一旦拒绝，就从残差分布 $\max(0, p - q)$ 归一化后重抽一个 Token。严格推导可证明：无论温度多高，最终得到的概率分布与纯大模型一模一样！
+              <strong>① 工单上只填 P1 或 P2。</strong>
+              小模型有 80% 的概率写 P2，大模型只有 20%。如果小模型写了 P2，就只收下其中的四分之一。这样最后留下的 P2 正好占 80% × ¼ = 20%。小模型直接写的 P1 全收，拒掉的 P2 在这道二选一里都改成 P1，合起来正好 80%。
             </p>
             <p>
-              <strong>② 工业界最新演进（2025–2026）：</strong>早期需要额外维护一个小草稿模型（如 70B 配 8B），运维麻烦。如今主流推理框架（vLLM / TensorRT-LLM / SGLang）广泛采用 <strong>EAGLE / MTP（Multi-Token Prediction）</strong> 路线——在主模型训练时就原生学会预测未来多个隐藏特征，几乎零额外显存开销即可获得 2–3× 吐字加速。
+              <strong>② 候选词再多，算法也一样。</strong> 小模型按 $q$ 起草，大模型在同样的上文下给出目标分布 $p$。对草稿词 $x$，按 $\min(1,p(x)/q(x))$ 的概率采纳。拒绝时，把每个词还欠的那部分概率 $\max(0,p-q)$ 归一化，从里面重抽一个。这样保留了目标分布，重新抽一次仍可能写出不同的句子。
             </p>
           </div>
         </details>
       </div>
 
       <!-- Actionable Reasoning Effort Selection Guide -->
-      <div class="max-w-3xl mb-6">
+      <div id="effort-example" data-glossary-target class="max-w-3xl mb-6">
         <h3 class="ch1-serif text-xl font-bold text-[#1C1917] mb-3">
-          2025–2026 必懂新旋钮：推理模型的 <span class="term" data-term="reasoning_effort" data-tip="思考挡位（Reasoning Effort）：控制现代推理模型在正式回答前，花多少隐式思考 Token 打草稿。挡位越高越擅长复杂推理，但首字延迟和输出账单也会成倍上升。"><code>reasoning_effort</code>（思考挡位）</span> 选型指南
+          给客服工单选个合适的<span class="term" data-term="reasoning_effort">思考挡位</span>
         </h3>
-        <p class="text-[16px] leading-[1.85] text-[#3F3B36] mb-5">
-          除了底层加速，2025–2026 年大模型还有一项颠覆性变化：新一代推理模型（例如本课实验台可选的旗舰模型 <code>gpt-6.2-sol</code>、OpenAI o 系列、DeepSeek-R1、Claude Extended Thinking）会在吐出正式答案前，先在后台写一段「隐式草稿纸思考 Token（Reasoning Tokens）」。<strong>注意：这些草稿虽然不一定全展示给用户，但照样按昂贵的输出价格计费，且会显著拉长等待时间！</strong>选对挡位，往往比到处抠 Prompt 更省钱：
+        <p class="text-[16px] leading-[1.85] text-[#3F3B36] mb-4">
+          刚才实习生起的草稿，批对的字就留在了答复里。推理模型还有另一种“草稿纸”。客服只要它给工单填个优先级，屏幕上最后只见一小行 JSON。模型为判断这张工单有多急，可能已经在草稿纸上演算了好一阵。
+        </p>
+        <p class="text-[16px] leading-[1.85] text-[#3F3B36] mb-4">
+          翻看 OpenAI 的 Chat Completions 账单就能看出差别。假定这次只生成了两样东西，答复 10 个 Token，推理用了 240 个。对照<a class="source-ref" href="https://github.com/openai/openai-python/blob/3b72e6a13e23e746405fd3fe0b30746cda2c5532/src/openai/types/completion_usage.py#L22" target="_blank" rel="noopener noreferrer">用量明细</a>，<code>completion_tokens</code> 一栏是 <strong>250</strong>，里面的 <code>reasoning_tokens</code> 是 240。<strong>这 240 个已经算过了。</strong>后面的代码把 <code>max_completion_tokens</code> 设成 512，两样也得合起来用这 512 个名额。
+        </p>
+        <p class="text-[16px] leading-[1.85] text-[#3F3B36]">
+          <a class="source-ref" href="https://github.com/openai/openai-python/blob/3b72e6a13e23e746405fd3fe0b30746cda2c5532/src/openai/types/chat/completion_create_params.py#L312" target="_blank" rel="noopener noreferrer"><code>reasoning_effort</code></a> 调的是模型肯在这件事上花多少工夫。上面那 240 个 Token 是这道题的假设用量，换张工单就会变。各个模型和接口能选的挡位也不同。挑挡位时，把客服已经办完、有结果可对照的工单分成几摞来试，差别就看得出来了。
         </p>
       </div>
 
@@ -1485,36 +1494,36 @@
           <table class="w-full text-left border-collapse text-[14px]">
             <thead>
               <tr class="bg-[#FAF8F4] border-b border-[#E6E0D5] text-xs ch1-mono text-[#57534E]">
-                <th class="py-3.5 px-4 font-semibold">思考挡位</th>
-                <th class="py-3.5 px-4 font-semibold">隐式思考开销</th>
-                <th class="py-3.5 px-4 font-semibold">最适合的真实任务</th>
-                <th class="py-3.5 px-4 font-semibold">千万别用错的场景</th>
+                <th class="py-3.5 px-4 font-semibold">从这挡试起</th>
+                <th class="py-3.5 px-4 font-semibold">手头的工单</th>
+                <th class="py-3.5 px-4 font-semibold">拿什么核对</th>
+                <th class="py-3.5 px-4 font-semibold">换一挡再看</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#EDE8DF] text-[#3F3B36]">
               <tr>
-                <td class="py-3.5 px-4 ch1-mono font-bold text-[#0F766E]">none / 关闭</td>
-                <td class="py-3.5 px-4 ch1-mono text-xs">0 Token · 最快 TTFT</td>
-                <td class="py-3.5 px-4">简单情绪分类、字段提取、翻译、严格低延迟 JSON 接口、配合自定义温度与高频工具调用。</td>
-                <td class="py-3.5 px-4 text-[#78716C]">复杂多步骤数学核算、跨文件代码架构排障。</td>
+                <td class="py-3.5 px-4 ch1-mono font-bold text-[#0F766E]">none</td>
+                <td class="py-3.5 px-4">原样抄出订单号。</td>
+                <td class="py-3.5 px-4">和原文逐位比，开头的 0 也算。</td>
+                <td class="py-3.5 px-4 text-[#57534E]">比较抄错的号码有几个，首字多等了多久。</td>
               </tr>
               <tr class="bg-[#FAF8F4]/50">
                 <td class="py-3.5 px-4 ch1-mono font-bold text-[#1D4ED8]">low</td>
-                <td class="py-3.5 px-4 ch1-mono text-xs">~100–400 Token</td>
-                <td class="py-3.5 px-4">常规业务问答、带 2–3 条边界条件的规则判断、中等难度 SQL 生成。</td>
-                <td class="py-3.5 px-4 text-[#78716C]">超高并发的实时语音对话或毫秒级自动补全。</td>
+                <td class="py-3.5 px-4">按一条时限规则标优先级。</td>
+                <td class="py-3.5 px-4">单列刚好到期的工单，核对有没有误判。</td>
+                <td class="py-3.5 px-4 text-[#57534E]">普通单和临界单分开算，别只看平均分。</td>
               </tr>
               <tr>
                 <td class="py-3.5 px-4 ch1-mono font-bold text-[#B45309]">medium</td>
-                <td class="py-3.5 px-4 ch1-mono text-xs">~500–2,000 Token</td>
-                <td class="py-3.5 px-4">多文档交叉核对、复杂业务方案起草、日常 Bug 定位与单元测试修复（线上主力默认挡）。</td>
-                <td class="py-3.5 px-4 text-[#78716C]">只需 3 个词就能答完的简单工单打标（白花 3–5× 延迟与费用）。</td>
+                <td class="py-3.5 px-4">同一张工单里又有换货，又有运费退款。</td>
+                <td class="py-3.5 px-4">两件事各按哪条规定办，哪一步要审批。</td>
+                <td class="py-3.5 px-4 text-[#57534E]">把漏办的事和越权办的事分开记。</td>
               </tr>
               <tr class="bg-[#FAF8F4]/50">
-                <td class="py-3.5 px-4 ch1-mono font-bold text-[#6D28D9]">high</td>
-                <td class="py-3.5 px-4 ch1-mono text-xs">~2,000–16,000+ Token</td>
-                <td class="py-3.5 px-4">深层系统架构设计、疑难并发故障根因分析、合同法律条款漏洞审计、科研/算法攻坚。</td>
-                <td class="py-3.5 px-4 text-[#C2410C]">简单分类或前端同步阻塞接口（用户会干等 15–40 秒，账单暴涨 5–10×！）。</td>
+                <td class="py-3.5 px-4 ch1-mono font-bold text-[#C2410C]">high</td>
+                <td class="py-3.5 px-4">对照多次扣款记录，查出哪笔钱扣重了。</td>
+                <td class="py-3.5 px-4">按流水号核对，分清重复通知和重复扣款。</td>
+                <td class="py-3.5 px-4 text-[#57534E]">和低一挡跑同一批，算每多查对一笔要多花多少钱。</td>
               </tr>
             </tbody>
           </table>
@@ -1725,10 +1734,10 @@
         <div class="rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] px-5 py-4 text-[14.5px] leading-[1.8] text-[#44403C]">
           <strong class="block text-[#1C1917] mb-2">非科班 30 秒看懂下面这段通用 OpenAI 协议代码：</strong>
           <ol class="list-decimal pl-5 space-y-1.5">
-            <li><strong>先装安全带（第 5–9 行）</strong>：用行业通用的 <code>OpenAI</code> 客户端规定最多等 30 秒、限流自动重试 3 次——只需换一行 <code>base_url</code> 就能无缝切换 DeepSeek、通义千问或自建 vLLM。</li>
-            <li><strong>把固定规则置顶吃自动缓存（第 12–15 行）</strong>：把不变的岗位说明书钉在 <code>messages</code> 第 1 条，OpenAI / DeepSeek / vLLM 会自动缓存稳定前缀，立省最高 90% 输入费（Anthropic 协议则用 <code>cache_control</code> 手动标断点）。</li>
-            <li><strong>套上 JSON 镂空模具 + 开启流式（第 36–54 行）</strong>：把历史对话和本轮新话打包重寄，边收 <code>delta.content</code> 碎片边记下首字延迟（TTFT）。</li>
-            <li><strong>最后验收防截断（第 57–58 行）</strong>：在交给程序解析前，务必确认结束原因是正常说完（<code>finish_reason == "stop"</code>），而不是撞上限被拦腰截断（<code>"length"</code>）！</li>
+            <li><strong>先装安全带</strong>。给 <code>OpenAI</code> 客户端设好超时和重试次数。接别家的兼容服务，除了换地址和模型名，还要核对它支持的参数，尤其是流式返回和严格模式。</li>
+            <li><strong>把固定规则放在开头</strong>：把不变的岗位说明书钉在 <code>messages</code> 第 1 条，时间和当次问题放在后面。是否达到缓存门槛、命中了多长一段，要看服务端返回的用量明细。</li>
+            <li><strong>套上 JSON 镂空模具，开启流式</strong>：把历史对话和本轮新话打包重寄，边收 <code>delta.content</code> 碎片边记下首字延迟（TTFT）。</li>
+            <li><strong>最后收表</strong>。等回复正常结束，把碎片拼起来再读。遇到拒答、空内容或半路截断，工单要留给人看，别拿半张表去分派。</li>
           </ol>
         </div>
       </div>
@@ -1744,15 +1753,15 @@
         <pre class="p-5 text-[13px] ch1-mono leading-[1.78] overflow-x-auto text-[#1C1917] bg-[#FAF8F4]"><code><span class="syn-kw">import</span> json, time                          <span class="syn-cm"># 引入两个工具箱：解析 JSON 表格、给耗时掐秒表</span>
 <span class="syn-kw">from</span> openai <span class="syn-kw">import</span> <span class="syn-ty">OpenAI</span>                  <span class="syn-cm"># 行业通用 OpenAI SDK（与本课 gpt-6-luna 实验台同协议）</span>
 
-<span class="syn-cm"># 【步骤 1】建一个带安全带的连接器：最多等 30 秒，遇到限流自动歇会儿重发 3 次</span>
-<span class="syn-cm"># 换一行 base_url="https://..." 即可直连 DeepSeek / 通义千问 / Kimi / vLLM 等所有兼容模型</span>
+<span class="syn-cm"># 【步骤 1】建一个带安全带的连接器：每次请求设置 30 秒超时，限流等可重试错误最多重试 3 次</span>
+<span class="syn-cm"># 示例按 Chat Completions 接口写，其他兼容服务按需传入 base_url</span>
 client = <span class="syn-ty">OpenAI</span>(
     timeout=<span class="syn-num">30.0</span>,
     max_retries=<span class="syn-num">3</span>,
 )
 
 <span class="syn-cm"># 【步骤 2】把固定不变的岗位说明书钉在最前面（严禁放秒级时间！）</span>
-<span class="syn-cm"># 注：OpenAI / DeepSeek / vLLM 会自动缓存稳定前缀；Anthropic 则通过显式 cache_control 标记断点</span>
+<span class="syn-cm"># 有的服务自动匹配前缀，有的允许指定断点。下面这句很短，单独用它未必达到缓存门槛</span>
 STATIC_SYSTEM_PROMPT = (
     <span class="syn-str">"你是客服工单分诊助手。阅读用户反馈，严格按给定格式输出分类与建议。"</span>
 )
@@ -1762,7 +1771,7 @@ TICKET_SCHEMA = {
     <span class="syn-str">"type"</span>: <span class="syn-str">"json_schema"</span>,
     <span class="syn-str">"json_schema"</span>: {
         <span class="syn-str">"name"</span>: <span class="syn-str">"ticket_triage"</span>,
-        <span class="syn-str">"strict"</span>: <span class="syn-kw">True</span>,                    <span class="syn-cm"># 开启严格受限解码模具，保证格式 100% 合法</span>
+        <span class="syn-str">"strict"</span>: <span class="syn-kw">True</span>,                    <span class="syn-cm"># 严格模式，按下面的格式填表</span>
         <span class="syn-str">"schema"</span>: {
             <span class="syn-str">"type"</span>: <span class="syn-str">"object"</span>,
             <span class="syn-str">"properties"</span>: {
@@ -1793,7 +1802,7 @@ TICKET_SCHEMA = {
         max_completion_tokens=<span class="syn-num">512</span>,         <span class="syn-cm"># 给回复长度留足余量，防止半路截断</span>
         temperature=<span class="syn-num">0.0</span>,                   <span class="syn-cm"># 分类任务追求稳定，把温度旋钮拧到最低</span>
         messages=messages,
-        response_format=TICKET_SCHEMA,     <span class="syn-cm"># 套上受限解码模具，保证 JSON 合法</span>
+        response_format=TICKET_SCHEMA,     <span class="syn-cm"># 约定完整回复的 JSON 格式</span>
         stream=<span class="syn-kw">True</span>,                       <span class="syn-cm"># 开启 SSE 流式通道：每写一小块立刻送过来</span>
         stream_options={<span class="syn-str">"include_usage"</span>: <span class="syn-kw">True</span>},  <span class="syn-cm"># 让最后一帧顺带汇报 Token 账单与缓存命中数</span>
     )
@@ -1806,6 +1815,8 @@ TICKET_SCHEMA = {
         choice = chunk.choices[<span class="syn-num">0</span>]
         <span class="syn-kw">if</span> choice.finish_reason:
             finish_reason = choice.finish_reason
+        <span class="syn-kw">if</span> choice.delta.refusal:
+            <span class="syn-kw">raise</span> <span class="syn-ty">RuntimeError</span>(<span class="syn-str">"本次拒答，工单转人工"</span>)
         <span class="syn-kw">if</span> choice.delta.content:
             <span class="syn-kw">if</span> ttft_ms <span class="syn-kw">is None</span>:
                 ttft_ms = (time.<span class="syn-fn">perf_counter</span>() - t0) * <span class="syn-num">1000</span>  <span class="syn-cm"># 记下第一个字到达的毫秒数</span>
@@ -1815,9 +1826,15 @@ TICKET_SCHEMA = {
     <span class="syn-kw">if</span> finish_reason != <span class="syn-str">"stop"</span>:
         <span class="syn-kw">raise</span> <span class="syn-ty">RuntimeError</span>(<span class="syn-str">f"回复半路中断，原因: {finish_reason}"</span>)
 
+    <span class="syn-kw">if not</span> chunks:
+        <span class="syn-kw">raise</span> <span class="syn-ty">RuntimeError</span>(<span class="syn-str">"没收到表格，工单转人工"</span>)
     details = <span class="syn-fn">getattr</span>(usage, <span class="syn-str">"prompt_tokens_details"</span>, <span class="syn-kw">None</span>)
-    cached = <span class="syn-fn">getattr</span>(details, <span class="syn-str">"cached_tokens"</span>, <span class="syn-num">0</span>)
-    <span class="syn-fn">print</span>(<span class="syn-str">f"首字延迟 TTFT={ttft_ms:.0f}ms | 自动前缀缓存命中={cached} Token"</span>)
+    cached = <span class="syn-fn">getattr</span>(details, <span class="syn-str">"cached_tokens"</span>, <span class="syn-kw">None</span>)
+    <span class="syn-fn">print</span>(<span class="syn-str">f"首字延迟 TTFT={ttft_ms:.0f}ms | 缓存命中 Token 数={cached if cached is not None else '未上报'}"</span>)
+    output = <span class="syn-fn">getattr</span>(usage, <span class="syn-str">"completion_tokens_details"</span>, <span class="syn-kw">None</span>)
+    reasoning = <span class="syn-fn">getattr</span>(output, <span class="syn-str">"reasoning_tokens"</span>, <span class="syn-kw">None</span>)
+    <span class="syn-kw">if</span> reasoning <span class="syn-kw">is not None</span>:
+        <span class="syn-fn">print</span>(<span class="syn-str">f"生成 {usage.completion_tokens} 个 Token，其中推理用了 {reasoning} 个"</span>)
     <span class="syn-kw">return</span> json.<span class="syn-fn">loads</span>(<span class="syn-str">""</span>.<span class="syn-fn">join</span>(chunks))     <span class="syn-cm"># 把篮子里的字拼成完整字符串，转成结构化数据</span></code></pre>
       </div>
 
@@ -1867,7 +1884,7 @@ TICKET_SCHEMA = {
             书签缓存要求「从第 1 个字开始逐字完全一致」。只要开头放了每秒都在变的秒级时间或随机请求号，第 1 个字就对不上，后面几千字笔记全部白算。
           </p>
           <p class="text-xs text-[#0F766E] font-medium">
-            <strong>正确做法：</strong>永远把「固定规则 + 稳定资料」放前面打缓存书签，把动态时间和用户提问放在最后面。
+            <strong>正确做法：</strong>把固定规则和稳定资料放前面，动态时间和用户提问放后面。再看服务返回的用量明细，确认省下了多少重复阅读。
           </p>
         </div>
 
@@ -1960,7 +1977,7 @@ PROVIDERS = [
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F766E] mb-1">高分工程回答</h4>
                 <p>
                   <strong>① 成本算账：</strong>设系统提示占 $S$，每轮新问占 $Q$，一问一答净增 $\Delta$。全量重寄且不截断时，前 $N$ 轮累计输入量为 $N(S+Q) + \frac{N(N-1)}{2}\Delta$，呈 $O(N^2)$ 增长。<br>
-                  <strong>② 四层治理手段：</strong>第一，开启 <strong>Prefix Prompt Caching</strong>（把静态规则与稳定历史前缀打断点，命中读取直降 90%）；第二，<strong>滑动窗口 + 滚动摘要</strong>（保留最近几轮原文，早期压缩为简明纪要）；第三，<strong>工具大结果外置</strong>（几万字查库结果落对象存储，消息里只留摘要与引用 ID）；第四，按任务难度做<strong>大小模型路由</strong>。
+                  <strong>② 四层治理手段：</strong>第一，开启 <strong>Prefix Prompt Caching</strong>（固定开头，记录命中的 Token 数和实际单价）；第二，<strong>滑动窗口 + 滚动摘要</strong>（保留最近几轮原文，早期压缩为简明纪要）；第三，<strong>工具大结果外置</strong>（几万字查库结果落对象存储，消息里只留摘要与引用 ID）；第四，按任务难度做<strong>大小模型路由</strong>。
                 </p>
               </div>
             </div>
@@ -2014,7 +2031,7 @@ PROVIDERS = [
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F766E] mb-1">高分工程回答</h4>
                 <p>
                   <strong>① 物理瓶颈：</strong>Prefill 一次性处理全部输入，属于高算术强度的矩阵乘矩阵（GEMM），受 GPU FLOPS 限制，主导 <strong>TTFT</strong>；Decode 每次只吐 1 个词（GEMV），却要反复从 HBM 搬运全部模型权重与 KV Cache，算力核心大量空等，受显存带宽限制，主导 <strong>TPOT</strong>。<br>
-                  <strong>② Prompt Caching 边界：</strong>它复用的是共享前缀的 <strong>KV 张量</strong>而非回答文本，因此能跳过前缀 Prefill，使 <strong>TTFT 提速 3–10 倍、前缀输入费省 90%</strong>；但 Decode 仍需扫描完整 KV Cache，故对 TPOT 基本无直接加速。
+                  <strong>② Prompt Caching 边界：</strong>它复用的是共享前缀的 <strong>KV 张量</strong>而非回答文本，能省掉相同前缀的 Prefill 计算。<strong>TTFT 通常会缩短</strong>，Decode 还得查阅笔记，TPOT 未必会变。
                 </p>
               </div>
             </div>
@@ -2025,13 +2042,13 @@ PROVIDERS = [
         <div class="interview-card">
           <button type="button" class="interview-trigger">
             <span class="interview-badge">进阶 · 结构化输出</span>
-            <span class="interview-q">4. Structured Outputs 如何在底层保证 100% 输出合法 JSON？有哪些工程局限？</span>
+            <span class="interview-q">4. Structured Outputs 如何约束 JSON 格式？还有哪些情况需要程序处理？</span>
             <span class="interview-chevron">▾</span>
           </button>
           <div class="interview-body">
             <div class="space-y-3 text-[15px] leading-[1.8]">
               <p class="rounded-lg bg-[#F3EFE7] px-4 py-2.5 text-[#1C1917]">
-                <strong>一句话人话本质：</strong>不是在提示词里苦苦哀求，而是给模型嘴巴套上文法状态机模具——每步挑词前，所有破坏 JSON 格式的词概率都被数学归零。
+                <strong>一句话人话本质：</strong>给模型一张印好格子的表。优先级一栏只收 P0、P1、P2，至于这张工单到底急不急，得另查。
               </p>
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">考察意图与常见误区</h4>
@@ -2040,8 +2057,8 @@ PROVIDERS = [
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F766E] mb-1">高分工程回答</h4>
                 <p>
-                  <strong>① 底层原理：</strong>服务端将 JSON Schema 预编译成有限状态机（FSM / CFG）与词表位掩码（如 XGrammar / Outlines）。每步采样前，把违背当前文法状态的 Token 的 Logit 强制置为 $-\infty$，Softmax 后概率严格为 0，零重试成本保证语法合法。<br>
-                  <strong>② 三大工程局限：</strong>第一，<strong>只保格式不保事实正确</strong>，强行直接吐枚举有时会压缩推理空间，工程上常在 Schema 首位增加 <code>reasoning</code> 栏位让模型先思考再给结论；第二，复杂 Schema 存在首次编译耗时和递归深度限制；第三，触达输出上限截断（<code>finish_reason == "length"</code>）仍会产出未闭合的残缺 JSON，必须校验 <code>finish_reason == "stop"</code>。
+                  <strong>① 底层原理：</strong>受限解码把支持的 JSON Schema 编成一套生成规则。简单枚举可以用有限状态机表示，有递归嵌套的结构则需要能记住括号层次的文法解析器。每一步只放行接上去还可能写完这张表的 Token。其余候选的 Logit 被设为 $-\infty$，经过 Softmax 后概率为 0。<br>
+                  <strong>② 三个容易漏的地方：</strong>先核对服务支持哪些 Schema 写法。再看这次请求是否被拒答，或因长度上限中断。最后，哪怕整张表都能解析，也得验证里面的事实。第 6 章里，阅卷官交回来的“原话”，程序还要在客服答复里逐字找一遍。
                 </p>
               </div>
             </div>
@@ -2052,13 +2069,13 @@ PROVIDERS = [
         <div class="interview-card">
           <button type="button" class="interview-trigger">
             <span class="interview-badge">2025–2026 前沿 · 加速与推理挡位</span>
-            <span class="interview-q">5. 投机解码（Speculative Decoding）为什么能在不降质量的前提下提速 2–3 倍？生产业务如何权衡 <code>reasoning_effort</code>（思考挡位）？</span>
+            <span class="interview-q">5. 投机解码（Speculative Decoding）为什么能一次写出几个词？什么情况下反而会变慢？生产业务如何权衡 <code>reasoning_effort</code>（思考挡位）？</span>
             <span class="interview-chevron">▾</span>
           </button>
           <div class="interview-body">
             <div class="space-y-3 text-[15px] leading-[1.8]">
               <p class="rounded-lg bg-[#F3EFE7] px-4 py-2.5 text-[#1C1917]">
-                <strong>一句话人话本质：</strong>投机解码利用「Decode 阶段算力大量闲置」的物理缝隙，让轻量草稿先猜 4–5 个 Token、大模型一趟并行批改，靠拒绝采样保证质量 100% 不打折；思考挡位则是花输出 Token 买准确率，必须按任务难度分流。
+                <strong>一句话人话本质：</strong>投机解码让大模型一次批几个词，批完能留下多少、每趟批多久，决定了有没有省下时间。思考挡位调的是模型肯花多少功夫推理，值得多花多少要拿业务题来测。
               </p>
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">考察意图与常见误区</h4>
@@ -2067,8 +2084,8 @@ PROVIDERS = [
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F766E] mb-1">高分工程回答</h4>
                 <p>
-                  <strong>① 投机解码原理与边界：</strong>Decode 是 Memory-Bandwidth-Bound，单趟显存搬运验证 $K$ 个 Token 的耗时几乎等于生成 1 个 Token。配合修正拒绝采样（$p(x) \ge q(x)$ 直接接受，否则以 $p/q$ 接受并从残差分布重采），数学上与纯目标模型输出分布严格一致。它在代码补全、JSON 改写、RAG 摘录等高可预测任务提速可达 2.5–3.2×，且 2025+ 引擎（EAGLE / MTP）无需维护独立草稿模型。<br>
-                  <strong>② 思考挡位分层路由：</strong>推理模型的隐式 Reasoning Tokens 既按输出价计费又拉长 TTFT。生产上按任务复杂度做路由：分类/结构化抽取/低延迟工具调度用 <code>none</code> 或轻模型（如 <code>gpt-6-luna</code>）；日常多步分析用 <code>low / medium</code>；仅对高价值代码排障、合同审计或离线批处理开启 <code>high</code>，并通过 Evals 验证提升是否覆盖延迟与成本。
+                  <strong>① 投机解码原理与边界：</strong>低并发时，显卡可能还有余力一次核对多个候选词。按修正拒绝采样保留目标分布，拒掉某个词也丢掉它后面的草稿。MTP 可以用模型自身的预测模块起草。工程上同时测每轮接纳的长度、每 Token 延迟和总体吞吐，高并发时多起草反而可能拖慢服务。<br>
+                  <strong>② 思考挡位分层路由：</strong>把模型、输入和评分规则固定下来，只换挡位。按工单种类分别看通过率、首字等待和每办成一单的费用。再把整套结果和原来的轻量模型比。模型和挡位一起换，就很难说清慢在哪里。
                 </p>
               </div>
             </div>
@@ -2179,7 +2196,7 @@ PROVIDERS = [
         <div class="quiz-block" data-quiz-id="ch1-q4">
           <div class="quiz-question">
             <span class="ch1-mono text-[#1D4ED8] mr-2">Q4.</span>
-            团队把一个简单的「客服情绪三分类（返回 10 Token JSON）」接口，从非思考轻模型盲目切换成了旗舰推理模型并开启 <code>reasoning_effort="high"</code>，结果接口平均耗时暴涨 5 倍、输出账单飙升 6 倍，但分类准确率几乎没变。最根本的原因与最佳修法是？
+            客服情绪三分类每次只回 10 个 Token 的 JSON。团队换了模型，又把 <code>reasoning_effort</code> 调到 <code>high</code>。耗时和账单都涨了，分类准确率几乎没变。怎样查清原因？
           </div>
           <div class="quiz-options">
             <button type="button" class="quiz-opt" data-correct="false">
@@ -2188,7 +2205,7 @@ PROVIDERS = [
             </button>
             <button type="button" class="quiz-opt" data-correct="true">
               <span class="ch1-mono font-bold text-[#1D4ED8] shrink-0">B.</span>
-              <span>简单分类不需要长草稿推理，<code>high</code> 挡位在后台生成了大量按输出价计费的隐式 Reasoning Tokens；应切回轻量模型或将思考挡位降为 <code>none</code>，把高思考预算留给复杂难题。</span>
+              <span>先核对两种模型的单价和实际用量，再让新模型用较低挡位跑同一批工单，比较准确率、等待时间和费用。</span>
             </button>
             <button type="button" class="quiz-opt" data-correct="false">
               <span class="ch1-mono font-bold text-[#1D4ED8] shrink-0">C.</span>
@@ -2200,7 +2217,7 @@ PROVIDERS = [
             </button>
           </div>
           <div class="quiz-feedback">
-            <strong>解析：</strong>新一代推理模型在 <code>high</code> 挡位下会产生数千个隐式思考 Token，不仅拖慢首字延迟，还按昂贵的输出单价计费！简单分类与抽取场景应果断关闭思考（<code>none</code>）或路由给轻量快模型（如 <code>gpt-6-luna</code>）。
+            <strong>解析：</strong>模型和挡位一起换了。即使答复都是 10 个 Token，模型的单价和推理用量也可能变。先查明细，再只换挡位，才能看出这批工单花在推理上的钱值不值。
           </div>
         </div>
       </div>
@@ -2286,7 +2303,7 @@ PROVIDERS = [
       {
         num: '图 1.1e',
         title: '流式逐字送达（SSE）与镂空模具（FSM）',
-        cap: '流式让用户不必苦等全文写完；文法模具在每步选词前直接拦截非法字符，保证格式 100% 合法。',
+        cap: '流式传输让已经写好的内容先到。模具管每一格准填什么，填得对不对还要另查。',
       },
     ];
 
@@ -2406,7 +2423,7 @@ PROVIDERS = [
       system: {
         title: 'role: "system" · 钉在清单首位的岗位说明书',
         body: '这是最高优先级的「入职培训手册」：在 OpenAI 通用协议里作为 messages 数组的第 1 条，用来规定顾问的角色、语气、禁忌和输出格式。',
-        tip: '<strong>省钱秘诀：</strong>因为这部分每轮都一样，放在首位还能自动命中「前缀缓存」，立省最高 90% 费用！',
+        tip: '<strong>省钱秘诀：</strong>这部分每轮都一样，放在开头更容易命中「前缀缓存」。',
       },
       history: {
         title: 'messages (前半段) · 被迫重寄的旧聊天记录',
@@ -3392,6 +3409,7 @@ PROVIDERS = [
       systemTokens: 6000,
       convTurns: 6,
       outputTokens: 300,
+      stampPosition: 'end',
       promptCaching: true,
       streaming: true,
     };
@@ -3415,18 +3433,22 @@ PROVIDERS = [
       const totalInput = sys + historyTok + newUserTok;
       const outTok = lab2State.outputTokens;
 
-      const cachedTok = lab2State.promptCaching ? sys + Math.floor(historyTok * 0.85) : 0;
+      // The first different token breaks the prefix, even if the rest matches.
+      const blockSize = 16;
+      const prefix = { start: 0, middle: sys, end: sys + historyTok }[lab2State.stampPosition];
+      const blocks = lab2State.promptCaching ? Math.floor(prefix / blockSize) : 0;
+      const cachedTok = blocks * blockSize;
+      const hit = cachedTok > 0;
       const freshInputTok = totalInput - cachedTok;
 
       const baseOverhead = 0.14;
-      const ttftCached = baseOverhead + freshInputTok / 6500 + cachedTok / 65000;
+      const ttft = baseOverhead + freshInputTok / 6500 + cachedTok / 65000;
       const ttftUncached = baseOverhead + totalInput / 6500;
-      const ttft = lab2State.promptCaching ? ttftCached : ttftUncached;
 
       const totalContextMid = totalInput + outTok * 0.5;
       const tpotMs = 13.5 + (totalContextMid / 1000) * 0.34;
       const tps = 1000 / tpotMs;
-      const decodeSec = (outTok * tpotMs) / 1000;
+      const decodeSec = (outTok - 1) * tpotMs / 1000; // TTFT includes the first token.
       const totalLatency = ttft + decodeSec;
 
       const costPerReq =
@@ -3445,20 +3467,27 @@ PROVIDERS = [
         cost1k, savingsPct, speedup,
       };
 
-      kvSim.prefillVisDur = lab2State.promptCaching
+      kvSim.prefillVisDur = hit
         ? Math.max(0.45, Math.min(1.1, 0.35 + freshInputTok / 7000))
         : Math.max(0.95, Math.min(2.5, 0.55 + totalInput / 6000));
       kvSim.decodeVisDur = Math.max(1.8, Math.min(4.4, 1.2 + outTok / 220));
 
       const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
       setTxt('kv-stat-ttft', `${ttft.toFixed(2)} s`);
-      setTxt('kv-stat-ttft-note', lab2State.promptCaching ? `书签缓存提速 ${speedup.toFixed(1)}x` : '未开缓存 · 整叠重读');
+      setTxt('kv-stat-ttft-note', hit ? `书签缓存提速 ${speedup.toFixed(1)}×` : lab2State.promptCaching ? '开头已变 · 整叠重读' : '未开缓存 · 整叠重读');
       setTxt('kv-stat-tpot', `${tpotMs.toFixed(1)} ms`);
       setTxt('kv-stat-tps', `约 ${tps.toFixed(1)} Token/秒`);
 
       const costEl = document.getElementById('kv-stat-cost');
       if (costEl) costEl.innerHTML = `<code class="ch1-price">$${cost1k.toFixed(2)}</code>`;
-      setTxt('kv-stat-savings', lab2State.promptCaching ? `比无缓存立省 ${savingsPct.toFixed(0)}%` : '无缓存全价基线');
+      setTxt('kv-stat-savings', hit ? `较无缓存省 ${savingsPct.toFixed(0)}%` : '全部输入按原价算');
+      const tail = prefix - cachedTok;
+      setTxt('kv-prefix-note', !lab2State.promptCaching
+        ? '书签已关。即使资料一字没动，这回也要从头读。'
+        : !prefix
+          ? '第一个 Token 就不同，后面的资料再熟悉，也得全部重读。'
+          : `前 ${prefix.toLocaleString()} 个 Token 相同，能复用 ${blocks} 个整块。` +
+            (tail ? `余下 ${tail} 个跟后文一起读。` : '从时间戳开始重读。'));
 
       setTxt(
         'kv-stat-stream-note',
@@ -3584,18 +3613,18 @@ PROVIDERS = [
       ctx.fillStyle = '#1C1917';
       ctx.fillText('显存阅读笔记架 (KV Cache)', pad + 12, midTop + 20);
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.fillStyle = lab2State.promptCaching ? '#6D28D9' : '#1D4ED8';
+      ctx.fillStyle = m.cachedTok ? '#6D28D9' : '#1D4ED8';
       ctx.textAlign = 'right';
-      ctx.fillText(lab2State.promptCaching ? '书签命中 · 省 90%' : '未开缓存 · 全量重读', pad + kvBoxW - 12, midTop + 20);
+      ctx.fillText(m.cachedTok ? '书签命中' : lab2State.promptCaching ? '前缀不同' : '未开缓存', pad + kvBoxW - 12, midTop + 20);
       ctx.textAlign = 'left';
 
       const cols = 14;
       const rows = 4;
       const totalSlots = cols * rows;
       const grandTokens = m.totalInput + m.outTok;
-      const cachedSlots = Math.round((m.cachedTok / grandTokens) * totalSlots);
-      const freshSlots = Math.max(2, Math.round((m.freshInputTok / grandTokens) * totalSlots));
-      const maxDecodeSlots = Math.max(3, totalSlots - cachedSlots - freshSlots);
+      const maxDecodeSlots = Math.max(1, Math.round((m.outTok / grandTokens) * totalSlots));
+      const cachedSlots = Math.min(totalSlots - maxDecodeSlots - 1, Math.round((m.cachedTok / grandTokens) * totalSlots));
+      const freshSlots = totalSlots - cachedSlots - maxDecodeSlots;
       const curDecodeSlots = isPrefill ? 0 : Math.round((kvSim.generatedSteps / kvSim.totalDecodeVisSteps) * maxDecodeSlots);
 
       const gridPadX = 12;
@@ -3721,7 +3750,7 @@ PROVIDERS = [
         }
       }
 
-      const computeUtil = isPrefill ? (lab2State.promptCaching ? 0.64 : 0.94) : isDecode ? 0.14 : 0.05;
+      const computeUtil = isPrefill ? (m.cachedTok ? 0.64 : 0.94) : isDecode ? 0.14 : 0.05;
       const memBwUtil = isPrefill ? 0.36 : isDecode ? 0.96 : 0.05;
       const gaugeY1 = midTop + 112;
       const gaugeW = gpuW - 24;
@@ -3793,7 +3822,7 @@ PROVIDERS = [
 
       const pFillW = ttftPx * prefillProg;
       drawRoundRect(ctx, innerLeft, barY, Math.max(4, pFillW), barH, 4.5);
-      ctx.fillStyle = lab2State.promptCaching ? '#6D28D9' : '#1D4ED8';
+      ctx.fillStyle = m.cachedTok ? '#6D28D9' : '#1D4ED8';
       ctx.fill();
 
       if (!isPrefill) {
@@ -3850,6 +3879,9 @@ PROVIDERS = [
         .on('change', computeKVMetrics);
       pane.addInput(lab2State, 'outputTokens', { label: '回复长度', min: 50, max: 1000, step: 50 })
         .on('change', computeKVMetrics);
+      pane.addInput(lab2State, 'stampPosition', {
+        label: '时间戳位置', options: { '新问题前': 'end', '旧对话前': 'middle', '资料开头': 'start' },
+      }).on('change', replayKVSimulation);
       pane.addInput(lab2State, 'promptCaching', { label: '书签缓存' })
         .on('change', replayKVSimulation);
       pane.addInput(lab2State, 'streaming', { label: '流式吐字' })
@@ -3857,49 +3889,42 @@ PROVIDERS = [
 
       pane.addSeparator();
       pane.addButton({ title: '重播物理演示' }).on('click', replayKVSimulation);
-      pane.addButton({ title: '对比：开启书签缓存' }).on('click', () => {
-        lab2State.promptCaching = true;
-        pane.refresh();
-        replayKVSimulation();
-      });
-      pane.addButton({ title: '对比：关闭书签缓存' }).on('click', () => {
-        lab2State.promptCaching = false;
-        pane.refresh();
-        replayKVSimulation();
-      });
     }
 
     /* =========================================================================
      * SECTION 4 (V3): INTERACTIVE MINI-LAB 1.4 — SPECULATIVE DECODING SIMULATOR
      * ========================================================================= */
     const SPEC_TOKENS = [
-      '{', '"优先级"', ': ', '"P1"', ', ', '"建议"', ': ', '"2小时"',
-      '内', '专人', '回电', '并', '加急', '审核', '退款', '}'
+      '{', '"优先级"', ': ', '"P1"', ', ', '"建议"', ': ', '"2小时',
+      '内', '专人', '回电', '并', '加急', '审核', '退款"', '}'
     ];
 
+    // Each entry records the accepted prefix of one four-token draft.
+    // A rejected token or the target's bonus token completes the round.
     const SPEC_PROFILES = {
-      50: {
-        // Avg ~2.1 tokens / expert pass (~1.8x real wall-clock speedup after ~15% draft overhead)
-        accepts: [1, 1, 2, 1, 2, 1, 2, 1],
-        wrongGuesses: ['"类别"', '"P2"', '"24h"', '自动', '短信', '常规', '排队', '处理'],
-        speedup: '1.8×',
-        avgAdv: '2.1 Token / 轮',
-      },
-      75: {
-        // Round 1 corrects idx 3 ("P1" vs "P2"); Round 2 corrects idx 7 ("2小时" vs "24h")!
-        accepts: [3, 3, 4, 2, 3],
-        wrongGuesses: ['"P2"', '"24h"', '', '普通', '跟进'],
-        speedup: '2.6×',
-        avgAdv: '3.2 Token / 轮',
-      },
-      90: {
-        // Avg ~4.0 tokens / expert pass (~3.1x real speedup)
-        accepts: [4, 4, 3, 4],
-        wrongGuesses: ['', '', '常规', ''],
-        speedup: '3.1×',
-        avgAdv: '4.0 Token / 轮',
-      },
+      50: [1, 1, 2, 1, 2, 1, 2],
+      75: [3, 3, 2, 1, 2],
+      90: [4, 4, 3, 4],
     };
+    const SPEC_WRONG = [
+      '[', '"类别"', '=', '"P2"', '；', '"备注"', '=', '"24小时',
+      '后', '自动', '发信', '或', '常规', '办理', '退货"', ']',
+    ];
+
+    function specPlan(rate) {
+      const rounds = [];
+      let start = 0;
+      while (start < SPEC_TOKENS.length) {
+        const remaining = SPEC_TOKENS.length - start;
+        const accepted = Math.min(SPEC_PROFILES[rate][rounds.length], remaining);
+        const end = start + Math.min(remaining, accepted + 1);
+        const bonus = accepted === 4 && remaining > 4;
+        const correction = !bonus && accepted < remaining;
+        rounds.push({ start, end, accepted, bonus, correction });
+        start = end;
+      }
+      return rounds;
+    }
 
     const specSim = {
       rate: 75,
@@ -3910,22 +3935,8 @@ PROVIDERS = [
       lastAccepts: 0,
       lastWrong: '',
       lastHadBonus: false,
-      lastHadCorrection: false,
       autoTimer: null,
     };
-
-    function computeTotalPassesForRate(rate) {
-      const prof = SPEC_PROFILES[rate];
-      let pos = 0;
-      let rounds = 0;
-      while (pos < SPEC_TOKENS.length && rounds < 20) {
-        const acc = prof.accepts[rounds % prof.accepts.length];
-        const gain = acc >= 4 ? 5 : acc + 1;
-        pos += gain;
-        rounds += 1;
-      }
-      return rounds;
-    }
 
     function renderSpeculativeLab() {
       const stdTrack = document.getElementById('spec-std-track');
@@ -3933,13 +3944,14 @@ PROVIDERS = [
       const stdProg = document.getElementById('spec-std-progress');
       const optProg = document.getElementById('spec-opt-progress');
       const logEl = document.getElementById('spec-round-log');
-      const kpiSpeed = document.getElementById('spec-kpi-speedup');
+      const kpiAccepted = document.getElementById('spec-kpi-accepted');
       const kpiPasses = document.getElementById('spec-kpi-passes');
       const kpiAvg = document.getElementById('spec-kpi-avg');
       if (!stdTrack || !optTrack) return;
 
-      const prof = SPEC_PROFILES[specSim.rate];
-      const totalSpecPasses = computeTotalPassesForRate(specSim.rate);
+      const rounds = specPlan(specSim.rate);
+      const totalSpecPasses = rounds.length;
+      const total = SPEC_TOKENS.length;
 
       // Render Track A (Standard Decode: strictly +1 per round)
       stdTrack.innerHTML = SPEC_TOKENS.map((tok, i) => {
@@ -3975,27 +3987,32 @@ PROVIDERS = [
 
       if (stdProg) stdProg.textContent = `已耗 ${specSim.round} 轮专家前向 · 产出 ${specSim.stdCount} / ${SPEC_TOKENS.length} Token`;
       if (optProg) {
-        const doneTag = specSim.optCount >= SPEC_TOKENS.length ? '（已率先完工！）' : '';
-        optProg.textContent = `已耗 ${specSim.round} 轮专家前向 · 产出 ${specSim.optCount} / ${SPEC_TOKENS.length} Token${doneTag}`;
+        const doneTag = specSim.optCount >= SPEC_TOKENS.length ? '（已完成）' : '';
+        optProg.textContent = `已耗 ${Math.min(specSim.round, totalSpecPasses)} 轮专家前向 · 产出 ${specSim.optCount} / ${SPEC_TOKENS.length} Token${doneTag}`;
       }
 
       if (logEl) {
-        if (specSim.round === 0) {
-          logEl.textContent = '准备就绪：点击「推进 1 轮专家前向」对比两条路线在同一趟显存搬运里的推进速度。';
-        } else if (specSim.optCount >= SPEC_TOKENS.length && specSim.lastRoundStart >= SPEC_TOKENS.length) {
-          logEl.textContent = `投机解码仅用 ${totalSpecPasses} 轮专家前向就写完全部 16 Token，而传统解码此刻还在第 ${specSim.stdCount} 格慢慢挪步！`;
-        } else if (specSim.lastHadBonus) {
-          const gained = specSim.optCount - specSim.lastRoundStart;
-          logEl.textContent = `第 ${specSim.round} 轮：实习生 4 个草稿全部猜中！老专家 1 趟并行核对全盘采纳并白送 1 个，单轮直接推进 +${gained} Token！`;
+        const turn = rounds[specSim.round - 1];
+        if (!specSim.round) {
+          logEl.textContent = '下一轮，老专家可以自己写 1 格，也可以一起批 4 格草稿。';
+        } else if (!turn) {
+          logEl.textContent = `草稿在第 ${totalSpecPasses} 轮已经批完。逐字写到了第 ${specSim.stdCount} 格。`;
         } else {
-          const gained = specSim.optCount - specSim.lastRoundStart;
-          logEl.textContent = `第 ${specSim.round} 轮：实习生猜对前 ${specSim.lastAccepts}/4 格，第 ${specSim.lastAccepts + 1} 格被老专家当场无损纠正，单轮共推进 +${gained} Token！`;
+          const { start, end, accepted, bonus, correction } = turn;
+          const result = bonus ? '4 格都合适，老专家接着写了 1 格。'
+            : correction ? `收下前 ${accepted} 格，把「${SPEC_WRONG[end - 1].replaceAll('"', '')}」改成「${SPEC_TOKENS[end - 1].replaceAll('"', '')}」。`
+              : `余下 ${accepted} 格都合适，到结尾了。`;
+          logEl.textContent = `第 ${specSim.round} 轮 · ${result}这一趟定下 ${end - start} 格。`;
         }
       }
 
-      if (kpiSpeed) kpiSpeed.textContent = prof.speedup;
-      if (kpiPasses) kpiPasses.textContent = `${totalSpecPasses} 轮 vs ${SPEC_TOKENS.length} 轮`;
-      if (kpiAvg) kpiAvg.textContent = prof.avgAdv;
+      const accepted = rounds.reduce((sum, turn) => sum + turn.accepted, 0);
+      const baselineMs = total * 12;
+      if (kpiAccepted) kpiAccepted.textContent = `${accepted} / ${total} 格`;
+      if (kpiPasses) kpiPasses.textContent = `${totalSpecPasses} 轮 vs ${total} 轮`;
+      if (kpiAvg) kpiAvg.textContent = `${(total / totalSpecPasses).toFixed(1)} Token / 轮`;
+      document.getElementById('spec-budget-note').textContent =
+        `按普通解码每格 12 毫秒算，逐字写完要 ${baselineMs} 毫秒。分 ${totalSpecPasses} 轮批，起草加批改平均每轮用时低于 ${(baselineMs / totalSpecPasses).toFixed(1)} 毫秒，才省时间。`;
     }
 
     function stopSpecAuto() {
@@ -4011,29 +4028,14 @@ PROVIDERS = [
       if (specSim.optCount >= SPEC_TOKENS.length && specSim.stdCount >= SPEC_TOKENS.length) {
         resetSpeculative(false);
       }
-      const prof = SPEC_PROFILES[specSim.rate];
-      const roundIdx = specSim.round;
+      const turn = specPlan(specSim.rate)[specSim.round];
       specSim.round += 1;
       specSim.stdCount = Math.min(SPEC_TOKENS.length, specSim.round);
-
-      if (specSim.optCount < SPEC_TOKENS.length) {
-        specSim.lastRoundStart = specSim.optCount;
-        const acc = prof.accepts[roundIdx % prof.accepts.length];
-        const remaining = SPEC_TOKENS.length - specSim.optCount;
-        const effectiveAcc = Math.min(acc, remaining);
-        const isAll4 = acc >= 4 && remaining > 4;
-        const gain = isAll4 ? 5 : Math.min(remaining, effectiveAcc + 1);
-        specSim.lastAccepts = effectiveAcc;
-        specSim.lastHadBonus = isAll4;
-        specSim.lastHadCorrection = !isAll4 && effectiveAcc < gain;
-        specSim.lastWrong = prof.wrongGuesses[roundIdx % prof.wrongGuesses.length] || '';
-        specSim.optCount = Math.min(SPEC_TOKENS.length, specSim.optCount + gain);
-      } else {
-        specSim.lastRoundStart = SPEC_TOKENS.length;
-        specSim.lastAccepts = 0;
-        specSim.lastHadBonus = false;
-        specSim.lastHadCorrection = false;
-      }
+      specSim.lastRoundStart = turn ? turn.start : SPEC_TOKENS.length;
+      specSim.lastAccepts = turn ? turn.accepted : 0;
+      specSim.lastHadBonus = !!turn?.bonus;
+      specSim.lastWrong = turn?.correction ? SPEC_WRONG[turn.end - 1] : '';
+      if (turn) specSim.optCount = turn.end;
 
       renderSpeculativeLab();
 
@@ -4051,7 +4053,6 @@ PROVIDERS = [
       specSim.lastAccepts = 0;
       specSim.lastWrong = '';
       specSim.lastHadBonus = false;
-      specSim.lastHadCorrection = false;
       if (preloadTwoRounds) {
         stepSpeculative();
         stepSpeculative();

@@ -462,7 +462,8 @@ kbd {
   font-weight: 600;
 }
 
-main section[id] {
+main section[id],
+main [data-glossary-target] {
   scroll-margin-top: calc(var(--nav-height) + 1rem);
 }
 
@@ -975,6 +976,20 @@ details.deep-dive > div {
   background: #F4F8FF;
   border-color: #DBEAFE;
   border-left-color: var(--accent-cobalt);
+}
+
+/* Quiet references in the text and figure captions. */
+a.source-ref {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #9cabbf;
+  text-underline-offset: .21em;
+  text-decoration-thickness: 1px;
+}
+a.source-ref:hover,
+a.source-ref:focus-visible {
+  color: #1d4ed8;
+  text-decoration-color: currentColor;
 }
 
 /* ---------- Interactive Glossary Terms (.term) & Popover ---------- */

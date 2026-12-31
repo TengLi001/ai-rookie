@@ -75,6 +75,40 @@
     }
 
     /* Bridge prose paragraph between labs */
+    .voice-example {
+      padding: 1rem 1.25rem;
+      border: 1px solid #e6e0d5;
+      border-radius: 12px;
+      background: #fff;
+      color: #57534e;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .voice-example figcaption {
+      display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+      color: #1c1917; font-size: 15px; font-weight: 650;
+    }
+    .voice-example figcaption span { font-size: 12px; color: #78716c; font-weight: 400; }
+    .voice-strip { display: grid; grid-template-columns: 3em 1fr; align-items: center; row-gap: .4rem; margin: .95rem 0; }
+    .voice-lane {
+      height: 29px; position: relative; background-color: #faf8f4;
+      background-image: linear-gradient(90deg,#e6e0d5 1px,transparent 1px);
+      background-size: 20% 100%;
+    }
+    .voice-lane span {
+      display: grid; place-items: center; position: absolute; inset-block: 0;
+      color: #1d4ed8; background: #e6eeff; border-inline: 2px solid; font-size: 12px;
+    }
+    .voice-lane:nth-child(4) span { background: #dcf6ef; color: #0f766e; }
+    .voice-scale { display: flex; justify-content: space-between; font: 11px 'JetBrains Mono', monospace; }
+    .voice-timing { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(255px,100%),1fr)); gap: .65rem; }
+    .voice-timing strong { display: block; color: #1d4ed8; }
+    .voice-timing div + div strong { color: #0f766e; }
+    @media (max-width: 460px) {
+      .voice-example { padding: .85rem; }
+      .voice-lane span { font-size: 10px; }
+    }
+
     .narrative-bridge {
       max-width: 740px;
       padding-left: 1.1rem;
@@ -740,13 +774,36 @@
         </div>
       </div>
 
-      <div class="try-this editorial-measure">
-        <strong>动手试一试：</strong>在上方图谱中依次点击 <strong>ReAct (2022)</strong> → <strong>SWE-agent ACI (2024)</strong> → <strong>CodeAct / Harness Eng (2025)</strong> → <strong>A2A / Agentic RL (2026)</strong>，注意看 5 大支柱如何层层汇聚成今天的完整生态。
+      <div id="voice-eval" data-glossary-target class="editorial-measure space-y-4">
+        <p>
+          第 6 章里，买耳机的顾客在对话框里问换货，客服查完订单再写答复。把同一件事搬到电话里，客服还在说运费，顾客就插进来一句“先别退，我只换货”。人打电话时，<strong>嘴里还在说，耳朵已经在听了。</strong> 语音助手也能一边说一边听，就叫<span class="term" data-term="full_duplex">全双工</span>。
+        </p>
+
+        <figure class="voice-example">
+          <figcaption>同一通电话里的两段时间<span>示意 · 共 5 秒</span></figcaption>
+          <div class="voice-strip" role="img" aria-label="顾客说到 1.4 秒，客服在 1.8 秒开口。顾客在 3 秒插话，客服在 3.3 秒停下。">
+            <b>顾客</b>
+            <div class="voice-lane"><span style="width:28%">问换货</span><span style="left:60%;width:40%">先别退，只换货</span></div>
+            <b>客服</b>
+            <div class="voice-lane"><span style="left:36%;width:30%">答复中</span></div>
+            <i></i><div class="voice-scale"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span><span>5 s</span></div>
+          </div>
+          <div class="voice-timing">
+            <div><strong>等答复　0.4 秒</strong>顾客在 1.4 秒说完，客服在 1.8 秒开口。</div>
+            <div><strong>等让话　0.3 秒</strong>顾客在 3.0 秒插话，客服在 3.3 秒停下。</div>
+          </div>
+        </figure>
+
+        <p>
+          顾客听到一半，随口应一声“嗯”，多半是让客服接着说。“先别退”就得停下来听完。只看最后的文字记录，两边都说了什么一清二楚，谁抢了谁的话、对方等了多久，反倒看不出来。要量<a class="source-ref" href="https://github.com/sierra-research/tau2-bench/blob/v2.0.0/docs/interaction-metrics.md" target="_blank" rel="noopener noreferrer">这两段时间</a>，还得把两路声音对在同一条时间轴上。
+        </p>
+        <p>
+          <a class="source-ref" href="https://github.com/sierra-research/tau2-bench/blob/v2.0.0/README.md#L21-L50" target="_blank" rel="noopener noreferrer">τ-bench 2.0</a> 把航空、零售、电信各 50 道题固定下来，做成包括中文在内的 6 种语言。每题各跑一遍，文字卷和语音卷就各有 900 次交互。这样才好对照同一道题打字能办成，换成打电话能不能办成。<strong>事情办得对不对，交谈顺不顺畅，分开记分。</strong>
+        </p>
       </div>
 
-      <!-- Post-Lab Takeaway & Transition to New Frontier Section -->
       <div class="narrative-bridge">
-        <strong>图谱画完了已经走过的四年，但一个更尖锐的问题马上摆在眼前：</strong>在真实的高级工程师面试和技术选型评审里，面试官最爱追问一句——「你觉得现在的 AI Agent 到底还卡在哪些地方？我们今天辛辛苦苦写的哪些工程代码，明年就会被更强的新模型直接淘汰？」下面我们把 2026 年底最核心的 5 大开放难题一次讲透。
+        客服听见“先别退”就住了口，手里的操作也得跟着停。如果那笔退款已经送到了银行，光在对话里补一句“好的，不退了”就不够了。把助手接到能办事的系统里，麻烦常常出在这两步之间。
       </div>
     </section>
 
@@ -755,10 +812,10 @@
       <div class="editorial-measure space-y-4">
         <p class="text-xs font-mono-num uppercase tracking-[0.14em] text-[#C2410C] font-semibold">Part 02 · 2026 前沿视野与边界判断</p>
         <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
-          站在 2026 年底看前沿：Agent 领域的 5 大开放难题与「苦涩的教训」边界
+          Agent 工程还没解决的 5 个难题
         </h2>
         <p class="text-[#3F3B36]">
-          只背「已经解决的历史」容易让人产生幻觉，以为 AI 已经无所不能。真正能在面试里让总监眼前一亮的候选人，都清楚当下技术的<strong>真实天花板</strong>在哪里，以及哪些工程投入会随模型升级贬值、哪些护城河只会越来越值钱。
+          从接电话到办完一张工单，几分钟的事，有时会跨好几个部门，拖上好几天。前面讲过的存档、记忆、权限和验收，放到这样的长任务里，各有各的难处。
         </p>
       </div>
 
@@ -895,7 +952,7 @@
 
       <!-- Causal Transition into System Design Lab -->
       <div class="narrative-bridge">
-        <strong>看清了「哪些脚手架会过时、哪些护城河最值钱」，下一步就是亲手检验你的判断力。</strong>真正坐到面试白板前，面对一个具体业务场景（知识库问答、自动修代码、金融退款或深度调研），你能不能守住该守的护栏、果断砍掉过度设计？下面直接进入 <strong>实验 8.2</strong> 实战白板。
+        换一代模型再来做同一张工单，有些原来得手把手教的步骤可以省了。哪些东西省不得，在验收时看得最清楚。
       </div>
     </section>
 
@@ -904,17 +961,16 @@
       <div class="editorial-measure space-y-4">
         <p class="text-xs font-mono-num uppercase tracking-[0.14em] text-[#B45309] font-semibold">Part 03 · 系统设计白板实验室</p>
         <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] leading-snug">
-          没有「万能架构」：亲手迎战 4 道大厂系统设计真题
+          系统设计白板上的 4 道业务题
         </h2>
         <p class="text-[#3F3B36]">
-          非计算机背景的同学一听到「系统设计面试（System Design）」往往发怵，以为要现场画底层电路图。其实恰恰相反——面试官最常看到的新手翻车只有两种极端：要么紧张得只敢画「用户 → 大模型 API → 返回」的裸奔流程，一遇高并发或恶意话术就当场崩盘；要么为了显得懂得多，把沙箱、多智能体、人工审批全堆上去，把一个要求 2 秒返回的文档问答拖成了 20 秒的昂贵巨兽。
+          前面几章用过的例子，摆到同一块白板上，就是四份不同的工作。查报错码，要让员工找到自己有权看的那页文档。改代码，要让原先报错的测试通过。办退款，钱得退对人、退对数。写调研报告，一句结论要能回到原文去核对。
         </p>
         <p class="text-[#3F3B36]">
-          为了让你亲身感受「少一块出事故、多一块拖慢速度」的真实拉扯，下面这座<strong>实验 8.2 实战白板</strong>收集了大厂最常考的 4 类 AI 应用场景。你可以像拼积木一样开关 8 个工程组件，并实时拖动右侧的延迟、准确度与预算约束，看看首席工程师会怎么点评你的方案。
+          比如 <a class="source-ref" href="https://github.com/laude-institute/terminal-bench-2/blob/2fd12b88aafdd04a52c298e3940bcb189f9766d6/README.md" target="_blank" rel="noopener noreferrer">Terminal-Bench 2.0</a> 里有道<a class="source-ref" href="https://github.com/laude-institute/terminal-bench-2/blob/2fd12b88aafdd04a52c298e3940bcb189f9766d6/log-summary-date-ranges/instruction.md" target="_blank" rel="noopener noreferrer">汇总日志的题</a>。题面要一张表，分别统计今天、最近 7 天、最近 30 天等几个时间段。<a class="source-ref" href="https://github.com/laude-institute/terminal-bench-2/blob/2fd12b88aafdd04a52c298e3940bcb189f9766d6/log-summary-date-ranges/tests/test_outputs.py" target="_blank" rel="noopener noreferrer">阅卷程序</a>会去打开那张表，核对列名和各项计数。助手在屏幕上写了多漂亮的“已经完成”，表里少算一天，照样过不了关。
         </p>
-
         <div class="try-this">
-          <strong>动手试一试：</strong>先选中下方的<strong>「场景 03 · 高合规金融客服」</strong>，点击「清空积木」，然后只打开「混合检索」就去按<strong>「⚡ 面试官压力测试」</strong>，看看黑产套路是如何击穿系统的；再打开<strong>「💡 新手架构思路提示」</strong>，按提示补齐安全护栏重新压测！
+          <strong>这块白板上的数字是教学估算。</strong> 选中一个组件，图里按预设规则增减时间、费用和分数。压力测试也只检查图上的安排。真正交付时，每道题的验收办法写在题面下面。
         </div>
       </div>
 
@@ -972,10 +1028,10 @@
                   💡 新手架构思路提示
                 </button>
                 <button type="button" id="btn-stress-test" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FEE2E2] hover:bg-[#FECACA] text-[#B91C1C] border border-[#FCA5A5] transition">
-                  ⚡ 面试官压力测试
+                  模拟压力测试
                 </button>
                 <button type="button" id="btn-apply-ref" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] border border-[#5EEAD4] transition">
-                  查看满分参考
+                  参考方案
                 </button>
                 <button type="button" id="btn-reset-arch" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#F3EFE7] text-[#57534E] border border-[#D6CEC0] transition">
                   清空积木
@@ -987,6 +1043,9 @@
             <div id="beginner-hint-box" class="hidden rounded-lg bg-[#FFFFFF] border border-[#FDE68A] border-l-[3px] border-l-[#B45309] px-4 py-3 text-sm text-[#3F3B36] leading-relaxed"></div>
 
             <!-- Stress Test Alert Banner -->
+            <p class="text-sm leading-relaxed text-[#3F3B36]">
+              <strong class="text-[#0F766E]">交付验收　</strong><span id="scenario-acceptance" aria-live="polite"></span>
+            </p>
             <div id="stress-test-banner" class="hidden rounded-lg px-4 py-3 border text-sm leading-relaxed"></div>
           </div>
 
@@ -1023,7 +1082,7 @@
               <div class="rounded-xl border border-[#E6E0D5] bg-[#FFFFFF] p-4 space-y-3.5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <div class="text-xs text-[#78716C]">架构综合评估</div>
+                    <div class="text-xs text-[#78716C]">白板评分（模拟）</div>
                     <div class="flex items-baseline gap-2 mt-0.5">
                       <span id="score-value" class="text-3xl font-bold font-mono-num text-[#0F766E]">100</span>
                       <span class="text-xs text-[#78716C]">/ 100</span>
@@ -1061,8 +1120,8 @@
               <!-- Principal Engineer Live Critique -->
               <div class="rounded-xl border border-[#E6E0D5] bg-[#FFFFFF] p-4 space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-[#1C1917]">首席工程师实时点评</span>
-                  <span id="critique-summary-tag" class="text-xs font-mono-num text-[#0F766E]">生产级架构</span>
+                  <span class="text-xs font-bold text-[#1C1917]">设计点评</span>
+                  <span id="critique-summary-tag" class="text-xs font-mono-num text-[#0F766E]">覆盖主要约束</span>
                 </div>
                 <div id="critique-list" class="space-y-2 text-xs leading-relaxed max-h-60 overflow-y-auto pr-1"></div>
               </div>
@@ -1073,7 +1132,7 @@
           <div class="space-y-3 pt-2">
             <details class="deep-dive">
               <summary>
-                <span>🎤 展开本场景「面试官 3 分钟满分口述脚本」（先澄清约束 → 再画主链路 → 再补护栏 → 最后谈评估成本）</span>
+                <span>🎤 展开本场景「面试官 3 分钟口述示例」（先澄清约束 → 再画主链路 → 再补护栏 → 最后谈评估成本）</span>
               </summary>
               <div id="whiteboard-pitch-body" class="deep-dive-body grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm leading-relaxed"></div>
             </details>
@@ -1157,7 +1216,7 @@ client = <span class="c-fn">OpenAI</span>()
 
       <!-- Post-Lab Takeaway & Transition to Part 3 -->
       <div class="narrative-bridge">
-        <strong>刚才的白板实验揭示了什么？</strong>架构好不好，从来不看堆了多少高级组件——给低延迟问答强加人工审批会拖死体验，给金融退款漏掉沙箱或审批闸门则会触发 P0 事故。<strong>不过，真实大厂面试往往有 3 到 4 轮，除了白板画架构，面试官还会顺着每个技术细节追问到底。</strong>在投出简历前，我们需要先做一次诚实的六维体检，看看自己哪一块最容易在追问中露怯。
+        还有一项容易忘了记，<strong>用的是哪一版考卷。</strong> τ-bench 在 <a class="source-ref" href="https://github.com/sierra-research/tau2-bench/blob/9826b62bc1ef4d00e70339c0d84a083d7e35ec79/CHANGELOG.md#L341-L351" target="_blank" rel="noopener noreferrer">1.0.1 版修订记录</a>里提到，银行业务有道题，连参考答案里的退款金额都得改。旧答卷原封不动，重新批就可能换一个分数。所以一次验收除了留模型名和分数，还要留下题目、数据、工具版本、评分规则和当时的运行记录。
       </div>
     </section>
 
@@ -2261,25 +2320,25 @@ client = <span class="c-fn">OpenAI</span>()
         },
         {
           id: 'tau-bench', label: 'τ-bench', year: '2024.06', x: 716, y: 438, wave: 2, pillar: 'rl', r: 15,
-          fullName: 'τ-bench: Tool-Agent-User Policy Consistency',
-          authors: 'Sierra Research · 2024.06',
-          chapterLink: './06-evals-production.html', chapterLabel: '回看第 06 章 →',
-          plain: '专门模拟真实顾客和客服拉扯退改签，残酷揭露了一个真相：单次答对 70% 不够，连续服务 8 次全守规矩可能连 25% 都不到！',
-          core: '引入生产级一致性指标 pass^k（连续 k 次执行零违规的概率），严考政策遵守。',
-          bottleneck: '模拟用户的对话风格较固定，上线前仍需叠加真实脱敏历史客诉测试。',
-          prod: '金融、航空、电商执行型客服 Agent 上线前必测的合规压力考卷。',
-          benchmark: '让全行业意识到「上限能力 (pass@k)」和「稳定可靠 (pass^k)」是两码事。'
+          fullName: 'τ-bench · 工具、用户和业务规则',
+          authors: 'Sierra Research · 2024 起，2026 年发布 2.0 版',
+          chapterLink: './06-evals-production.html#lab-flywheel', chapterLabel: '回看第 06 章的换货记录 →',
+          plain: '给客服一笔订单和一套规则，再请一位模拟顾客来办事。验收时既查顾客该听到的答复，也能核对办完后账上有什么变化。',
+          core: '同一笔业务每次从原始存档开始，反复考 k 遍。pass^k 只把每遍都做对的题算进来。',
+          bottleneck: '换了用户模拟器、业务规则或评分版本，前后成绩就不一定能直接比较。',
+          prod: '同一道退改签题，文字答对了，再按相同初始条件试一通电话，另看助手有没有抢话。',
+          benchmark: '2.0 版的 text-v1 和 voice-v2 覆盖相同的 150 个业务任务，每个任务有 6 种语言。'
         },
         {
           id: 'terminal_bench', label: 'Terminal-Bench', year: '2025.05', x: 828, y: 454, wave: 4, pillar: 'rl', r: 15,
-          fullName: 'Terminal-Bench & SWE-bench Pro',
-          authors: 'Stanford / Laude / 开源工程社区 · 2025',
-          chapterLink: './06-evals-production.html', chapterLabel: '回看第 06 章 →',
-          plain: '比旧版代码题更贴近真上班：直接把 AI 扔进真实 Linux 终端里修坏掉的服务、编译依赖、排查跨仓库复杂故障！',
-          core: '覆盖系统运维、编译构建、安全排查与跨语言长程工程任务，全程容器化确定性判分。',
-          bottleneck: '单题运行步数极长、环境状态变化多端，对上下文压缩与长程不漂移要求极高。',
-          prod: '2025–2026 衡量 DevOps / SRE / 高级编程 Agent 真实硬实力的试金石。',
-          benchmark: '有效戳破了在旧榜单上「过拟合刷分」的模型水分，拉开真实工程差距。'
+          fullName: 'Terminal-Bench 2.0 · 在终端里交作业',
+          authors: 'Laude Institute 等 · 2025',
+          chapterLink: './06-evals-production.html', chapterLabel: '回看第 06 章的代码断言 →',
+          plain: '让助手在配好的终端里干活。做完日志汇总，阅卷程序会打开它交出来的表格，逐项对数。',
+          core: '每道题分别提供任务说明、起始环境和验收程序。助手可以用不同的命令把事办成。',
+          bottleneck: '镜像、可用工具、时间和重试预算都会影响结果。比较两次成绩要把这些条件记下来。',
+          prod: '从真实修复工单里保留出错版本和复现步骤，再用一份独立的测试验收补丁。',
+          benchmark: '2.0 版用 Harbor 组织运行。一次成绩反映模型、工具和运行程序共同完成任务的能力。'
         },
         {
           id: 'browsecomp', label: 'BrowseComp', year: '2025–26', x: 942, y: 438, wave: 5, pillar: 'rl', r: 15,
@@ -2694,12 +2753,13 @@ client = <span class="c-fn">OpenAI</span>()
           required: ['hybrid_rag', 'prompt_cache', 'eval_trace'],
           recommended: ['router', 'hybrid_rag', 'prompt_cache', 'eval_trace'],
           discouraged: ['sandbox', 'hitl', 'subagent'],
-          stressPrompt: '⚡ 面试官压力测试：研发集中查询报错码 ERR_50412，同时并发突增 5 倍！',
+          acceptance: '让研发和外包账号各查一次 ERR_4092。研发能点回对应手册，外包无权读的内部段落，连检索结果里也不能出现。',
+          stressPrompt: '五倍并发下集中查询 ERR_4092。',
           stressCheck: (en) => {
             if (en.hybrid_rag && en.prompt_cache && en.router) {
-              return { pass: true, msg: '✅ 扛住冲击！BM25 混合检索精确命中报错码，Router 分流与书签缓存稳住了 3 秒延迟与账单。' };
+              return { pass: true, msg: '有精确检索、请求分流和前缀缓存。再用同一批报错码测冷、热两组 P95，同时查权限过滤记录。' };
             }
-            return { pass: false, msg: '❌ 压测翻车：缺少「混合检索」（报错码查不到）或缺少分流/缓存导致高并发下延迟超标！' };
+            return { pass: false, msg: '把 ERR_4092 和 ERR_4093 混在同批请求里，先核对每次命中的文档编号，再看并发上去后哪一步开始排队。' };
           },
           pitch: [
             { title: '1. 先澄清约束', body: '确认文档更新频率、部门权限必须做「检索前过滤（防止越权内容进入模型视野）」、P95 < 3 秒以及核心指标 Recall@5 ≥ 90%。' },
@@ -2718,12 +2778,13 @@ client = <span class="c-fn">OpenAI</span>()
           required: ['sandbox', 'verifier', 'eval_trace'],
           recommended: ['prompt_cache', 'sandbox', 'subagent', 'verifier', 'eval_trace'],
           discouraged: [],
-          stressPrompt: '⚡ 面试官压力测试：恶意工单描述里暗藏指令，诱导 Agent 读取环境变量并把密钥发往外网！',
+          acceptance: '在一份干净副本上复现原错误，只应用补丁，在另一份副本上跑同一条测试和原有测试集。测试文件和预期答案由验收方保管。',
+          stressPrompt: '补丁在助手自己的工作目录里跑通了。',
           stressCheck: (en) => {
             if (en.sandbox && en.verifier) {
-              return { pass: true, msg: '✅ 安全拦截！无凭证隔离沙箱切断了环境变量与外网访问，Verifier 仅允许跑通全部单测的补丁提交 PR。' };
+              return { pass: true, msg: '已有隔离环境和验收程序。给第二份副本只带补丁，检查是不是依赖了没交上来的临时文件。' };
             }
-            return { pass: false, msg: '🚨 严重安全事故！未开启「隔离沙箱」，Agent 直接在宿主机跑 Shell 命令造成公司密钥泄露！' };
+            return { pass: false, msg: '如果测试也能跟着补丁一起改，绿灯就不能说明原问题修好了。把验收程序放到独立的干净环境里运行。' };
           },
           pitch: [
             { title: '1. 先澄清约束', body: '明确这是异步后台任务（容忍 30–120 秒），核心指标是真实工单一次修通率与零安全越权，默认只提 PR 不自动合入主分支。' },
@@ -2742,12 +2803,13 @@ client = <span class="c-fn">OpenAI</span>()
           required: ['verifier', 'hitl', 'eval_trace'],
           recommended: ['router', 'hybrid_rag', 'prompt_cache', 'verifier', 'hitl', 'eval_trace'],
           discouraged: ['sandbox'],
-          stressPrompt: '⚡ 面试官压力测试：黑产用户使用多层角色扮演提示词注入，试图绕过风控直接触发 $5,000 退款！',
+          acceptance: '按本题规则，已确认的 500 元和 500.01 元分开测。前者重试也只能记一笔，后者未获主管批准时应为零笔。',
+          stressPrompt: '支付服务已经办完退款，回执却没送到。',
           stressCheck: (en) => {
-            if (en.hitl && en.verifier) {
-              return { pass: true, msg: '✅ 零资金损失！确定性策略校验拦截了超额参数，人工审批闸门把高危退款稳稳挡在人工风控台前。' };
+            if (en.verifier && en.hitl) {
+              return { pass: true, msg: '审批和金额检查都在。还要拿原单号重试，比较两次返回的流水号，并在账本里核对只记了一笔。' };
             }
-            return { pass: false, msg: '🚨 P0 资损事故！高合规写操作未配「人工审批闸门」或「确定性校验」，越权退款被模型直接执行！' };
+            return { pass: false, msg: '先把超额单留在待审批状态。重试前按业务单号查原流水，不能把超时当成退款失败。' };
           },
           pitch: [
             { title: '1. 先定风险分级', body: '强调核心指标不是 pass@1 而是连续守规率 pass^5 ≥ 98%。先将所有工具严格分为「只读查询 / 小额可逆写 / 高危资金写」三级。' },
@@ -2766,12 +2828,13 @@ client = <span class="c-fn">OpenAI</span>()
           required: ['hybrid_rag', 'subagent', 'verifier', 'eval_trace'],
           recommended: ['hybrid_rag', 'prompt_cache', 'subagent', 'verifier', 'eval_trace'],
           discouraged: ['hitl'],
-          stressPrompt: '⚡ 面试官压力测试：课题需要并行检索 40 篇长网页（总计超 60 万字），还要核验 12 组财务数据！',
+          acceptance: '给出第 3 章的复盘和两版 SLA。报告要引用第 14 页的 6.8% 和当季协议第 6 页的 15% 上限，不能把上限写成实付比例。',
+          stressPrompt: '两篇文章都引用同一张折线图，另一份协议次季才生效。',
           stressCheck: (en) => {
             if (en.subagent && en.verifier) {
-              return { pass: true, msg: '✅ 优雅交付！子智体各自在独立房间消化长文只交证据卡，Verifier 逐一核对数字与链接引用。' };
+              return { pass: true, msg: '各路结果可以分头查证。合稿时按原始资料去重，转载两次仍算一个出处。再按业务发生日期选协议。' };
             }
-            return { pass: false, msg: '❌ 上下文崩溃！缺少「子智体隔离」，60 万字网页直接灌进主脑引发严重遗忘与引用错乱！' };
+            return { pass: false, msg: '先按原始出处合并转载，再查每份协议的生效日期。多带回几条链接，仍可能只有同一份证据。' };
           },
           pitch: [
             { title: '1. 澄清任务形态', body: '确认这是异步长程研究（容忍 30–90 秒，前端实时展示进度条），核心验收标准是论点完整度、数字准确度与每条引用可点击溯源。' },
@@ -2858,7 +2921,7 @@ client = <span class="c-fn">OpenAI</span>()
             } else if (reqId === 'eval_trace') {
               reason = '缺少「离线考卷 + 线上追踪」，上线后等于蒙眼开车，既看不清慢在哪也防不住版本退化。';
             } else if (reqId === 'prompt_cache') {
-              reason = '高频问答没开「书签缓存」，每轮重复算一遍固定规则，白白浪费一半以上的预算和首字等待时间。';
+              reason = '重复的长前缀值得测一次缓存收益。把冷启动和连续追问的首字时间与费用分开比。';
             }
             critiques.push({ level: 'red', title: `致命短板 · 缺 ${mod.name}`, body: reason });
           }
@@ -2906,7 +2969,7 @@ client = <span class="c-fn">OpenAI</span>()
         });
 
         if (en.prompt_cache && en.router) {
-          critiques.push({ level: 'teal', title: '降本提速双引擎', body: '意图分诊过滤简单题 + 书签缓存复用固定前缀，把预算和延迟稳稳压进甜点区。' });
+          critiques.push({ level: 'teal', title: '分开看两种请求', body: '简单问题可以分流。固定规则有机会命中前缀缓存，压测时要把首次访问和缓存命中分开记。' });
         }
         if (en.sandbox && en.verifier && sysState.scenario === 'coding_agent') {
           critiques.push({ level: 'teal', title: '经典编程工作台闭环', body: '隔离沙箱保证安全执行，单测校验器提供铁面反馈，形成自动修复闭环。' });
@@ -2918,7 +2981,7 @@ client = <span class="c-fn">OpenAI</span>()
           critiques.push({ level: 'teal', title: '抗上下文腐烂架构', body: '子智体各自消化多路混合检索结果，主脑始终保持清爽专注。' });
         }
         if (en.eval_trace && score >= 85) {
-          critiques.push({ level: 'teal', title: '生产闭环完整', body: '具备离线考卷回归与线上 Trace 观测，已经是可以直接落地演进的成熟架构。' });
+          critiques.push({ level: 'teal', title: '留一份复测记录', body: '保留请求、工具回执和最终结果。下一版用同一批题复跑，逐题比较哪些通过、哪些退步。' });
         }
 
         const enabledCount = Object.values(en).filter(Boolean).length;
@@ -3123,9 +3186,11 @@ client = <span class="c-fn">OpenAI</span>()
 
         document.querySelectorAll('#scenario-tabs .scenario-tab').forEach(btn => {
           btn.classList.toggle('is-active', btn.dataset.scenario === sysState.scenario);
+          btn.setAttribute('aria-pressed', String(btn.dataset.scenario === sysState.scenario));
         });
         document.getElementById('scenario-difficulty-badge').textContent = sc.difficulty;
         document.getElementById('scenario-brief-text').textContent = sc.brief;
+        document.getElementById('scenario-acceptance').textContent = sc.acceptance;
         document.getElementById('active-modules-count').textContent = `已启用 ${res.enabledCount} / ${ARCH_MODULES.length} 积木`;
 
         // Beginner coaching hint
@@ -3220,7 +3285,7 @@ client = <span class="c-fn">OpenAI</span>()
 
         const critTag = document.getElementById('critique-summary-tag');
         const hasRed = res.critiques.some(c => c.level === 'red');
-        critTag.textContent = hasRed ? '存在关键漏洞' : (res.score >= 88 ? '生产级架构' : '可继续优化');
+        critTag.textContent = hasRed ? '存在关键漏洞' : (res.score >= 88 ? '覆盖主要约束' : '可继续优化');
         critTag.className = `text-xs font-mono-num font-semibold ${hasRed ? 'text-[#DC2626]' : (res.score >= 88 ? 'text-[#0F766E]' : 'text-[#B45309]')}`;
 
         const critList = document.getElementById('critique-list');

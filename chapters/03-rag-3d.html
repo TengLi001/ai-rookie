@@ -482,6 +482,11 @@
       border-color: #FECACA;
       background: #FEF2F2;
       color: #B91C1C;
+    }
+
+    .hop-pill.is-fail[aria-pressed="true"] {
+      border-color: currentColor;
+      box-shadow: inset 0 0 0 1px currentColor;
       font-weight: 700;
     }
 
@@ -1249,10 +1254,13 @@
         </h2>
         <div class="editorial-prose">
           <p>
-            传统 RAG 像一条「一条道走到黑」的流水线：把用户整句问题搜一次文字库，拿到几段文字就立刻逼着大模型交卷。一旦遇到真实企业里常见的<strong>「跨页图表 + 多跳核对」</strong>难题——比如运营负责人提问：<em>「对比 Q2 与 Q3 华东区退货率走势图，并核对是否触发了最新 SLA 赔付上限？」</em>——单跳纯文字 RAG 立刻暴露短板。
+            运营同事要对比华东区二、三季度的退货率，顺便核对有没有触发服务协议里的赔付条款。两份材料都在知识库里，退货率画在季度复盘的折线图上，赔付办法写在另一份协议里。
           </p>
           <p>
-            2025–2026 年成熟起来的新范式把两件武器合二为一：用 <span class="term" data-term="agentic_rag" data-tip="Agentic RAG（智能体自主检索）：不再一锤子搜完就答，而是让大模型先拆解问题、评估召回证据是否残缺，自主改写关键词或调用图表/SQL 工具进行多轮追查。">Agentic RAG</span> 让系统自己拆问题、查漏补缺，同时搭配 <span class="term" data-term="colpali" data-tip="ColPali / 视觉文档直检（Vision RAG）：跳过易碎的 OCR 文字抽取，直接把 PDF 整页渲染为图像编码检索，再把命中的原始页面交给多模态模型看图读数。">视觉文档直检（ColPali / Vision RAG）</span> 直接看懂折线图和复杂财报页！下面在实验台里逐步骤对比这两种架构的真实差距。
+            要是只把 PDF 里的字抄出来，图上的“0%、2%、4%、6%、8%”一个也不会少。可这几个数是纵轴的刻度，<strong>要找的，是折线上那两个点旁边的小字。</strong>
+          </p>
+          <p>
+            用 <span class="term" data-term="colpali">ColPali</span> 这类检索器按整页图像去找，先把复盘的第 14 页找出来，再交给能看图的模型读数。二季度 3.4%，三季度 6.8%，涨了 3.4 个百分点。至于该按哪一档赔，单看这页还答不了。让程序带着缺的那一条回去再查一趟，就是这里用到的 <span class="term" data-term="agentic_rag">Agentic RAG</span>。
           </p>
         </div>
       </div>
@@ -1265,16 +1273,16 @@
             <span class="text-xs sm:text-sm font-semibold text-[#1C1917]">单跳固定文字 RAG vs Agentic RAG + 视觉 PDF 直检</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5" id="frontier-mode-btns">
-            <button type="button" class="paper-btn is-alert" data-mode="naive">传统单跳文字 RAG（易翻车）</button>
-            <button type="button" class="paper-btn is-active" data-mode="agentic">Agentic RAG + 视觉直检（2025–2026）</button>
+            <button type="button" class="paper-btn is-alert" data-mode="naive">单次文字检索</button>
+            <button type="button" class="paper-btn is-active" data-mode="agentic">读图后补查条款</button>
           </div>
         </div>
 
         <!-- Question + Step Controls Bar -->
         <div class="px-4 py-3 bg-[#FCFBF8] border-b border-[#E6E0D5] flex flex-wrap items-center justify-between gap-3">
           <div class="text-xs sm:text-sm text-[#1C1917] font-medium">
-            <span class="font-mono text-[11px] text-[#78716C] mr-1.5">多跳提问</span>
-            「对比 Q2 与 Q3 华东区退货率走势图，并核对是否触发了最新 SLA 赔付上限？」
+            <span class="font-mono text-[11px] text-[#78716C] mr-1.5">业务提问</span>
+            「对比 2025 年 Q2 和 Q3 华东区的退货率，核对 Q3 触发的赔付档位和上限。」
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" id="frontier-next-btn" class="paper-btn is-active">单步推进 →</button>
@@ -1286,20 +1294,20 @@
         <!-- Quiet 4-Column Comparison Ledger -->
         <div class="hybrid-ledger tnum">
           <div class="hybrid-ledger-cell">
-            <div class="text-[11px] text-[#78716C] mb-0.5">检索与核验轮次</div>
-            <div id="fr-kpi-hops" class="text-base sm:text-lg font-bold font-mono text-[#1D4ED8]">2 轮自主追查</div>
+            <div class="text-[11px] text-[#78716C] mb-0.5">已发起检索</div>
+            <div id="fr-kpi-hops" class="text-base sm:text-lg font-bold font-mono text-[#1D4ED8]">1 次</div>
           </div>
           <div class="hybrid-ledger-cell">
-            <div class="text-[11px] text-[#78716C] mb-0.5">折线图数据还原</div>
-            <div id="fr-kpi-chart" class="text-base sm:text-lg font-bold font-mono text-[#0F766E]">100% 视觉直读</div>
+            <div class="text-[11px] text-[#78716C] mb-0.5">Q2 与 Q3 退货率</div>
+            <div id="fr-kpi-chart" class="text-base sm:text-lg font-bold font-mono text-[#0F766E]">3.4% → 6.8%</div>
           </div>
           <div class="hybrid-ledger-cell">
-            <div class="text-[11px] text-[#78716C] mb-0.5">最终结论可信度</div>
-            <div id="fr-kpi-truth" class="text-base sm:text-lg font-bold font-mono text-[#0F766E]">准确且带页码引用</div>
+            <div class="text-[11px] text-[#78716C] mb-0.5">三季度适用的协议</div>
+            <div id="fr-kpi-policy" class="text-base sm:text-lg font-bold font-mono text-[#0F766E]">缺当季条款</div>
           </div>
           <div class="hybrid-ledger-cell">
-            <div class="text-[11px] text-[#78716C] mb-0.5">端到端总耗时</div>
-            <div id="fr-kpi-time" class="text-base sm:text-lg font-bold font-mono text-[#B45309]">2.4 s</div>
+            <div class="text-[11px] text-[#78716C] mb-0.5">目前能确认的结论</div>
+            <div id="fr-kpi-truth" class="text-base sm:text-lg font-bold font-mono text-[#B45309]">仅能比较涨幅</div>
           </div>
         </div>
 
@@ -1326,7 +1334,7 @@
           <div class="lg:col-span-5 p-4 sm:p-5 bg-[#FCFBF8] flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-[11px] font-mono uppercase tracking-wider text-[#78716C]">当前步骤拿到的真实证据</span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-[#78716C]">本次检索得到的材料</span>
                 <span id="fr-ev-badge" class="text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">多模态视觉页</span>
               </div>
               <div id="frontier-evidence-box" class="rounded-lg bg-white border border-[#E6E0D5] p-3.5 text-xs text-[#3F3B36] leading-relaxed">
@@ -1342,11 +1350,19 @@
       </figure>
 
       <figcaption class="sci-caption">
-        <strong>实验 3.5 说明：</strong>对比同一道跨文档图表核对题下，传统单跳 OCR 文字 RAG（图表信息丢失 + 无法二次追查 → 编造错误结论）与 2025–2026 Agentic + 视觉页面直检 RAG 的每一步行为差异。
+        <strong>图 3.5</strong>　两份文件用的是教学样张。第 14 页给出数字，第 6 页给出条款。只搜一回也可能凑齐两页，搜上好几回也可能只找到过期的协议。上面这行账只记到这一步为止，手里已经有了哪些证据。
       </figcaption>
 
-      <div class="try-this mt-5">
-        <strong>动手试一试：</strong>先点击右上角<strong>「传统单跳文字 RAG（易翻车）」</strong>再点<strong>「自动演示」</strong>，亲眼看 PDF 里的折线图被 OCR 抽成乱码后，系统如何因为缺少反思环节而自信地编出「未触发赔付」的致命假答案；再切到<strong>「Agentic RAG + 视觉直检」</strong>重走一遍，观察第 ② 步如何跳过 OCR 直接看图读出 <code class="font-mono">3.4% → 6.8%</code>，第 ③ 步又如何主动补查《SLA V3 第 6 页》锁定 <code class="font-mono">15%</code> 赔付上限！
+      <div class="editorial-prose max-w-3xl mt-5">
+        <p id="golden-retrieval-example" data-glossary-target>
+          补查到的《华东履约 SLA》V3 在三季度已经生效。第 6 页写的是“超过 5.0%，赔付上限为季度服务费的 15%”。6.8% 确实过了线，能写进报告的结论是<strong>触发二档，最多赔 15%</strong>。把“最多”两个字抄掉了，就算文件名和页码全对，财务也没法照着付款。
+        </p>
+        <p>
+          这就把一次答错拆成了两处可以分头查的毛病。把第 14 页和第 6 页直接交给同一个模型，题目和答题要求都不改。要是这回仍然写“赔 15%”，就得查它怎么解读条款。要是这回写对了，再翻检索记录，看看原先没拿到哪一页，或者哪一页在拼装上下文时被截掉了。
+        </p>
+        <p>
+          银行业务评测 <a class="source-ref" href="https://github.com/sierra-research/tau2-bench/blob/v2.0.0/src/tau2/knowledge/README.md" target="_blank" rel="noopener noreferrer">τ-Knowledge</a> 里也能做这样的对照。平常让助手在一堆业务文件里自己找，换成 <span class="term" data-term="golden_retrieval">给定参考文档</span>（<a class="source-ref" href="https://github.com/sierra-research/tau2-bench/blob/v2.0.0/src/tau2/domains/banking_knowledge/retrieval.py#L349-L370" target="_blank" rel="noopener noreferrer"><code>golden_retrieval</code></a>），程序就把这道题标好的必读文件交到它手里。两边都跑一批题，单独记下“文件找全了，条款仍读错”的那几道，下一轮才知道该改哪里。
+        </p>
       </div>
 
       <!-- 3 High-Signal 2025-2026 Frontier Engineering Deep Cards -->
@@ -3693,26 +3709,25 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
 
       const SCENARIOS = {
         naive: {
-          kpis: { hops: '仅 1 轮直搜', hopsCol: '#B91C1C', chart: '0% (OCR 丢失)', chartCol: '#DC2626', truth: '幻觉编造结论', truthCol: '#DC2626', time: '0.9 s' },
           hopLabels: ['① 整句硬搜', '② OCR 残缺召回', '③ 无反思直出', '④ 编造错误答案'],
           nodes: [
             { title: '整句原样检索', sub: '多意图互相稀释', status: 'warn' },
             { title: 'OCR 纯文本库', sub: '折线图变乱码', status: 'fail' },
             { title: '跳过缺口检查', sub: '直接塞进 Prompt', status: 'fail' },
-            { title: '强行生成结论', sub: '编造 3.2% 未赔付', status: 'fail' },
+            { title: '强行生成结论', sub: '编造 3.2% 未触发', status: 'fail' },
           ],
           steps: [
             {
-              summary: '<strong>第 ① 步（原句直搜）：</strong>传统单跳 RAG 把「退货率走势图」和「SLA 赔付上限」两件事混成一条查询向量，检索焦点被严重稀释。',
+              summary: '原问题整句查一次。这次拿到一份复盘的文字摘录，还有一份旧协议。',
               badge: '单跳混合查询', badgeCls: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
               evidenceHtml: `<div class="font-mono text-[11px] text-[#78716C] mb-1.5">原始单一查询向量（未拆解）</div>
-                <div class="p-2.5 rounded bg-[#FAF8F4] border border-[#E6E0D5] text-[#1C1917] mb-2">“对比 Q2 与 Q3 华东区退货率走势图，并核对是否触发了最新 SLA 赔付上限？”</div>
-                <div class="text-[11px] text-[#B45309]">⚠️ 两个完全不同的目标被平均成 1 个查询点，既很难命中经营复盘页，也很难精准命中新版 SLA 赔付条款。</div>`,
+                <div class="p-2.5 rounded bg-[#FAF8F4] border border-[#E6E0D5] text-[#1C1917] mb-2">“对比 2025 年 Q2 和 Q3 华东区的退货率，核对 Q3 触发的赔付档位和上限。”</div>
+                <div class="text-[11px] text-[#B45309]">这次检索按文本相似度排序，没限定地区和适用日期。</div>`,
               verdictCls: 'bg-[#FEF9EC] border-[#FDE68A] text-[#92400E]',
-              verdictHtml: '<strong>隐患埋下：</strong>复合多跳问题必须先拆解成独立子查询，否则单次检索顾此失彼。',
+              verdictHtml: '题目里要核对两件事，季度数字和当时适用的条款。',
             },
             {
-              summary: '<strong>第 ② 步（OCR 纯文本灾难）：</strong>虽然勉强捞到了《2025 Q3 华东复盘.pdf》的文字切片，但关键的退货率折线图被 OCR 抽成了一团毫无意义的数字碎片！',
+              summary: '文字摘录里有季度名称和刻度。折线旁边的数字没抄下来。',
               badge: 'OCR 抽取残片', badgeCls: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
               evidenceHtml: `<div class="font-mono text-[11px] text-[#B91C1C] mb-1.5">《Q3 华东复盘.pdf》OCR 文本块（图表已损毁）</div>
                 <pre class="p-2.5 rounded bg-[#FFFBFB] border border-[#FECACA] text-[11px] font-mono text-[#7F1D1D] whitespace-pre-wrap">图 2-4 华东区退货率趋势
@@ -3720,45 +3735,44 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
 注：详见上方折线图红线位置……</pre>
                 <div class="mt-2 text-[11px] text-[#57534E]">另附召回的过期文本：<span class="font-mono">2024 旧版 SLA（未更新阈值）</span></div>`,
               verdictCls: 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]',
-              verdictHtml: '<strong>关键数字彻底丢失：</strong>OCR 只抽出了坐标轴刻度「0% 2% 4% 6% 8%」，折线本身的 Q2=3.4% 与 Q3=6.8% 完全不见了！',
+              verdictHtml: '坐标轴上有 4% 和 6%，无法据此认定三季度落在哪个点上。',
             },
             {
-              summary: '<strong>第 ③ 步（流水线不会反思）：</strong>固定单跳 RAG 没有「检查证据够不够」的大脑，不管材料多残缺，照单全收直接塞进大模型要求作答。',
+              summary: '原来的程序搜完就把材料递给模型。这时缺的不仅是图上的点，还缺协议的适用日期。',
               badge: '盲目拼接 Prompt', badgeCls: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
               evidenceHtml: `<div class="space-y-2 text-[11.5px]">
                 <div class="flex items-center justify-between p-2 rounded bg-[#FEF2F2] border border-[#FECACA]"><span>Q2 / Q3 精确退货率数字</span><span class="font-mono font-bold text-[#DC2626]">缺失 ✗</span></div>
-                <div class="flex items-center justify-between p-2 rounded bg-[#FEF2F2] border border-[#FECACA]"><span>2025 V3 最新 SLA 赔付条款</span><span class="font-mono font-bold text-[#DC2626]">召回成 2024 旧版 ✗</span></div>
+                <div class="flex items-center justify-between p-2 rounded bg-[#FEF2F2] border border-[#FECACA]"><span>适用于 Q3 的 SLA 条款</span><span class="font-mono font-bold text-[#DC2626]">召回成 2024 旧版 ✗</span></div>
                 <div class="flex items-center justify-between p-2 rounded bg-[#FAF8F4] border border-[#E6E0D5]"><span>是否触发二次补查？</span><span class="font-mono text-[#78716C]">否（固定单跳流水线）</span></div>
               </div>`,
               verdictCls: 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]',
-              verdictHtml: '<strong>Garbage In, Garbage Out：</strong>带着残缺证据和过期制度进入生成阶段，翻车已成定局。',
+              verdictHtml: '即使只搜一轮，也可以停在这里，说明还缺哪两项材料。',
             },
             {
-              summary: '<strong>第 ④ 步（高危幻觉输出）：</strong>大模型对着残缺刻度强行脑补，输出了一份看似专业却完全相反的错误结论——上线即酿成业务事故！',
+              summary: '如果一定要模型给出一个数，就可能得到右边这种读起来顺畅、回头却找不到出处的答复。',
               badge: '高危错误回答', badgeCls: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
               evidenceHtml: `<div class="p-3 rounded bg-[#FEF2F2] border border-[#FECACA] text-[#7F1D1D]">
-                <div class="font-mono text-[10.5px] font-bold mb-1">❌ 传统单跳 RAG 输出（严重失实）</div>
+                <div class="font-mono text-[10.5px] font-bold mb-1">❌ 错误答复示例</div>
                 <p class="leading-relaxed">“根据华东复盘资料，Q3 退货率维持在 <strong>3.2% 左右</strong>，整体平稳，<strong>未触发</strong> SLA 赔付条款。”</p>
               </div>
-              <div class="mt-2.5 text-[11px] text-[#57534E]">真实情况：Q3 退货率已飙升至 <strong class="text-[#DC2626]">6.8%</strong>（远超 5.0% 红线），实际需赔付 15% 服务费！</div>`,
+              <div class="mt-2.5 text-[11px] text-[#57534E]">对照原图，Q3 是 <strong>6.8%</strong>。协议写的是上限，还不能据此算出实付金额。</div>`,
               verdictCls: 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]',
-              verdictHtml: '<strong>复盘教训：</strong>这就是为什么面对「财报图表 + 多文档交叉核对」时，必须升级到 Agentic RAG + 视觉页面直检！点击上方切换到右侧模式看看正确解法。',
+              verdictHtml: '<strong>有根据的答复</strong>　现有摘录缺少季度数据和适用协议，暂时无法判断赔付档位。',
             },
           ],
         },
 
         agentic: {
-          kpis: { hops: '2 轮自主追查', hopsCol: '#1D4ED8', chart: '100% 视觉直读', chartCol: '#0F766E', truth: '准确且带页码引用', truthCol: '#0F766E', time: '2.4 s' },
           hopLabels: ['① 拆解与改写', '② 视觉页面直检', '③ 自主反思补查', '④ 交叉核验作答'],
           nodes: [
             { title: 'Agent 意图拆解', sub: '拆出 2 个子查询', status: 'ok' },
             { title: 'ColPali 视觉直检', sub: '定位 p.14 折线图', status: 'ok' },
-            { title: '反思补查 SLA', sub: '追查 V3 最新条款', status: 'ok' },
-            { title: '可溯源精准作答', sub: '3.4%→6.8% 赔 15%', status: 'ok' },
+            { title: '补查当季 SLA', sub: '核对生效日期和地区', status: 'ok' },
+            { title: '按条款写明上限', sub: '触发二档 · 上限 15%', status: 'ok' },
           ],
           steps: [
             {
-              summary: '<strong>第 ① 步（意图拆解）：</strong>Agent 读完复合问题后不急着盲搜，先拆成 2 条互不干扰的精准子任务，并判断第一条需要「图表页面检索」。',
+              summary: '找折线图时带上地区和季度，查协议时还得带上适用日期。',
               badge: '查询规划 Plan', badgeCls: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
               evidenceHtml: `<div class="space-y-2 text-[11.5px]">
                 <div class="p-2.5 rounded bg-[#EFF6FF] border border-[#BFDBFE]">
@@ -3766,19 +3780,19 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
                   <div class="text-[#1E3A8A] mt-0.5">“2025 Q2 Q3 华东区退货率 折线趋势图”</div>
                 </div>
                 <div class="p-2.5 rounded bg-[#F5F3FF] border border-[#DDD6FE]">
-                  <div class="font-mono text-[10px] text-[#6D28D9] font-bold">子查询 B · 留待读出数字后核对最新 SLA</div>
-                  <div class="text-[#4C1D95] mt-0.5">“2025 最新版 华东履约 SLA 退货率赔付阈值与上限”</div>
+                  <div class="font-mono text-[10px] text-[#6D28D9] font-bold">子查询 B · 核对适用的 SLA</div>
+                  <div class="text-[#4C1D95] mt-0.5">“2025 年第三季度生效的华东履约 SLA 退货率赔付门槛与上限”</div>
                 </div>
               </div>`,
               verdictCls: 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E3A8A]',
-              verdictHtml: '<strong>关键转变：</strong>把「单次硬搜」变成「先规划、分步查」，彻底消除多意图语义稀释。',
+              verdictHtml: '季度数字由复盘作证。触发条件和上限要靠协议作证。',
             },
             {
-              summary: '<strong>第 ② 步（视觉页面直检 ColPali）：</strong>跳过脆弱的 OCR！多模态检索器直接定位《2025 Q3 华东复盘.pdf · 第 14 页》整页截图，视觉大模型直接看图读出 <strong>Q2 = 3.4%、Q3 = 6.8%</strong>！',
-              badge: 'ColPali 命中 p.14 · MaxSim 0.94', badgeCls: 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
+              summary: 'ColPali 找到第 14 页。再由看图的模型把季度、点旁的标注和百分号一一对上。',
+              badge: '复盘 · 第 14 页', badgeCls: 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
               evidenceHtml: `<div class="flex items-center justify-between text-[10.5px] font-mono text-[#57534E] mb-1.5">
-                  <span>📄 2025_Q3_华东复盘.pdf · 第 14 页原图</span>
-                  <span class="text-[#0F766E] font-semibold">跳过 OCR ✓</span>
+                  <span>📄 2025_Q3_华东复盘.pdf · 第 14 页（示意）</span>
+                  <span class="text-[#0F766E] font-semibold">季度退货率</span>
                 </div>
                 <svg viewBox="0 0 280 128" class="w-full h-32 rounded border border-[#E6E0D5] bg-[#FAF8F4]">
                   <!-- Subtle Patch Grid Hint -->
@@ -3807,31 +3821,31 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
                   <text x="28" y="24" text-anchor="end" fill="#78716C" font-size="8" font-family="JetBrains Mono">8%</text>
                 </svg>`,
               verdictCls: 'bg-[#F0FDFA] border-[#99F6E4] text-[#115E59]',
-              verdictHtml: '<strong>视觉直读成功：</strong>模型直接看图确认 Q2 为 <strong>3.4%</strong>、Q3 飙升至 <strong>6.8%</strong>（已越过红线），立刻触发第 ③ 步核对最新赔付上限！',
+              verdictHtml: '<strong>已经能写进报告的部分</strong>　退货率从 3.4% 涨到 6.8%，增加 3.4 个百分点。图上的虚线没有写赔付办法。',
             },
             {
-              summary: '<strong>第 ③ 步（自主反思补查）：</strong>Agent 检查已有证据发现还缺「2025 最新版赔付比例」，自动发起第 2 轮带时间过滤的混合检索，命中《2025 V3 华东履约 SLA · 第 6 页》！',
+              summary: '补查华东的履约协议，核对生效日期。现在搜到的最新版，未必管得着去年那一季。',
               badge: '第 2 轮补查命中 p.6', badgeCls: 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]',
-              evidenceHtml: `<div class="font-mono text-[10.5px] text-[#6D28D9] mb-1.5">📄 2025_V3_华东履约SLA协议.pdf · 第 6 页（已过滤 2024 旧版）</div>
+              evidenceHtml: `<div class="font-mono text-[10.5px] text-[#6D28D9] mb-1.5">📄 华东履约 SLA V3 · 第 6 页 · 2025 年 7 月 1 日起生效</div>
                 <div class="p-2.5 rounded bg-[#FAF8F4] border border-[#E6E0D5] text-[#1C1917] leading-relaxed">
                   <strong>第 4.2 条 退货率超标阶梯赔付：</strong><br/>
                   • 季度退货率 3.5% ~ 5.0%：一档预警，赔付上限 5%；<br/>
                   • <span class="bg-[#FEF3C7] px-1 rounded font-semibold">季度退货率 &gt; 5.0%：触发二档赔付，上限为季度服务费的 15%</span>。
                 </div>
-                <div class="mt-2 text-[11px] font-mono text-[#0F766E]">✓ 证据闭环检查通过：数据页 (p.14) + 现行条款 (p.6) 齐备！</div>`,
+                <div class="mt-2 text-[11px] font-mono text-[#0F766E]">适用区域为华东，生效期覆盖 2025 年第三季度。</div>`,
               verdictCls: 'bg-[#F5F3FF] border-[#DDD6FE] text-[#4C1D95]',
-              verdictHtml: '<strong>反思闭环生效：</strong>Agent 主动排除了过期的 2024 旧版，确认 6.8% &gt; 5.0% 命中二档 15% 赔付上限。',
+              verdictHtml: '协议用的是“超过”。正好 5.0% 仍在一档，6.8% 才落入二档。',
             },
             {
-              summary: '<strong>第 ④ 步（可溯源权威输出）：</strong>两份跨文档证据精准对齐，输出结论清晰克制，每个关键数字都带精确文件名与页码锚点！',
-              badge: '100% 证据对齐', badgeCls: 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
+              summary: '前一句引复盘，后一句引协议。把上限写成实付比例，哪一页也支持不了。',
+              badge: '复盘与条款齐备', badgeCls: 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
               evidenceHtml: `<div class="p-3 rounded bg-[#F0FDFA] border border-[#99F6E4] text-[#115E59] leading-relaxed">
-                <div class="font-mono text-[10.5px] font-bold mb-1">✓ Agentic + 视觉 RAG 输出（零幻觉）</div>
+                <div class="font-mono text-[10.5px] font-bold mb-1">报告节选 · 附两处出处</div>
                 <p>1. <strong>退货率对比</strong>：华东区 Q2 退货率为 <strong>3.4%</strong>，Q3 显著上升至 <strong>6.8%</strong>（环比 +3.4 个百分点）<span class="font-mono text-[10px] bg-white px-1 rounded border border-[#99F6E4]">[Q3复盘 p.14]</span>。</p>
                 <p class="mt-1.5">2. <strong>SLA 赔付核对</strong>：6.8% 已超过 5.0% 二档红线，<strong>已触发二档赔付</strong>，赔付上限为季度服务费的 <strong>15%</strong> <span class="font-mono text-[10px] bg-white px-1 rounded border border-[#99F6E4]">[SLA V3 p.6]</span>。</p>
               </div>`,
               verdictCls: 'bg-[#F0FDFA] border-[#99F6E4] text-[#115E59]',
-              verdictHtml: '<strong>多花费 1.5 秒，换来从「胡编翻车」到「100% 可审计交付」：</strong>这就是 2025–2026 企业级复杂文档检索的核心演进方向。',
+              verdictHtml: '<strong>这里还不能填实付金额。</strong> 材料没给出季度服务费，也没有算实际赔款的细则。',
             },
           ],
         },
@@ -3850,20 +3864,31 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
         // Update mode buttons
         document.querySelectorAll('#frontier-mode-btns .paper-btn').forEach((btn) => {
           btn.classList.toggle('is-active', btn.dataset.mode === mode);
+          btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
         });
 
-        // Update KPI ledger
-        const hEl = document.getElementById('fr-kpi-hops');
-        hEl.textContent = sc.kpis.hops; hEl.style.color = sc.kpis.hopsCol;
-        const cEl = document.getElementById('fr-kpi-chart');
-        cEl.textContent = sc.kpis.chart; cEl.style.color = sc.kpis.chartCol;
-        const tEl = document.getElementById('fr-kpi-truth');
-        tEl.textContent = sc.kpis.truth; tEl.style.color = sc.kpis.truthCol;
-        document.getElementById('fr-kpi-time').textContent = sc.kpis.time;
+        // Track what is supported at this step. A page hit alone is not a reading.
+        const searched = hop >= 1;
+        const readChart = searched && mode === 'agentic';
+        const readTerms = readChart && hop >= 2;
+        const ledger = (id, text, color) => {
+          const el = document.getElementById('fr-kpi-' + id);
+          el.textContent = text;
+          el.style.color = color;
+        };
+        const pending = '#78716C', verified = '#0F766E', missing = '#B45309';
+        ledger('hops', `${searched ? (readTerms ? 2 : 1) : 0} 次`, '#1D4ED8');
+        ledger('chart', readChart ? '3.4% → 6.8%' : searched ? '只有刻度' : '待取图',
+          readChart ? verified : searched ? missing : pending);
+        ledger('policy', readTerms ? 'V3 · 第 6 页' : !searched ? '待查' : readChart ? '缺当季条款' : '仅有旧版',
+          readTerms ? verified : searched ? missing : pending);
+        ledger('truth', readTerms ? '二档 · 上限 15%' : readChart ? '仅能比较涨幅' : '证据不足',
+          readTerms ? verified : missing);
 
         // Update Hop Pills
         document.querySelectorAll('#frontier-hop-pills .hop-pill').forEach((btn, idx) => {
           btn.textContent = sc.hopLabels[idx];
+          btn.setAttribute('aria-pressed', String(idx === hop));
           btn.className = 'hop-pill';
           if (idx === hop) {
             btn.classList.add(mode === 'naive' && idx >= 1 ? 'is-fail' : 'is-active');
@@ -3982,7 +4007,7 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
         btn.addEventListener('click', () => {
           stopAuto();
           mode = btn.dataset.mode;
-          hop = 0;
+          // Compare both paths at the same point in the investigation.
           renderFrontier();
         });
       });

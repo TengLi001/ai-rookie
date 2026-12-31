@@ -835,10 +835,7 @@
 
       <!-- Guided Experiment Prompt -->
       <div class="try-this max-w-4xl">
-        <strong>动手试一试（实验 5.3）：</strong>
-        ① 点击<strong>「运行至人工审批点」</strong>，看流程如何自动停在琥珀色审批闸门前并落盘 3 个存档；
-        ② 暂停期间，点一下<strong>「注入安全限制」</strong>（或亲自改写左下角 <span class="term" data-term="json" data-tip="一种用花括号和键值对记录数据的通用文本格式，像一张人机都看得懂的清单。">JSON</span>），观察右侧 Diff 栏如何像 Word 修订模式一样标出你的改动；
-        ③ 试试点<strong>「模拟服务器断电」</strong>验证零进度丢失，再分别体验<strong>「批准继续」</strong>和<strong>「驳回读档回 #2」</strong>！
+        同一张 Acme 的工单，按公司名找，预估会改动 142 行。换成租户编号，范围缩到 12 行。<strong>审批人签的是眼前这版草稿。</strong> 如果改过条件，就得重新核对，前一版的签字不能沿用。
       </div>
 
       <!-- Crisp White State Machine Inspector Figure -->
@@ -853,7 +850,7 @@
               批准并继续执行
             </button>
             <button type="button" id="sm-btn-rollback" disabled class="px-3.5 py-2 rounded-lg text-[13px] font-semibold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] hover:bg-[#FEF3C7] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-              驳回并读档回 #2
+              驳回，回到 #2 重写
             </button>
             <button type="button" id="sm-btn-crash" disabled class="px-3.5 py-2 rounded-lg text-[13px] font-medium bg-[#FEF2F2] text-[#C2410C] border border-[#FECACA] hover:bg-[#FEE2E2] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               模拟服务器断电
@@ -990,7 +987,7 @@
               <div id="sm-human-patch-bar" class="hidden flex-wrap items-center gap-2 p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
                 <span class="text-xs text-[#92400E] font-medium">人工审批快捷改稿（也可直接手改下方文本）：</span>
                 <button type="button" id="sm-patch-safe" class="px-2.5 py-1 rounded text-xs font-medium bg-[#FFFFFF] text-[#0F766E] border border-[#99F6E4] hover:bg-[#F0FDFA] transition-colors">
-                  + 注入安全 tenant_id 与 LIMIT 限制
+                  + 按租户编号和有效状态改稿
                 </button>
                 <button type="button" id="sm-patch-danger" class="px-2.5 py-1 rounded text-xs font-medium bg-[#FFFFFF] text-[#C2410C] border border-[#FECACA] hover:bg-[#FEF2F2] transition-colors">
                   测试危险全表修改 (485,000 行)
@@ -1016,7 +1013,7 @@
               <div id="sm-diff-viewer" class="flex-1 min-h-[168px] max-h-[195px] overflow-y-auto rounded-lg bg-[#FAF8F4] border border-[#E6E0D5] p-3 ch5-mono text-[12px] leading-relaxed space-y-1"></div>
 
               <div class="space-y-1.5">
-                <div class="text-xs font-medium text-[#57534E]">系统持久化轨迹日志</div>
+                <div class="text-xs font-medium text-[#57534E]">计费系统回执　<span id="sm-receipt" class="ch5-mono text-[#0F766E]" aria-live="polite">尚未提交</span></div>
                 <div id="sm-event-log" class="h-24 overflow-y-auto rounded-lg bg-[#FAF8F4] border border-[#E6E0D5] p-2.5 ch5-mono text-[11.5px] text-[#57534E] space-y-1"></div>
               </div>
             </div>
@@ -1025,12 +1022,23 @@
 
         <figcaption class="ch5-figcaption">
           <span class="ch5-fig-num">实验 5.3</span>
-          可恢复状态机（Durable Execution）交互解剖。每完成一个节点就自动写入不可变 Checkpoint；高危写库前强制中断挂起，支持人工审阅改稿、时间旅行回滚以及故障零丢失重启。试着注入“485,000 行全表修改”并点批准，观察第 5 步「自动对账」如何拦截异常并自动回退重写！
+          审批前断电，按工单号找回待审的那一版。写完后丢了回执，再带原单号去问，拿回的还是同一个事务编号。图里用浏览器内存分别模拟两本账，刷新页面就会重置，图上的 SQL 只供审阅。
         </figcaption>
       </figure>
 
-      <!-- Optional Deep Dive on Idempotency -->
-      <div class="max-w-4xl">
+      <div class="max-w-3xl space-y-3.5">
+        <p id="write-recovery" data-glossary-target class="text-[16.5px] leading-[1.85] text-[#3F3B36]">
+          这里其实有两本账。一本在负责跑流程的程序手里，记着“Acme 的工单已经批到哪儿了”。另一本在计费系统手里，记着“这笔升级到底办过没有”。断电以后，<strong>第一本账还停在批准那一页，第二本账上可能早就盖过章了。</strong>
+        </p>
+        <p class="text-[16.5px] leading-[1.85] text-[#3F3B36]">
+          所以在送去计费系统以前，就给这版草稿编好单号，跟审批结果一块存下来。后面的代码用 <code>uuid4()</code> 生成一个 <span class="term" data-term="uuid">UUID</span> 当单号。重启后哪怕再递一遍，计费系统看到同一笔、内容也没变，就把原回执交回来。要是审批人驳回了 142 行的草稿，重写成 12 行，内容变了，新稿要另编单号。
+        </p>
+        <p class="text-[16.5px] leading-[1.85] text-[#3F3B36]">
+          <strong>流程可以读档，计费系统里的升级记录还在。</strong>真要把套餐改回去，得另办一次变更，已经收取的差价也要单独核对。
+        </p>
+        <p class="text-[15px] leading-relaxed text-[#57534E]">
+          第 2 章的进度表是给模型接着读的。哪一版获批、用哪个单号重试，要从程序的存档里原样取。LangGraph 支持<a class="source-ref" href="https://github.com/langchain-ai/langgraph/blob/0c679ad980faf1102a74e78e9ac975061f06debc/libs/langgraph/langgraph/types.py#L100-L106" target="_blank" rel="noopener noreferrer">几种存档时机</a>。这里用 <code>sync</code>，等这一站存好再出发。如果边走边存，断电时就得考虑上一站还没写完的情况。
+        </p>
         <details class="deep-dive">
           <summary>进阶深潜：为什么恢复执行时，所有外部写操作都必须配一把「幂等键（Idempotency Key）」？</summary>
           <div class="pt-3 space-y-2.5 text-[15px] leading-relaxed text-[#3F3B36]">
@@ -1064,7 +1072,7 @@
           MCP × A2A 协议分工、文件冲突隔离与真实大厂架构解剖
         </h2>
         <p class="ch5-prose">
-          过去一年，多智能体工程从“实验室玩具”走向“真正敢接大项目的生产军团”，核心突破并不在于让大模型更会聊天，而是补齐了<strong class="text-[#1C1917]">跨 Agent 协作协议</strong>与<strong class="text-[#1C1917]">物理级并行隔离机制</strong>。先用一个工位类比，把最容易混淆的两大开放协议一眼分清：
+          刚才从头到尾都在自己的程序里办事，哪一步能改、哪一步要停，都写在同一张流程图上。公司的计费系统可以给你开个查账接口，法务部接下合同以后，怎么分给谁、按哪份规定审，得由他们自己安排。
         </p>
 
         <!-- Everyday Analogy: USB-C vs Cross-Department Work Order -->
@@ -1081,8 +1089,7 @@
 
       <!-- Guided Try-This Strip -->
       <div class="try-this max-w-4xl">
-        <strong>动手试一试（图 5.4）：</strong>
-        先在「标签 1」里分别点击<strong>「只看纵向 MCP」</strong>与<strong>「只看横向 A2A」</strong>，感受这两条正交轴线如何互不替代；再切到「标签 2」，依次解剖<strong>并行编程军团（Git Worktree）</strong>、<strong>Deep Research 深度研究</strong>与<strong>长程后台看门狗</strong> 3 套真实工业级蓝图，看清它们防覆盖、防幻觉、防卡死的底层设计！
+        决定用哪种接口，光看等多久还分不出来。<a class="source-ref" href="https://github.com/a2aproject/A2A/blob/bdd9c9edfaeb11c33714fee059bd73c65ddda4d9/docs/specification.md#L157" target="_blank" rel="noopener noreferrer">A2A 1.0</a> 可以当场回一条消息。反过来，第 4 章那次查库要是得跑上半小时，MCP 工具也可以先给一张取件条。
       </div>
 
       <!-- Crisp White Interactive Figure 5.4 -->
@@ -1221,7 +1228,7 @@
                 <tr>
                   <td class="py-3 px-4 font-bold text-[#0F766E]">MCP（纵向）</td>
                   <td class="py-3 px-4">Agent → 工具 / 数据源</td>
-                  <td class="py-3 px-4">工具无独立大脑，结果回到调用方窗口</td>
+                  <td class="py-3 px-4">调用方选工具、填参数，服务端可当场返回，也可以交给后台跑</td>
                   <td class="py-3 px-4">查数据库、读文件、发 Slack、调内部 API（一切确定性外部能力）</td>
                 </tr>
                 <tr>
@@ -1233,12 +1240,18 @@
                 <tr>
                   <td class="py-3 px-4 font-bold text-[#1D4ED8]">A2A（横向）</td>
                   <td class="py-3 px-4">独立 Agent ↔ 独立 Agent</td>
-                  <td class="py-3 px-4">完全黑盒封装：互不共享提示词、内存和私有工具</td>
+                  <td class="py-3 px-4">对方自行组织工作，双方约定消息、任务和交付物</td>
                   <td class="py-3 px-4">跨部门、跨公司、异构框架的独立自治 Agent 之间派发异步任务</td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p id="task-receipt" data-glossary-target class="text-[15.5px] leading-[1.82] text-[#3F3B36]">
+            以 2026-07-28 版的 <span class="term" data-term="mcp_tasks">MCP Tasks</span> 为例。双方都支持<a class="source-ref" href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/b01915d4bbce59b39f65a36a89282f40e72921a4/docs/extensions/tasks/overview.mdx" target="_blank" rel="noopener noreferrer">这项可选扩展</a>时，查库工具接了活儿，可以先返回 <code>taskId</code>。把它写进本地存档。隔一会儿再用 <code>tasks/get</code> 查，<code>working</code> 是还在跑，<code>completed</code> 就能从同一份回执里取出报表。如果中途还缺资料，状态是 <code>input_required</code>，客户端用 <code>tasks/update</code> 补交。
+          </p>
+          <p class="text-[15.5px] leading-[1.82] text-[#3F3B36]">
+            拿回刚才那张工单，<code>thread_id</code> 在自己这边找存档，<code>taskId</code> 到对方那里取结果。还有一种麻烦，刚把请求送过去，连取件条都没收到，网络就断了。这时候手里连 <code>taskId</code> 都没有。涉及扣款、退款的事，仍得靠事先约好的业务单号查账。
+          </p>
         </div>
 
         <!-- TAB 2: 3 Real-World Production Multi-Agent Blueprints -->
@@ -1610,7 +1623,7 @@
             <div class="font-semibold text-[#1C1917]">非科班 30 秒看懂这段代码在干嘛：</div>
             <p>① <strong>定义“存档本”（SQLAgentState）</strong>：规定好每一步要把哪些数据记进存档，比如草稿 SQL、预估影响行数和本次写入的单号。</p>
             <p>② <strong>写一道死规矩门禁（policy_gate）</strong>：纯代码检查——只有预计影响行数 ≤ 500，且后台确认有权修改这家客户的数据，才送去审批。连写 3 版都不合格就停下。</p>
-            <p>③ <strong>设置“进 Boss 房前自动暂停”（interrupt_before）</strong>：告诉引擎在真正改库之前自动把进度存进数据库并停下来等老板签字。</p>
+            <p>③ <strong>把审批单独放一站。</strong> <a class="source-ref" href="https://github.com/langchain-ai/docs/blob/d8ca9b3913713fdfdcdc4ade225663bd1702d116/src/oss/langgraph/interrupts.mdx" target="_blank" rel="noopener noreferrer"><code>interrupt()</code> 暂停后恢复</a>，这一站会从头跑一遍。所以单号放在上一站生成，真正的写入放在下一站。<code>db</code> 和 <code>llm_generate_sql</code> 代表业务端提供的接口，批准结果由服务端核实身份和草稿版本后传入。</p>
           </div>
           <div class="code-block code-annotated" style="border:0;border-radius:0;">
             <div class="code-block-header">
@@ -1619,6 +1632,7 @@
             <pre><code>from typing import Literal, TypedDict
 from uuid import uuid4
 from langgraph.graph import StateGraph, END
+from langgraph.types import Command, interrupt
 from langgraph.checkpoint.postgres import PostgresSaver
 
 # ① 定义“游戏存档本”：整个流程里所有需要记住的字段都在这
@@ -1629,51 +1643,63 @@ class SQLAgentState(TypedDict):
     estimated_rows: int     # 提前模拟估算会改动多少行数据
     draft_count: int        # 已经起草了几版（防止死循环）
     write_id: str           # 这一次写入的单号，随草稿一起存档
+    approved: bool          # 这一版是否获批
 
 # ② 站点 A：让 AI 起草 SQL 语句
 def draft_sql_node(state: SQLAgentState) -> dict:
     sql, est_rows = llm_generate_sql(state["user_request"])
     # 只返回有变化的新字段，引擎会自动合并进最新存档
     return {"draft_sql": sql, "estimated_rows": est_rows,
-            "draft_count": state["draft_count"] + 1, "write_id": str(uuid4())}
+            "draft_count": state["draft_count"] + 1, "write_id": str(uuid4()), "approved": False}
 
 # ③ 确定性“质检门”：纯代码拍板，绝不把风控托付给 AI 的心情
-def policy_gate(state: SQLAgentState) -> Literal["execute_write", "draft_sql", "abort"]:
+def policy_gate(state: SQLAgentState) -> Literal["review", "draft_sql", "abort"]:
     # 由后端按当前身份核对租户和允许的操作，不能光在草稿里找 WHERE 字样
     if 0 &lt;= state["estimated_rows"] &lt;= 500 and db.is_allowed_update(state["draft_sql"]):
-        return "execute_write"
+        return "review"
     # 连写 3 版还不合格就停下来
     if state["draft_count"] &gt;= 3:
         return "abort"
     # 否则打回“起草站点”重新写
     return "draft_sql"
 
-# ④ 站点 B：真正执行改库（必须带幂等键，防止断网重试改两遍）
+# ④ 审批站。恢复时这里从头执行，interrupt 返回审批人的决定
+def review_node(state: SQLAgentState) -> dict:
+    decision = interrupt({"write_id": state["write_id"], "sql": state["draft_sql"],
+                          "rows": state["estimated_rows"]})
+    approved = (isinstance(decision, dict)
+                and decision.get("write_id") == state["write_id"]
+                and decision.get("approved") is True)
+    return {"approved": approved}
+
+# ⑤ 只有获批的版本才走到这里。事务内再核对身份和实际行数
 def execute_write_node(state: SQLAgentState) -> dict:
-    # 真正写入时，在事务里复核权限和实际行数，超限就回滚。断电恢复沿用存档里的单号
     db.execute_safely(state["draft_sql"], idempotency_key=state["write_id"], max_rows=500)
     return {}
 
-# ⑤ 把站点连成地图，并装上“自动存档器”与“改库前自动暂停”
 builder = StateGraph(SQLAgentState)
 builder.add_node("draft_sql", draft_sql_node)
+builder.add_node("review", review_node)
 builder.add_node("execute_write", execute_write_node)
 builder.set_entry_point("draft_sql")
 builder.add_conditional_edges("draft_sql", policy_gate, {
-    "draft_sql": "draft_sql", "execute_write": "execute_write", "abort": END
+    "draft_sql": "draft_sql", "review": "review", "abort": END
 })
+builder.add_conditional_edges("review", lambda s: "execute_write" if s["approved"] else END)
 builder.add_edge("execute_write", END)
 
 with PostgresSaver.from_conn_string(DATABASE_URL) as checkpointer:
     # 首次部署时先运行一次 checkpointer.setup() 建表
-    app = builder.compile(
-        checkpointer=checkpointer,          # 每走完一关自动存进 Postgres 数据库
-        interrupt_before=["execute_write"], # 关键！真正改库前强制暂停等人工批准
-    )
-    cfg = {"configurable": {"thread_id": "tx_8941_acme"}}
-    app.invoke({"thread_id": "tx_8941_acme", "user_request": "升级套餐", "draft_count": 0}, cfg)
-    # 老板确认了这版草稿后，隔天也能用同一工单号接着跑。改稿要重新校验和审批
-    # app.invoke(None, cfg)</code></pre>
+    app = builder.compile(checkpointer=checkpointer)
+    ticket = str(uuid4())  # 只在新建工单时分配，服务端保存，恢复用原号
+    cfg = {"configurable": {"thread_id": ticket}}
+    result = app.invoke({"thread_id": ticket, "user_request": "升级套餐",
+                         "draft_count": 0}, cfg, durability="sync")
+    if result.get("__interrupt__"):  # 这一版符合规则，已暂停等审批
+        pending = result["__interrupt__"][0].value
+        # 另一次请求里，经核验的审批结果包含 write_id 和 approved
+        # app.invoke(Command(resume=decision), cfg, durability="sync")
+        # 驳回就结束这一版。改稿要重新过门禁、重新审批。</code></pre>
           </div>
         </div>
 
@@ -1825,10 +1851,10 @@ async def orchestrate_audit(overview: str) -> str:
             <div class="space-y-3.5 text-[15.5px] leading-relaxed text-[#3F3B36]">
               <p><strong class="text-[#1D4ED8]">一句人话直击本质：</strong>绝不能把进度放内存里裸奔，必须把整个任务做成<strong class="text-[#1C1917]">「按工单号每步落盘存档 + 高危前自动暂停 + 写操作带防重键」</strong>的持久化状态机。</p>
               <ul class="list-disc pl-5 space-y-2">
-                <li><strong>1. 每步落盘 Checkpointer：</strong>每个站点跑完就把完整状态写入数据库；哪怕服务器半路重启，新节点按 <code class="ch5-mono">thread_id</code> 读最新存档无缝接着跑，前面烧过的 Token 绝不白费。</li>
-                <li><strong>2. 风险分级与声明式暂停：</strong>只读查询自动放行；写库/打款/删文件配置 <code class="ch5-mono">interrupt_before</code>，执行前释放算力挂起，向审批人推送“将要执行的语句 + 预估影响行数”。</li>
-                <li><strong>3. 人工可改稿、可回滚：</strong>允许审批人在恢复前直接修补存档 JSON（比如补全 <code class="ch5-mono">LIMIT</code>），或写清驳回意见让状态机时间旅行回滚到起草站点重写。</li>
-                <li><strong>4. 外部写操作必须幂等：</strong>每个高危工具调用绑定唯一 <code class="ch5-mono">idempotency_key</code>，彻底杜绝因网络超时重试导致的“重复扣款/重复发消息”。</li>
+                <li><strong>1. 按工单存档。</strong>用 <code>thread_id</code> 找到最后一份写完的存档。下一站可能会重跑，关键节点可以选同步持久化。</li>
+                <li><strong>2. 先核对，再暂停。</strong>写入前用 <code>interrupt()</code> 递出草稿和单号，审核人身份、权限和草稿版本由服务端核实。</li>
+                <li><strong>3. 改稿要复审。</strong>从旧检查点分叉只改变后面的流程。已经提交的外部事务不会自动撤销，需要按业务规则另做冲正。</li>
+                <li><strong>4. 写入按单号去重。</strong>服务端把业务变更和单号登记放在同一笔事务里。同一单号、同样内容重试返回原结果，内容不同则拒绝。</li>
               </ul>
             </div>
           </div>
@@ -3081,6 +3107,29 @@ async def orchestrate_audit(overview: str) -> str:
 
         if (!btnRun || !editorEl) return;
 
+        // The external service keeps its own receipts, separate from the workflow log.
+        const receipts = new Map();
+        const receiptEl = document.getElementById('sm-receipt');
+
+        function submitToBilling(state) {
+          const key = state.idempotency_key;
+          const receipt = receipts.get(key);
+          if (receipt && receipt.sql !== state.draft_sql) {
+            appendLog('同一单号的内容已经改变，退回核对。', 'red');
+            return;
+          }
+          if (receipt) {
+            receipt.attempts++;
+          } else {
+            receipts.set(key, { sql: state.draft_sql, tx: state.tx_id, attempts: 1 });
+          }
+          const saved = receipts.get(key);
+          receiptEl.textContent = `${saved.tx} · 本单请求 ${saved.attempts} 次，提交 1 次`;
+          appendLog(receipt
+            ? `计费系统查到单号 ${key} 已办过，退回原回执 ${saved.tx}，没有重复写入。`
+            : `计费系统登记单号 ${key}，事务 ${saved.tx} 已提交。`, 'teal');
+        }
+
         let checkpoints = [];
         let inspectingIndex = 0;
         let currentStatus = 'IDLE';
@@ -3250,7 +3299,9 @@ async def orchestrate_audit(overview: str) -> str:
           btnRun.disabled = currentStatus === 'RUNNING' || isPaused || currentStatus === 'DONE';
           btnApprove.disabled = !isPaused || editorEl.readOnly;
           btnRollback.disabled = !(isPaused || currentStatus === 'DONE');
+          btnRollback.textContent = currentStatus === 'DONE' ? '从 #2 另起一版' : '驳回，回到 #2 重写';
           btnCrash.disabled = checkpoints.length <= 1 || currentStatus === 'RUNNING';
+          btnCrash.textContent = currentStatus === 'DONE' ? '模拟回执丢失重试' : '模拟服务器断电';
 
           const statusMap = {
             IDLE:         ['待命', 'bg-[#F3EFE7] text-[#57534E] border-[#E6E0D5]'],
@@ -3267,6 +3318,9 @@ async def orchestrate_audit(overview: str) -> str:
         function resetMachine() {
           clearTimers();
           checkpoints = [];
+          receipts.clear();
+          receiptEl.textContent = '尚未提交';
+          crashOverlay.classList.remove('is-visible');
           visitedNodes = new Set();
           currentNode = null;
           currentStatus = 'IDLE';
@@ -3315,13 +3369,13 @@ async def orchestrate_audit(overview: str) -> str:
         document.getElementById('sm-patch-safe').addEventListener('click', () => {
           if (editorEl.readOnly) return;
           const st = deepClone(checkpoints[checkpoints.length - 1].state);
-          st.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active' LIMIT 20;";
+          st.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active';";
           st.estimated_rows = 12;
           st.risk_level = 'LOW_SCOPED';
-          st.review_feedback = '人工改稿：补齐 tenant_id 租户隔离条件并限制最多改 20 行';
+          st.review_feedback = '人工改稿：按 tenant_id 核对租户，只改有效的订阅';
           checkpoints[checkpoints.length - 1].state = st;
           inspectCheckpoint(checkpoints.length - 1);
-          appendLog('人工直接修改了暂停存档：已注入安全 tenant_id 条件与 LIMIT 20。', 'teal');
+          appendLog('审批人已改稿，只查这个租户名下的有效订阅。', 'teal');
         });
 
         document.getElementById('sm-patch-danger').addEventListener('click', () => {
@@ -3382,33 +3436,36 @@ async def orchestrate_audit(overview: str) -> str:
           latestState.human_approved = true;
           approval.state = deepClone(latestState);
           inspectCheckpoint(inspectingIndex);
-          appendLog('人工已批准，携带最新存档恢复执行 [执行写入]...', 'teal');
+          receiptEl.textContent = '这一版已批准，等待核对';
+          appendLog(`已存好审批决定和写入单号 ${latestState.idempotency_key}。`, 'teal');
 
           activeTimers.push(setTimeout(() => {
             const s4 = deepClone(latestState);
-            s4.tx_id = `pg_tx_${Math.floor(100000 + Math.random() * 899999)}`;
-            pushCheckpoint(nextCpId(), 'execute', '执行事务', s4);
+            s4.tx_id = `tx_${String(checkpoints.length).padStart(4, '0')}`;
+            pushCheckpoint(nextCpId(), 'execute', '待核对', s4);
             updateGraphVisuals(['sm-edge-gate-exec', 'sm-edge-exec-verify']);
-            appendLog(`站点 [执行写入] 已携带幂等键 ${s4.idempotency_key} 提交事务。`, 'blue');
+            appendLog(`计费系统收到 ${s4.idempotency_key}，核对影响范围后才提交。`, 'blue');
           }, 420));
 
           activeTimers.push(setTimeout(() => {
             const s5 = deepClone(checkpoints[checkpoints.length - 1].state);
-            if (Number(s5.estimated_rows) > 10000) {
+            if (Number(s5.estimated_rows) > 500) {
+              receiptEl.textContent = '超过 500 行，未提交';
               s5.verify_status = 'BLOCKED_AND_ROLLED_BACK';
-              s5.review_feedback = `安全对账拦截：变更 ${s5.estimated_rows} 行超过 10,000 行红线，事务已自动撤销并打回重写！`;
+              s5.review_feedback = `本次预估 ${s5.estimated_rows} 行，超过 500 行的限制。事务未提交，退回重写。`;
               pushCheckpoint(nextCpId(), 'verify', '对账拦截!', s5);
               updateGraphVisuals(['sm-edge-exec-verify', 'sm-edge-verify-fail']);
-              appendLog(`🚨 [自动对账] 发现异常超限（${s5.estimated_rows} 行），撤销写入并自动打回 [起草 SQL]！`, 'red');
+              appendLog(`[自动对账] 超出上限（${s5.estimated_rows} 行），退回起草。`, 'red');
 
               activeTimers.push(setTimeout(() => {
                 const sRev = deepClone(s5);
-                sRev.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active' LIMIT 20;";
+                sRev.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active';";
                 sRev.estimated_rows = 12;
                 sRev.risk_level = 'LOW_SCOPED';
                 sRev.human_approved = false;
                 sRev.tx_id = null;
                 delete sRev.idempotency_key;
+                delete sRev.verify_status;
                 currentStatus = 'RETRY_PAUSED';
                 pushCheckpoint(nextCpId(), 'approval_gate', '重写待复审', sRev);
                 updateGraphVisuals(['sm-edge-verify-fail', 'sm-edge-draft-gate']);
@@ -3416,11 +3473,12 @@ async def orchestrate_audit(overview: str) -> str:
                 appendLog('AI 已按拦截日志重写安全 SQL（12 行），重新停在审批闸门等待复审。', 'ochre');
               }, 850));
             } else {
+              submitToBilling(s5);
               s5.verify_status = 'PASS_RECONCILED';
               s5.verified_rows = s5.estimated_rows;
               pushCheckpoint(nextCpId(), 'verify', '对账通过', s5);
               updateGraphVisuals(['sm-edge-gate-exec', 'sm-edge-exec-verify', 'sm-edge-verify-done']);
-              appendLog(`站点 [自动对账] 核验无误：实际更新 ${s5.verified_rows} 行。`, 'teal');
+              appendLog(`[自动对账] 演示按预估值更新 ${s5.verified_rows} 行，实际业务需以数据库回执为准。`, 'teal');
 
               activeTimers.push(setTimeout(() => {
                 const s6 = deepClone(checkpoints[checkpoints.length - 1].state);
@@ -3442,20 +3500,23 @@ async def orchestrate_audit(overview: str) -> str:
           currentStatus = 'RUNNING';
           visitedNodes = new Set(['plan', 'draft_sql']);
           syncButtons();
-          appendLog('人工驳回！正在像游戏读档一样回到 cp_002（起草 SQL）重新生成方案...', 'ochre');
+          receiptEl.textContent = receipts.size ? '旧单已提交，重写另开新单' : '驳回重写，尚未提交';
+          appendLog(receipts.size
+            ? '回到 cp_002 另起一版。先前提交的交易仍在计费系统里，读档不会撤销交易。'
+            : '审批人驳回了草稿，回到 cp_002 重新起草。', 'ochre');
           updateGraphVisuals(['sm-edge-rollback']);
 
           activeTimers.push(setTimeout(() => {
             const rewound = deepClone(cp2.state);
-            rewound.review_feedback = '人工驳回：按公司名匹配可能重名，请改用主键 tenant_id 并加 LIMIT 50';
-            rewound.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active' LIMIT 50;";
+            rewound.review_feedback = '按公司名可能重名，改用 tenant_id，并核对订阅状态';
+            rewound.draft_sql = "UPDATE billing_subs SET tier='enterprise' WHERE tenant_id='acme_09' AND status='active';";
             rewound.estimated_rows = 12;
             rewound.risk_level = 'LOW_SCOPED';
             rewound.human_approved = false;
             rewound.tx_id = null;
             pushCheckpoint(nextCpId(), 'draft_sql', '读档重写 v2', rewound);
             updateGraphVisuals(['sm-edge-rollback', 'sm-edge-draft-gate']);
-            appendLog('基于 cp_002 分叉重写完成：使用 tenant_id + LIMIT 50（预计 12 行）。', 'blue');
+            appendLog('新草稿已按租户编号和有效状态筛选，预估影响 12 行。', 'blue');
 
             activeTimers.push(setTimeout(() => {
               const sGate = deepClone(rewound);
@@ -3472,14 +3533,24 @@ async def orchestrate_audit(overview: str) -> str:
         btnCrash.addEventListener('click', () => {
           const latest = checkpoints[checkpoints.length - 1];
           if (!latest) return;
-          crashDetail.textContent = `已从数据库恢复：tx_8941_acme → ${latest.id}（${latest.label}），丢失步数 = 0`;
+          if (currentStatus === 'DONE') {
+            // Re-send the approved request without the receipt. No workflow rollback.
+            const sent = checkpoints.find(cp => cp.node === 'approval_gate' &&
+              cp.state.idempotency_key === latest.state.idempotency_key);
+            if (!sent) return;
+            appendLog('假如刚才没收到回执，带着审批时存下的单号再发一次。', 'ochre');
+            submitToBilling(sent.state);
+            inspectCheckpoint(checkpoints.length - 1);
+            return;
+          }
+          crashDetail.textContent = `按工单号查找存档 tx_8941_acme → ${latest.id}（${latest.label}）`;
           crashOverlay.classList.add('is-visible');
           appendLog('💥 模拟服务器意外断电，内存进度全部清空...', 'red');
 
           activeTimers.push(setTimeout(() => {
             crashOverlay.classList.remove('is-visible');
             inspectCheckpoint(checkpoints.length - 1);
-            appendLog(`🔄 新服务器上线，已从 Checkpointer 无损读档恢复到 ${latest.id}（${latest.label}）！`, 'teal');
+            appendLog(`已恢复到 ${latest.id}（${latest.label}）。`, 'teal');
           }, 1150));
         });
 

@@ -391,7 +391,7 @@
           </li>
           <li>
             <strong class="text-[#1C1917]">公司接了 100 个工具后，为什么 Agent 反而变笨、变贵？</strong>
-            ——用 USB-C 理解 <span class="term" data-term="mcp">MCP 协议</span>，并用“案板减负”理解按需懒加载（Skills）。
+            ——用 USB-C 理解 <span class="term" data-term="mcp">MCP 协议</span>，再看主厨怎样按需翻手册、找工具。
           </li>
         </ol>
       </div>
@@ -811,7 +811,7 @@
                 <span id="msg-bar-total" class="font-mono font-semibold text-[#1C1917] tabular-nums">1,680 tok</span>
               </div>
               <div class="h-2.5 w-full rounded-full bg-[#EFECE5] overflow-hidden flex">
-                <div id="bar-sys" class="bg-[#1D4ED8] transition-all duration-400" style="width: 18%"></div>
+                <div id="bar-sys" class="bg-[#1D4ED8] transition-all duration-400" style="width: 13.36%"></div>
                 <div id="bar-asst" class="bg-[#B45309] transition-all duration-400" style="width: 0%"></div>
                 <div id="bar-obs" class="bg-[#6D28D9] transition-all duration-400" style="width: 0%"></div>
               </div>
@@ -909,7 +909,7 @@
         </div>
 
         <p class="figure-caption">
-          <strong>图 4.3 说明：</strong>MCP 基于成熟的 <span class="term" data-term="json_rpc">JSON-RPC 2.0</span> 通信规范，让 AI 客户端可以动态询问“你有哪些工具？”（<code class="font-mono">tools/list</code>）并按标准格式调用（<code class="font-mono">tools/call</code>），不再把某个具体厂商的接口硬编码在客户端里。
+          <strong>图 4.3</strong>　MCP 用 <span class="term" data-term="json_rpc">JSON-RPC 2.0</span> 传话。<code>tools/list</code> 拿到的是工具清单和参数说明，<code>tools/call</code> 才请服务端办事。图里只摘出方法和业务参数，省去了版本、能力等元数据。
         </p>
 
         <!-- Optional Deep Dive on MCP Primitives & Transports -->
@@ -933,7 +933,7 @@
 
       <!-- SUBSECTION 4B: CONTEXT POLLUTION & SKILLS LAZY LOADING -->
       <div class="space-y-6 pt-8 border-t border-[#E6E0D5]">
-        <div class="max-w-3xl space-y-3.5">
+        <div id="tool-search-example" data-glossary-target class="max-w-3xl space-y-3.5">
           <p class="font-mono text-xs uppercase tracking-widest text-[#78716C]">
             05 · 接通之后的反噬陷阱
           </p>
@@ -941,16 +941,18 @@
             实验 4.4：为什么工具塞太多，主厨反而找不到盐罐？
           </h2>
           <p class="text-[16.5px] text-[#3F3B36] leading-[1.85]">
-            <strong>按下葫芦浮起瓢：</strong>刚才图 4.3 用 MCP 漂亮地解决了“怎么接进来”的难题。但很多团队兴奋地一口气插上 5 个企业 MCP 服务后，瞬间给 Agent 挂了 100 多个工具——结果怪事立刻发生：<strong>回复变慢、账单翻倍，连最基础的工具都开始频繁选错！</strong>
+            上图里，PostgreSQL 服务把 <code>funnel_events</code> 这张表的结构交给了客户端。现在要统计昨天从下单到付款的转化率。同一个人买了三次，付了三笔款，表里就有三行付款记录。要是把付款笔数除以下单人数，转化率甚至能算到 100% 以上。
           </p>
           <p class="text-[16.5px] text-[#3F3B36] leading-[1.85]">
-            <strong>根因直觉：</strong>回头想想第 1 步，每个工具的说明书都是用文字写进<span class="term" data-term="context_window">上下文窗口</span>的（平均每个工具约 265 个 Token）。
-            把 100 个工具一次性硬塞进去，就像<strong>把 100 本厚厚的电器说明书全摊在主厨的案板上</strong>——菜还没切，案板先被占满（触发第 02 章讲的<span class="term" data-term="context_rot">上下文腐烂</span>），相似名字的工具（如 <code class="font-mono">get_user</code> 和 <code class="font-mono">fetch_account</code>）更会让大脑眼花缭乱。下面用实验 4.4 亲手量一量这笔隐形成本，以及怎么用“按需懒加载”一键救回来。
+            老同事交接这份报表时，多半会特别嘱咐一句，<strong>分母是昨天下过单的人，分子只算这批人里当天付过款的，每人算一次。</strong> 这句话值得写进做报表的手册。至于查库的工具叫什么、日期怎么填，工具自己有一份说明书。
+          </p>
+          <p class="text-[16.5px] text-[#3F3B36] leading-[1.85]">
+            客户端接得上 60 个工具，主厨做这道菜用得着的只有其中几个。把所有说明书摊在案板上，光读说明书就占了不少<span class="term" data-term="context_window">上下文</span>。也可以把目录留在手边，用到哪几本再拿哪几本。
           </p>
         </div>
 
         <div class="try-this max-w-4xl">
-          <strong>动手试一试：</strong>先拖动滑块把工具总数拉到 <strong>100 个</strong>，看开场说明书如何一口气吃掉近 2.8 万 Token、挑对工具的准确率跌破 65%；再点击右上角的<strong>「开启按需懒加载（Skills）」</strong>，亲眼看案板空间瞬间回收 85% 以上、准确率强势反弹回 94%！
+          同一份报表，图中橙线把说明书全摊开，蓝线只翻查库用的 5 本。工具一共就 5 个时，<strong>多带一本目录反倒占地方</strong>。接入的系统越多，按需查找才越合算。
         </div>
 
         <div class="figure-card p-5 sm:p-7 space-y-6">
@@ -964,27 +966,27 @@
                   <span class="text-xs text-[#78716C] font-mono">个工具</span>
                 </label>
                 <div class="flex items-center gap-1.5">
-                  <button data-preset-tools="8" class="ed-btn !py-0.5 !px-2 !text-xs">8 个</button>
-                  <button data-preset-tools="45" class="ed-btn !py-0.5 !px-2 !text-xs">45 个</button>
+                  <button data-preset-tools="5" class="ed-btn !py-0.5 !px-2 !text-xs">5 个</button>
+                  <button data-preset-tools="60" class="ed-btn !py-0.5 !px-2 !text-xs">60 个</button>
                   <button data-preset-tools="100" class="ed-btn !py-0.5 !px-2 !text-xs">100 个</button>
                 </div>
               </div>
               <input id="tool-count-slider" type="range" min="5" max="120" step="1" value="60" class="ed-slider">
               <div class="flex justify-between text-[11px] font-mono text-[#78716C]">
-                <span>5（黄金甜区）</span>
-                <span>30（衰减拐点）</span>
-                <span>60（明显拥挤）</span>
-                <span>120（严重爆表）</span>
+                <span>5</span>
+                <span>30</span>
+                <span>60</span>
+                <span>120</span>
               </div>
             </div>
 
             <!-- Progressive Disclosure / Skills Switch -->
             <div class="lg:col-span-5 flex items-center justify-between gap-3 rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] px-4 py-3.5">
               <div>
-                <div class="text-sm font-semibold text-[#1C1917]">按需懒加载（Skills / Progressive Disclosure）</div>
+                <div class="text-sm font-semibold text-[#1C1917]">按需查找工具（Tool Search）</div>
                 <div id="skills-mode-sub" class="text-xs text-[#C2410C] mt-0.5">当前关闭：全量说明书一次性摊在案板上</div>
               </div>
-              <button id="btn-skills-toggle" type="button" role="switch" aria-checked="false" class="ed-switch" aria-label="切换按需懒加载 Skills">
+              <button id="btn-skills-toggle" type="button" role="switch" aria-checked="false" class="ed-switch" aria-label="切换按需查找工具">
                 <span class="ed-switch-knob"></span>
               </button>
             </div>
@@ -993,79 +995,81 @@
           <!-- 3 Focused Tabular Metrics (Low Cognitive Load) -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4">
-              <div class="text-xs text-[#78716C] mb-1">开场说明书占用（还没说话先花掉）</div>
+              <div class="text-xs text-[#78716C] mb-1">规则和说明书合计</div>
               <div id="kpi-schema-tokens" class="font-mono text-2xl font-bold text-[#C2410C] tabular-nums">17,100 tok</div>
-              <div id="kpi-schema-delta" class="text-xs text-[#57534E] mt-1">开场即吃掉 128K 书桌 13.4% · 千次成本 $51.30</div>
+              <div id="kpi-schema-delta" class="text-xs text-[#57534E] mt-1">1,200 + 60 × 265</div>
             </div>
             <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4">
-              <div class="text-xs text-[#78716C] mb-1">首轮挑对工具的准确率</div>
-              <div id="kpi-accuracy" class="font-mono text-2xl font-bold text-[#B45309] tabular-nums">81.5%</div>
-              <div id="kpi-accuracy-delta" class="text-xs text-[#57534E] mt-1">近义工具互相干扰注意力</div>
+              <div class="text-xs text-[#78716C] mb-1">这次展开的业务工具</div>
+              <div id="kpi-loaded" class="font-mono text-2xl font-bold text-[#1D4ED8] tabular-nums">60 / 60</div>
+              <div id="kpi-loaded-note" class="text-xs text-[#57534E] mt-1">每份说明书按 265 个 Token 算</div>
             </div>
             <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4">
-              <div class="text-xs text-[#78716C] mb-1">懒加载回收的上下文空间</div>
-              <div id="kpi-reclaimed" class="font-mono text-2xl font-bold text-[#78716C] tabular-nums">0%</div>
-              <div id="kpi-reclaimed-sub" class="text-xs text-[#57534E] mt-1">打开右上角开关查看回收效果</div>
+              <div class="text-xs text-[#78716C] mb-1">两种摆法相差多少</div>
+              <div id="kpi-reclaimed" class="font-mono text-2xl font-bold text-[#0F766E] tabular-nums">13,951 tok</div>
+              <div id="kpi-reclaimed-sub" class="text-xs text-[#57534E] mt-1">按需查找少占 81.6%</div>
             </div>
           </div>
 
-          <!-- D3 Dual-Axis Scientific Chart -->
+          <!-- Compare the two prompt sizes on the same scale. -->
           <div class="context-chart-wrap">
-            <svg id="context-bloat-svg"></svg>
+            <svg id="context-bloat-svg" role="img" aria-label="全量与按需两种方式的上下文占用"></svg>
           </div>
+
+          <p id="ctx-count-note" class="text-sm text-[#57534E] leading-[1.75]" aria-live="polite">两边的固定规则和报表口径都占 1,200 个 Token，每份工具说明按 265 个算。</p>
 
           <!-- 128K Desk Partition Strip -->
           <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-[#1C1917]">128K 案板（上下文窗口）空间切分示意</span>
-              <span id="ctx-budget-summary" class="font-mono font-semibold text-[#1D4ED8] tabular-nums">留给思考与查资料的黄金空间：69%</span>
+              <span class="font-semibold text-[#1C1917]">上下文窗口 · 128,000 Token</span>
+              <span id="ctx-budget-summary" class="font-mono font-semibold text-[#1D4ED8] tabular-nums">还剩 87,860 Token（68.6%）</span>
             </div>
             <div class="h-3.5 w-full rounded-full bg-[#EFECE5] overflow-hidden flex">
-              <div id="ctx-seg-schema" class="bg-[#C2410C] transition-all duration-400" style="width: 18%"></div>
-              <div id="ctx-seg-history" class="bg-[#1D4ED8] transition-all duration-400" style="width: 22%"></div>
+              <div id="ctx-seg-schema" class="bg-[#C2410C] transition-all duration-400" style="width: 13.36%"></div>
+              <div id="ctx-seg-history" class="bg-[#1D4ED8] transition-all duration-400" style="width: 18%"></div>
               <div id="ctx-seg-free" class="bg-[#CCFBF1] flex-1 transition-all duration-400"></div>
             </div>
             <div class="flex flex-wrap gap-4 text-xs text-[#57534E]">
-              <span class="flex items-center gap-1.5"><i id="ctx-dot-schema" class="w-2.5 h-2.5 rounded-sm bg-[#C2410C] inline-block"></i>工具说明书税</span>
-              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#1D4ED8] inline-block"></i>聊天历史与检索文档</span>
-              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#0F766E]/40 inline-block"></i>留给推理与工具回执的净空间</span>
+              <span class="flex items-center gap-1.5"><i id="ctx-dot-schema" class="w-2.5 h-2.5 rounded-sm bg-[#C2410C] inline-block"></i>规则和说明书</span>
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#1D4ED8] inline-block"></i>旧对话和资料（23,040）</span>
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-[#0F766E]/40 inline-block"></i>留给推理和回执</span>
             </div>
           </div>
 
-          <!-- Plain-Chinese 3-Step Explanation of Progressive Disclosure / Skills -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <!-- One report, from the counting rule to the actual data. -->
+          <div id="skill-files" data-glossary-target class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
             <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4">
-              <div class="font-mono text-xs font-semibold text-[#0F766E] mb-1">第 1 层 · 只留薄目录卡</div>
+              <div class="font-mono text-xs font-semibold text-[#0F766E] mb-1"><span class="term" data-term="skills_progressive">Skills</span> · 这张表怎么算</div>
               <p class="text-sm text-[#3F3B36] leading-[1.75]">
-                平时只在案板上放一张很薄的技能目录（每个技能只写 1 句话描述，约 42 Token），外加一个“翻目录/查工具”元工具。
+                平时只读 <a class="source-ref" href="https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx" target="_blank" rel="noopener noreferrer"><code>SKILL.md</code></a> 开头 <span class="term" data-term="yaml">YAML</span> 里的名称和简介。做这份报表时，才翻到后面的 <span class="term" data-term="markdown">Markdown</span> 正文，读到“按人去重，只算当天下单的那批人”。
               </p>
             </div>
             <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4">
-              <div class="font-mono text-xs font-semibold text-[#1D4ED8] mb-1">第 2 层 · 命中再翻对应手册</div>
+              <div class="font-mono text-xs font-semibold text-[#1D4ED8] mb-1"><span class="term" data-term="tool_search">Tool Search</span> · 找到查库工具</div>
               <p class="text-sm text-[#3F3B36] leading-[1.75]">
-                只有当用户真要“查数据库漏斗”时，才临时把数据库那 5 个工具说明书与 <code class="font-mono">SKILL.md</code> 摆上桌，其余 95 个工具统统留在书架上。
+                支持工具检索的客户端会在获准使用的工具里<a class="source-ref" href="https://github.com/openai/openai-agents-python/blob/8cb8402ff1aaca57a2935c9479a80d2d0764be1e/examples/tools/tool_search.py" target="_blank" rel="noopener noreferrer">查找</a>，取回 <code>query_postgres</code> 等工具的名称、用途和参数。到这一步，还没读到一行订单。
               </p>
             </div>
             <div class="rounded-xl bg-[#FAF8F4] border border-[#E6E0D5] p-4">
-              <div class="font-mono text-xs font-semibold text-[#6D28D9] mb-1">第 3 层 · 常用套路封成脚本</div>
+              <div class="font-mono text-xs font-semibold text-[#6D28D9] mb-1">tools/call · 拿到查询结果</div>
               <p class="text-sm text-[#3F3B36] leading-[1.75]">
-                把固定多步查询打包成一段本地脚本直接跑完，只把精简后的结论放回案板——既省钱又防噪音。
+                客户端检查参数，发出工具调用。服务端校验权限后查到 80 人下单，其中 20 人付款。这张报表才有了 20 ÷ 80 = 25%。
               </p>
             </div>
           </div>
         </div>
 
         <p class="figure-caption">
-          <strong>实验 4.4 说明：</strong>这也是 Claude Code 中 <span class="term" data-term="skills_progressive" data-tip="按需分层加载技能手册与工具定义，避免开场把上百个工具塞爆上下文"><strong>Skills（渐进式披露）</strong></span>与 Tool Search 的共同智慧——生产经验红线是<strong>单轮直接摆给大脑的活跃工具尽量不超过 5–15 个</strong>。
+          <strong>图 4.4</strong>　比较的是查库前那一刻，规则和工具占了多大的地方。两边都算上同样的报表口径，蓝线还算了检索工具和技能目录。图里假定一次就找齐了 5 个工具。要是漏了查付款记录的那个，主厨还得再翻一回目录。省下的上下文很容易算，能不能找全、最后算得对不对，得拿实际的工单来验。
         </p>
 
         <!-- Post-Lab 2 Bridge -> New V3 Section (CodeAct, Computer Use & Security) -->
         <div class="max-w-3xl pt-4 border-t border-[#E6E0D5]">
           <p class="text-[16px] text-[#3F3B36] leading-[1.85]">
-            <strong class="text-[#1C1917]">小结与 2025–2026 的新瓶颈：</strong>
-            刚才的 MCP 统一了工具插口，Skills 解决了说明书膨胀。但在 2025–2026 年的真实生产落地中，工程师很快又遇到两个绕不开的新难题：
-            <strong>① 如果要一口气核对 80 笔订单或清洗 5,000 行表格，让大模型反复发 80 次 JSON 工具单实在太慢太贵；② 如果目标系统压根没有开放任何 API 或 MCP 接口，怎么办？</strong>
-            下面我们一起看看最前沿的三大实战答案：<strong>CodeAct、Computer Use 与生产安全三道硬防线</strong>。
+            这里有个和第 1 章相通的小细节。哪怕工具一个没增减，今天按名字排，明天按响应快慢排，模型每次读到的开头就变了。<a class="source-ref" href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/b01915d4bbce59b39f65a36a89282f40e72921a4/docs/specification/2026-07-28/server/tools.mdx" target="_blank" rel="noopener noreferrer">MCP 的工具规范</a>建议清单不变时按固定顺序返回。客户端把这段稳定的说明放在前面，后面再追加这次查到的几本手册，就更容易用上前缀缓存。
+          </p>
+          <p class="text-[16px] text-[#3F3B36] leading-[1.85] mt-4">
+            到这儿，主厨知道该用哪件家伙了。只剩一张总数报表，数据库自己就能把数算好。可要是手头的接口一次只能查一笔订单，核对 80 笔退款，传菜员还得来回跑 80 趟。
           </p>
         </div>
       </div>
@@ -1335,10 +1339,13 @@ flagged = []
         </div>
 
         <!-- Compact MCP 2025-2026 Ecosystem Evolution Callout -->
-        <div class="analogy-box max-w-4xl">
-          <div class="analogy-label">2025–2026 MCP 生态最新演进速递</div>
+        <div id="mcp-version-note" data-glossary-target class="analogy-box max-w-4xl">
+          <div class="analogy-label">在两份 MCP 日志里读到不同的开场白</div>
           <p class="text-[15px] text-[#3F3B36] leading-[1.82]">
-            MCP 协议在过去一年里已经从“开发者本地小玩具”进化为企业级基础设施：传输层从最初仅适合本机的 <strong>stdio 进程通信</strong>，升级为支持远程云端部署、无状态水平扩展与 <strong>OAuth 2.1 企业鉴权</strong>的 <strong>Streamable HTTP</strong>；更前沿的 <span class="term" data-term="mcp_apps" data-tip="MCP Apps：让 MCP 服务端不仅返回纯文本，还能直接在对话窗口里渲染交互式图表、表单或审批卡片">MCP Apps</span> 规范还允许工具服务端直接把可交互的图表、对比面板或审批表单嵌进宿主对话框里——人机协作不再只靠干巴巴的纯文字！
+            按 2025-11-25 版，客户端先发 <code>initialize</code> 商量版本和双方的能力。到 <a class="source-ref" href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/b01915d4bbce59b39f65a36a89282f40e72921a4/docs/specification/2026-07-28/changelog.mdx" target="_blank" rel="noopener noreferrer">2026-07-28 版</a>，每次请求都在 <code>_meta</code> 里带上版本和客户端能力，客户端也可以先用 <code>server/discover</code> 打听服务端支持什么。排查连不上的问题，先对照双方用的版本。新协议取消了这次握手，服务端照样得核对来人有没有查库的权限。
+          </p>
+          <p class="text-[15px] text-[#3F3B36] leading-[1.82] mt-3">
+            两边还都支持 <span class="term" data-term="mcp_apps">MCP Apps</span> 扩展时，查回来的报表能直接在对话里画出来。图上可以换日期、看明细，明细数据能给谁看，仍由服务端把关。
           </p>
         </div>
 
@@ -1602,7 +1609,7 @@ client = OpenAI()
                   <div class="font-semibold text-[#0F766E]">高分工程治理方案：</div>
                   <ol class="list-decimal pl-5 space-y-1.5">
                     <li><strong>量化定位双根因：</strong>100 个工具 Schema 开场就要吃掉 ~2.6 万 Input Token，直接拉高首字延迟（<span class="term" data-term="ttft">TTFT</span>）与每轮账单；同时大量命名相近的工具造成注意力稀释与参数混填。</li>
-                    <li><strong>四步治理：</strong>① 引入 <strong>Progressive Disclosure / Skills 懒加载</strong>（常驻只给轻量目录，命中领域再加载子集）；② 引入 <strong>Tool Search 工具检索</strong>动态注入 Top-K 候选工具；③ 按业务域拆分子 Agent，把单轮活跃工具严控在 <strong>5–15 个</strong>；④ 对稳定的常驻系统前缀开启 <strong>Prompt Caching</strong> 降低重复开销。</li>
+                    <li><strong>四步治理：</strong>① 引入 <strong>Progressive Disclosure / Skills 懒加载</strong>（常驻只给轻量目录，命中领域再加载子集）；② 引入 <strong>Tool Search 工具检索</strong>动态注入 Top-K 候选工具；③ 按业务域组织工具，拿历史工单核对必需工具能否找全、参数是否填对；④ 对稳定的常驻系统前缀开启 <strong>Prompt Caching</strong> 降低重复开销。</li>
                   </ol>
                 </div>
               </div>
@@ -1787,7 +1794,7 @@ client = OpenAI()
               </button>
             </div>
             <div class="quiz-feedback">
-              MCP 解决了“接口不统一（M×N）”的接线难题，但它无法自动替你给大脑“案板减负”。保留 MCP 统一底座，再叠加 Skills 按需懒加载把活跃工具压回 5–15 个，才是生产级标准组合拳！
+              MCP 管接线，客户端决定哪些说明书放进上下文。岗位手册可以用 Skills 按需翻阅，工具定义可以用 Tool Search 按需找回。拿一批真实任务跑过，才知道每次取回几个工具比较合适。
             </div>
           </div>
 
@@ -3721,8 +3728,9 @@ client = OpenAI()
 
       const kpiTokens = document.getElementById('kpi-schema-tokens');
       const kpiTokensDelta = document.getElementById('kpi-schema-delta');
-      const kpiAcc = document.getElementById('kpi-accuracy');
-      const kpiAccDelta = document.getElementById('kpi-accuracy-delta');
+      const kpiLoaded = document.getElementById('kpi-loaded');
+      const kpiLoadedNote = document.getElementById('kpi-loaded-note');
+      const countNote = document.getElementById('ctx-count-note');
       const kpiReclaimed = document.getElementById('kpi-reclaimed');
       const kpiReclaimedSub = document.getElementById('kpi-reclaimed-sub');
       const ctxBudgetSummary = document.getElementById('ctx-budget-summary');
@@ -3734,15 +3742,14 @@ client = OpenAI()
       let toolCount = Number(slider.value) || 60;
       let skillsEnabled = false;
 
-      function eagerTokens(k) { return Math.round(1200 + k * 265); }
-      function skillsTokens(k) {
-        const skillGroups = Math.ceil(k / 5);
-        return Math.round(1200 + skillGroups * 42 + 480 + Math.min(k, 5) * 215);
-      }
-      function eagerAccuracy(k) { return Math.max(46, Math.min(98, 97.6 - 0.13 * k - 0.0023 * k * k)); }
-      function skillsAccuracy(k) { return Math.max(89.5, Math.min(98, 97.8 - 0.036 * k)); }
-
-      const sampleXs = d3.range(5, 121, 5);
+      // Same task instructions and schema size. Only the tool selection differs.
+      const budget = 128000, history = 23040;
+      const base = 1200, schema = 265, groupSize = 5, entry = 42, search = 120;
+      const groups = k => Math.ceil(k / groupSize);
+      const eagerTokens = k => base + k * schema;
+      const skillsTokens = k => base + groups(k) * entry + search + Math.min(groupSize, k) * schema;
+      const fmt = n => n.toLocaleString('en-US');
+      const sampleXs = d3.range(5, 121);
       const svg = d3.select(svgEl);
 
       function renderChart() {
@@ -3752,14 +3759,13 @@ client = OpenAI()
         svg.attr('viewBox', `0 0 ${w} ${h}`);
         svg.selectAll('*').remove();
 
-        const margin = { top: 34, right: 56, bottom: 40, left: 56 };
+        const margin = { top: 34, right: 24, bottom: 40, left: 44 };
         const iw = w - margin.left - margin.right;
         const ih = h - margin.top - margin.bottom;
 
         const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
         const x = d3.scaleLinear().domain([5, 120]).range([0, iw]);
         const yTok = d3.scaleLinear().domain([0, 36]).range([ih, 0]);
-        const yAcc = d3.scaleLinear().domain([40, 100]).range([ih, 0]);
 
         // Pale horizontal hairlines
         g.append('g').selectAll('line')
@@ -3781,81 +3787,40 @@ client = OpenAI()
           .call(ax => ax.selectAll('text').attr('fill', INK.vermilion).attr('font-family', '"JetBrains Mono", monospace').attr('font-size', '10px'))
           .call(ax => ax.selectAll('path,line').attr('stroke', '#FECACA'));
 
-        // Right Y Axis: Accuracy
-        g.append('g').attr('transform', `translate(${iw}, 0)`)
-          .call(d3.axisRight(yAcc).tickValues([40, 55, 70, 85, 100]).tickFormat(d => `${d}%`))
-          .call(ax => ax.selectAll('text').attr('fill', INK.teal).attr('font-family', '"JetBrains Mono", monospace').attr('font-size', '10px'))
-          .call(ax => ax.selectAll('path,line').attr('stroke', '#99F6E4'));
-
-        // Axis Titles
-        g.append('text').attr('x', 0).attr('y', -14).attr('fill', INK.vermilion).attr('font-family', '"Noto Sans SC", sans-serif').attr('font-size', '10.5px').attr('font-weight', '600').text('▲ 说明书占用 (K tokens)');
-        g.append('text').attr('x', iw).attr('y', -14).attr('text-anchor', 'end').attr('fill', INK.teal).attr('font-family', '"Noto Sans SC", sans-serif').attr('font-size', '10.5px').attr('font-weight', '600').text('挑对工具准确率 (%) ▲');
-        g.append('text').attr('x', iw / 2).attr('y', ih + 33).attr('text-anchor', 'middle').attr('fill', INK.muted).attr('font-family', '"Noto Sans SC", sans-serif').attr('font-size', '10.5px').text('已挂载工具总数');
-
-        // Shaded Savings Band when Skills ON
-        if (skillsEnabled) {
-          const area = d3.area()
-            .x(d => x(d))
-            .y0(d => yTok(Math.min(eagerTokens(d), skillsTokens(d)) / 1000))
-            .y1(d => yTok(Math.max(eagerTokens(d), skillsTokens(d)) / 1000))
-            .curve(d3.curveMonotoneX);
-          g.append('path').datum(sampleXs).attr('d', area).attr('fill', 'rgba(15, 118, 110, 0.11)');
-        }
-
-        const lineTokEager = d3.line().x(d => x(d)).y(d => yTok(eagerTokens(d) / 1000)).curve(d3.curveMonotoneX);
-        const lineTokSkills = d3.line().x(d => x(d)).y(d => yTok(skillsTokens(d) / 1000)).curve(d3.curveMonotoneX);
-        const lineAccEager = d3.line().x(d => x(d)).y(d => yAcc(eagerAccuracy(d))).curve(d3.curveMonotoneX);
-        const lineAccSkills = d3.line().x(d => x(d)).y(d => yAcc(skillsAccuracy(d))).curve(d3.curveMonotoneX);
-
-        g.append('path').datum(sampleXs).attr('d', lineTokEager).attr('fill', 'none')
-          .attr('stroke', INK.vermilion)
-          .attr('stroke-width', skillsEnabled ? 1.4 : 2.6)
-          .attr('stroke-dasharray', skillsEnabled ? '4,4' : null)
-          .attr('stroke-opacity', skillsEnabled ? 0.5 : 0.95);
-
-        if (skillsEnabled) {
-          g.append('path').datum(sampleXs).attr('d', lineTokSkills).attr('fill', 'none')
-            .attr('stroke', INK.cobalt).attr('stroke-width', 2.6);
-        }
-
-        g.append('path').datum(sampleXs).attr('d', lineAccEager).attr('fill', 'none')
-          .attr('stroke', INK.ochre)
-          .attr('stroke-width', skillsEnabled ? 1.4 : 2.6)
-          .attr('stroke-dasharray', skillsEnabled ? '4,4' : null)
-          .attr('stroke-opacity', skillsEnabled ? 0.5 : 0.95);
-
-        if (skillsEnabled) {
-          g.append('path').datum(sampleXs).attr('d', lineAccSkills).attr('fill', 'none')
-            .attr('stroke', INK.teal).attr('stroke-width', 2.6);
-        }
-
-        // Crosshair
+        g.append('text').attr('y', -14).attr('fill', INK.muted)
+          .attr('font-size', '11px').text('上下文占用（Token）');
+        g.append('text').attr('x', iw / 2).attr('y', ih + 33).attr('text-anchor', 'middle')
+          .attr('fill', INK.muted).attr('font-size', '11px').text('已接入工具总数');
+        // A common scale keeps the comparison visible even before interaction.
         const curX = x(toolCount);
+        const onRight = curX > iw / 2;
         g.append('line').attr('x1', curX).attr('x2', curX).attr('y1', 0).attr('y2', ih)
           .attr('stroke', INK.primary).attr('stroke-opacity', 0.28).attr('stroke-dasharray', '3,3');
-
-        const activeTok = (skillsEnabled ? skillsTokens(toolCount) : eagerTokens(toolCount)) / 1000;
-        const activeAcc = skillsEnabled ? skillsAccuracy(toolCount) : eagerAccuracy(toolCount);
-
-        g.append('circle').attr('cx', curX).attr('cy', yTok(activeTok)).attr('r', 5.2)
-          .attr('fill', '#FFFFFF').attr('stroke', skillsEnabled ? INK.cobalt : INK.vermilion).attr('stroke-width', 2.4);
-
-        g.append('circle').attr('cx', curX).attr('cy', yAcc(activeAcc)).attr('r', 5.2)
-          .attr('fill', '#FFFFFF').attr('stroke', skillsEnabled ? INK.teal : INK.ochre).attr('stroke-width', 2.4);
-
-        const labelX = curX > iw * 0.72 ? curX - 8 : curX + 8;
-        const anchor = curX > iw * 0.72 ? 'end' : 'start';
-        g.append('text').attr('x', labelX).attr('y', Math.max(12, yTok(activeTok) - 10))
-          .attr('text-anchor', anchor)
-          .attr('fill', skillsEnabled ? INK.cobalt : INK.vermilion)
-          .attr('font-family', '"JetBrains Mono", monospace').attr('font-size', '10.5px').attr('font-weight', '700')
-          .text(`${activeTok.toFixed(1)}K tok`);
-
-        g.append('text').attr('x', labelX).attr('y', Math.min(ih - 8, yAcc(activeAcc) + 16))
-          .attr('text-anchor', anchor)
-          .attr('fill', skillsEnabled ? INK.teal : INK.ochre)
-          .attr('font-family', '"JetBrains Mono", monospace').attr('font-size', '10.5px').attr('font-weight', '700')
-          .text(`${activeAcc.toFixed(1)}% 准确`);
+        const series = [
+          { name: '全量', fn: eagerTokens, color: INK.vermilion, selected: !skillsEnabled },
+          { name: '按需', fn: skillsTokens, color: INK.cobalt, selected: skillsEnabled }
+        ];
+        const area = d3.area().x(x)
+          .y0(k => yTok(eagerTokens(k) / 1000))
+          .y1(k => yTok(Math.min(eagerTokens(k), skillsTokens(k)) / 1000));
+        g.append('path').datum(sampleXs).attr('d', area).attr('fill', 'rgba(29, 78, 216, 0.055)');
+        const top = Math.max(11, yTok(eagerTokens(toolCount) / 1000) - 12);
+        series.forEach(({ name, fn, color, selected }, i) => {
+          const y = k => yTok(fn(k) / 1000);
+          const line = d3.line().x(x).y(y);
+          g.append('path').datum(sampleXs).attr('d', line).attr('fill', 'none')
+            .attr('stroke', color).attr('stroke-width', selected ? 2.6 : 1.6)
+            .attr('stroke-dasharray', selected ? null : '5,3');
+          g.append('circle').attr('cx', curX).attr('cy', y(toolCount)).attr('r', selected ? 5 : 3)
+            .attr('fill', '#FFFFFF').attr('stroke', color).attr('stroke-width', 2);
+          const labelY = i === 0 ? top : Math.min(ih - 5, Math.max(top + 17, y(toolCount) - 10));
+          g.append('text').attr('x', curX + (onRight ? -10 : 10)).attr('y', labelY)
+            .attr('text-anchor', onRight ? 'end' : 'start').attr('fill', color)
+            .attr('paint-order', 'stroke').attr('stroke', '#FFFFFF').attr('stroke-width', 3)
+            .attr('font-size', '12px').attr('font-weight', selected ? 700 : 500)
+            .text(`${name} ${fmt(fn(toolCount))}`);
+        });
+        svg.attr('aria-label', `接入 ${toolCount} 个工具，全量占 ${eagerTokens(toolCount)}，按需占 ${skillsTokens(toolCount)} 个 Token。`);
       }
 
       function updateMetrics() {
@@ -3863,41 +3828,25 @@ client = OpenAI()
         const eTok = eagerTokens(toolCount);
         const sTok = skillsTokens(toolCount);
         const curTok = skillsEnabled ? sTok : eTok;
-        const eAcc = eagerAccuracy(toolCount);
-        const sAcc = skillsAccuracy(toolCount);
-        const curAcc = skillsEnabled ? sAcc : eAcc;
-
-        const savedTok = eTok - sTok;
-        const reclaimedPct = skillsEnabled && savedTok > 0 ? Math.round((savedTok / eTok) * 100) : 0;
-        const accGain = sAcc - eAcc;
-        const cost1k = (curTok * 1000 * 3) / 1e6;
-
-        kpiTokens.textContent = `${curTok.toLocaleString()} tok`;
-        kpiTokens.className = `font-mono text-2xl font-bold tabular-nums ${skillsEnabled ? 'text-[#0F766E]' : (curTok > 14000 ? 'text-[#C2410C]' : 'text-[#B45309]')}`;
-        const winPct = ((curTok / 128000) * 100).toFixed(1);
+        const diff = eTok - sTok;
+        const loaded = skillsEnabled ? groupSize : toolCount;
+        kpiTokens.textContent = `${fmt(curTok)} tok`;
+        kpiTokens.className = `font-mono text-2xl font-bold tabular-nums ${skillsEnabled ? 'text-[#1D4ED8]' : 'text-[#C2410C]'}`;
         kpiTokensDelta.textContent = skillsEnabled
-          ? (savedTok > 0 ? `比全量注入直省 ${savedTok.toLocaleString()} tok · 千次成本 $${cost1k.toFixed(2)}` : `工具极少时直接全量接入更轻 · 千次成本 $${cost1k.toFixed(2)}`)
-          : `开场即吃掉 128K 书桌 ${winPct}% · 千次成本 $${cost1k.toFixed(2)}`;
+          ? `${fmt(base)} + ${groups(toolCount)} × ${entry} + ${search} + ${loaded} × ${schema}`
+          : `${fmt(base)} + ${loaded} × ${schema}`;
+        kpiLoaded.textContent = `${loaded} / ${toolCount}`;
+        kpiLoadedNote.textContent = `${loaded} 份业务工具说明共 ${fmt(loaded * schema)} 个 Token`;
+        kpiReclaimed.textContent = `${fmt(Math.abs(diff))} tok`;
+        kpiReclaimed.className = `font-mono text-2xl font-bold tabular-nums ${diff >= 0 ? 'text-[#0F766E]' : 'text-[#C2410C]'}`;
+        kpiReclaimedSub.textContent = `按需查找比全量${diff >= 0 ? '少' : '多'}占 ${(Math.abs(diff) / eTok * 100).toFixed(1)}%`;
+        countNote.textContent = `两边的规则和报表口径都占 ${fmt(base)} 个 Token，每份工具说明按 ${schema} 个算。按需查找还要带上 ${groups(toolCount)} 条技能简介（每组最多 ${groupSize} 个工具，每条 ${entry} 个 Token）和检索工具本身（${search} 个 Token）。`;
 
-        kpiAcc.textContent = `${curAcc.toFixed(1)}%`;
-        kpiAcc.className = `font-mono text-2xl font-bold tabular-nums ${curAcc >= 90 ? 'text-[#0F766E]' : (curAcc >= 75 ? 'text-[#B45309]' : 'text-[#C2410C]')}`;
-        kpiAccDelta.textContent = skillsEnabled
-          ? `较全量注入反弹 +${accGain.toFixed(1)} 个百分点`
-          : (toolCount > 35 ? '近义工具互相干扰注意力' : '工具数量处于黄金甜区');
-
-        kpiReclaimed.textContent = `${reclaimedPct}%`;
-        kpiReclaimed.className = `font-mono text-2xl font-bold tabular-nums ${reclaimedPct > 0 ? 'text-[#0F766E]' : 'text-[#78716C]'}`;
-        kpiReclaimedSub.textContent = skillsEnabled
-          ? `仅常驻 ${Math.ceil(toolCount / 5)} 张轻量技能目录 + 活跃子集`
-          : '打开右上角开关查看懒加载效果';
-
-        const schemaWidthPct = Math.min(48, (curTok / 128000) * 100 * 1.65);
-        const freeRealPct = Math.max(10, Math.round(100 - (curTok / 128000) * 100 - 18));
-        segSchema.style.width = `${Math.max(2.5, schemaWidthPct)}%`;
+        const free = budget - history - curTok;
+        segSchema.style.width = `${curTok / budget * 100}%`;
         segSchema.className = `${skillsEnabled ? 'bg-[#0F766E]' : 'bg-[#C2410C]'} transition-all duration-400`;
         dotSchema.className = `w-2.5 h-2.5 rounded-sm ${skillsEnabled ? 'bg-[#0F766E]' : 'bg-[#C2410C]'} inline-block`;
-        ctxBudgetSummary.textContent = `留给推理与工具回执的黄金空间：${freeRealPct}%`;
-        ctxBudgetSummary.className = `font-mono font-semibold tabular-nums ${skillsEnabled ? 'text-[#0F766E]' : (curTok > 15000 ? 'text-[#C2410C]' : 'text-[#1D4ED8]')}`;
+        ctxBudgetSummary.textContent = `还剩 ${fmt(free)} Token（${(free / budget * 100).toFixed(1)}%）`;
 
         presetBtns.forEach(b => b.classList.toggle('is-active', Number(b.dataset.presetTools) === toolCount));
         renderChart();
@@ -3919,7 +3868,7 @@ client = OpenAI()
         toggleBtn.classList.toggle('is-on', skillsEnabled);
         toggleBtn.setAttribute('aria-checked', String(skillsEnabled));
         modeSub.textContent = skillsEnabled
-          ? '当前开启：仅放轻量目录，按需翻阅对应工具手册'
+          ? '当前开启：保留目录，只展开查库用的 5 份说明'
           : '当前关闭：全量说明书一次性摊在案板上';
         modeSub.className = `text-xs mt-0.5 ${skillsEnabled ? 'text-[#0F766E] font-medium' : 'text-[#C2410C]'}`;
         updateMetrics();

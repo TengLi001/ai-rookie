@@ -377,6 +377,27 @@
     .c-num { color: #B45309; }
     .c-cmt { color: #78716C; font-style: normal; }
 
+    .kv-lookup { margin: 2rem 0; }
+    .lookup-sheet { margin: 1rem 0; padding: 1rem 1.3rem; background: white; border: 1px solid #e6e0d5; border-radius: 14px; }
+    .lookup-head, .lookup-count { display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; align-items: baseline; }
+    .lookup-head { font-size: 14px; padding-bottom: .8rem; }
+    .lookup-head .mono { font-size: 13px; color: #57534e; }
+    .lookup-row {
+      --ink: #1d4ed8;
+      display: grid; grid-template-columns: minmax(315px, 4fr) 6fr;
+      gap: .65rem 2rem; align-items: center; border-top: 1px solid #ede8e0;
+      padding: 1rem 0; color: #57534e; font-size: 13px; line-height: 1.7;
+    }
+    .lookup-row + .lookup-row { --ink: #0f766e; }
+    .lookup-row strong, .lookup-row b { font-size: 15px; color: var(--ink); }
+    .lookup-rule { height: 10px; margin-top: .4rem; background: #f2efe9; border-radius: 2px; }
+    .lookup-rule i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
+    .lookup-note { border-top: 1px solid #ede8e0; padding-top: .8rem; font-size: 13px; line-height: 1.75; color: #57534e; }
+    @media (max-width: 760px) {
+      .lookup-row { grid-template-columns: 1fr; }
+      .lookup-sheet { padding-inline: 1rem; }
+    }
+
     @media (max-width: 1023px) {
       .ch7-lab2-canvas-wrap {
         height: 410px;
@@ -636,13 +657,13 @@
             </ul>
 
             <details class="deep-dive">
-              <summary><span>进阶深潜：GQA 与 DeepSeek 的 MLA 如何把 KV Cache 压缩 8–15 倍？</span></summary>
+              <summary><span>进阶深潜：GQA 与 DeepSeek 的 MLA 怎样节省 KV Cache</span></summary>
               <div class="deep-dive-body">
                 <p class="mb-2">
                   在长对话里，<span class="term" data-term="kv_cache">KV Cache</span> 显存占用等于 $2 \times L \times n_{\text{kv}} \times d_h \times S \times \text{bytes}$（层数 × KV 头数 × 维度 × 长度）。早期每个 Query 头都配一套独立 KV 头（MHA），很快就把显卡撑爆。
                 </p>
                 <p>
-                  <strong><span class="term" data-tip="Grouped-Query Attention（分组查询注意力）：让每 4–8 个 Query 头共享同一组 Key/Value 头，在几乎不损失精度的前提下把 KV Cache 显存直接缩小 4–8 倍。">GQA</span></strong>（Llama-3 / Qwen 标配）让每 8 个 Query 头共用 1 组 KV 头，显存立减 8 倍；而 DeepSeek-V2/V3 的 <strong><span class="term" data-tip="Multi-Head Latent Attention（多头潜在注意力）：先把 K 和 V 压缩成一个极窄的低秩潜在向量存入显存，推理时再用矩阵融合还原，可把 KV Cache 压低 93% 以上。">MLA</span></strong> 更进一步，把所有 KV 压缩进一个低秩潜在向量再存入缓存，显存骤降 93%+，直接把长文本 API 单价打穿地板。
+                  <strong><span class="term" data-term="gqa">GQA</span></strong> 让几位审稿人共用一份档案。8 个查询头共用 1 组 KV 头时，档案只用存原来的八分之一。DeepSeek-V2/V3 的 <strong><span class="term" data-term="mla_attention">MLA</span></strong> 则把每个位置的信息压缩起来存。第 7.4 节里，可以按同一份档案的长度算出两种办法各占多少显存。
                 </p>
               </div>
             </details>
@@ -1092,14 +1113,14 @@
           第四部分 · 2024–2026 底层架构演进综述
         </p>
         <h2 class="serif-heading text-2xl sm:text-[32px] font-bold leading-snug text-[#1C1917]">
-          突破 Transformer 的平方瓶颈：MHA → GQA → MLA → 混合线性与稀疏注意力
+          长对话里的 KV Cache，存多少、每次翻多少
         </h2>
         <p class="mt-4 text-[16.5px] leading-[1.85] text-[#3F3B36]">
           <strong class="text-[#1C1917]">为什么早期模型只敢给 4K 上下文，而今天的旗舰模型敢开放 200K 甚至 1M Token？</strong>
           障碍不在硬盘大小，而在显卡里最寸土寸金的 <span class="term" data-term="hbm" data-tip="HBM（高带宽显存）：紧贴 GPU 芯片的高速内存，例如一张昂贵的 H100 显卡一共只有 80 GB HBM，既要放模型权重又要放所有并发用户的 KV Cache。">HBM 显存</span>（一张 H100 总共只有 80 GB）。传统多头注意力为每一个词留下的历史“名片和内容包”过于肥大，上下文一长、并发一高，瞬间就会把显存撑爆（OOM）。
         </p>
         <p class="mt-3 text-[16.5px] leading-[1.85] text-[#3F3B36]">
-          为了砸碎这堵物理墙，2023 到 2026 年全球顶会与一线实验室走出了四条层层递进的优雅路线。先抛开矩阵维度，用四个生活比喻一分钟看懂它们的区别：
+          第 1 章里，模型一边读一边做笔记。到了机房，这些笔记要占地方，下一轮翻笔记又要花时间。把同一份档案交到 64 位审稿人手里，存几份、每份有多厚、每次要翻多少页，分别有办法省。
         </p>
       </div>
 
@@ -1123,7 +1144,7 @@
           </div>
           <h3 class="serif-heading text-[18px] font-bold text-[#1C1917]"><span class="term" data-term="gqa" data-tip="GQA（分组查询注意力）：将 Query 头分成若干组，每组共享同一套 Key/Value 头，几乎不损失精度却能把 KV Cache 压缩 4–8 倍。">GQA（分组查询注意力）</span></h3>
           <p class="mt-2 text-[14.5px] leading-[1.78] text-[#3F3B36]">
-            <strong class="text-[#92400E]">生活类比：每 8 位审稿人围坐一桌，合看 1 份公共档案夹。</strong>提问视角（Query）依然保持 64 路独立，但底层查阅的档案（KV）合并成 8 组共享。几乎零掉分，却把长上下文显存账单直接砍掉 8 倍！
+            <strong class="text-[#92400E]">生活类比：每 8 位审稿人围坐一桌，合看 1 份公共档案夹。</strong>提问视角（Query）依然保持 64 路独立，但底层查阅的档案（KV）合并成 8 组共享。在这组参数下，KV Cache 只占原来的八分之一。
           </p>
         </div>
 
@@ -1132,7 +1153,7 @@
             <span class="mono text-xs font-bold text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded">路线 3 · DeepSeek-V2 / V3 创新</span>
             <span class="mono text-xs text-[#0F766E] font-semibold">KV 暴降 93%+</span>
           </div>
-          <h3 class="serif-heading text-[18px] font-bold text-[#1C1917]"><span class="term" data-term="mla_attention" data-tip="MLA（多头潜在注意力）：先把多头 Key/Value 联合压缩进一条极窄的低秩潜在向量存入显存，推理时再用矩阵融合技巧还原，KV 显存直降 90% 以上。">MLA（多头潜在注意力）</span></h3>
+          <h3 class="serif-heading text-[18px] font-bold text-[#1C1917]"><span class="term" data-term="mla_attention">MLA（多头潜在注意力）</span></h3>
           <p class="mt-2 text-[14.5px] leading-[1.78] text-[#3F3B36]">
             <strong class="text-[#92400E]">生活类比：不存整箱纸质档案，而是拍成一张极薄的微缩胶片存档，用时当场投影放大。</strong>把 K 和 V 联合压缩进一条极窄的“潜在向量（Latent Vector）”放进显存，推理时用矩阵吸收技巧动态还原——按图里的参数，同样长的一份档案，KV 只占传统 MHA 的约 1/28。
           </p>
@@ -1141,18 +1162,19 @@
         <div class="ch7-figure-card p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="mono text-xs font-bold text-[#0F766E] bg-[#CCFBF1] px-2.5 py-0.5 rounded">路线 4 · 2025–2026 百万字前沿</span>
-            <span class="mono text-xs text-[#0F766E] font-semibold">近似 O(L) 线性扩展</span>
+            <span class="mono text-xs text-[#0F766E] font-semibold">按层分工或按需查阅</span>
           </div>
           <h3 class="serif-heading text-[18px] font-bold text-[#1C1917]"><span class="term" data-term="ssm_mamba" data-tip="混合线性注意力 / SSM（如 Mamba、MiniMax-01、Jamba）：用固定大小的滚动记忆状态以 O(L) 线性速度通读全文，仅在少数关键层穿插标准全注意力做精准检索。">混合线性 / SSM</span> 与 <span class="term" data-term="nsa_sparse" data-tip="NSA（原生稀疏注意力，Native Sparse Attention）：训练期就让模型学会只对压缩粗览块、关键精选块和局部滑窗块算注意力，硬件友好且大幅加速超长文本推理。">原生稀疏注意力 (NSA)</span></h3>
           <p class="mt-2 text-[14.5px] leading-[1.78] text-[#3F3B36]">
-            <strong class="text-[#92400E]">生活类比：平时拿笔记本边读边更新“固定页数的滚动摘要”一目十行，只在关键章节翻回原文精查。</strong>例如 7 层线性状态机（显存几乎不随文章变长膨胀）搭配 1 层精准全注意力，或用 NSA 只挑最相关的几块原文精算——彻底打通 1M 超长上下文！
+            <strong class="text-[#92400E]">生活类比：一部分审稿人只留一本随手更新的笔记，另外几位还保管着全部原件。</strong>
+            比如 <a class="source-ref" href="https://github.com/huggingface/transformers/blob/ecff27cf19b4fbbd7a75167eb40c8a35e12bfff6/docs/source/en/model_doc/qwen3_5.md#L27" target="_blank" rel="noopener noreferrer">Qwen3.5</a> 每 3 层线性注意力配 1 层全注意力。稀疏注意力走的是另一个方向，每回只挑档案里的某些部分细看。两种办法省下来的东西也就不尽相同。
           </p>
         </div>
       </div>
 
       <!-- Guided Try-This Strip for Lab 7.4 -->
       <div class="try-this mb-5 max-w-4xl">
-        <strong>动手试一试：</strong>① 在下方<strong>实验 7.4</strong> 里先点击<strong>「128K 代码库」</strong>，再点<strong>「1M 整部资料库」</strong>，亲眼看红色虚线（按 80 GiB 模拟的显存上限）如何瞬间把传统 MHA 挡在门外；② 再把右侧<strong>「并发请求数」</strong>拉到 <strong>16 路</strong> 并把 KV 精度切到 <strong>FP8</strong>，同一份档案，每个数字从 2 字节减到 1 字节，缓存体积就减半了。
+        同一份 128K 的代码库，4 个人各问一句，按下面这台 64 层的机器算，传统做法光存笔记就要 1 TiB。每 8 位审稿人合看一份，降到 128 GiB，还是超过了单卡给笔记留出的 64 GiB。把每个数字从 2 字节换成 1 字节，刚好压到预算线上。
       </div>
 
       <!-- NEW Interactive Lab 7.4 (D3.js Horizontal Bar Chart + Light Tweakpane) -->
@@ -1218,9 +1240,13 @@
           <div class="lg:border-l lg:border-[#E6E0D5] lg:pl-5">
             <div class="text-[12px] text-[#78716C]">混合线性 / SSM 显存</div>
             <div class="mt-1 text-[20px] font-bold mono tnum text-[#0F766E]" id="kv-metric-hybrid">16.9 GiB</div>
-            <div class="mt-0.5 text-[12px] text-[#78716C]" id="kv-metric-hybrid-sub">7:1 线性层几乎不吃 KV 显存</div>
+            <div class="mt-0.5 text-[12px] text-[#78716C]" id="kv-metric-hybrid-sub">8 层 GQA + 56 层固定状态</div>
           </div>
         </div>
+
+        <p class="text-[13.5px] leading-[1.72] text-[#57534E] mt-4">
+          混合一栏沿用同一套 64 层参数，只有全注意力层按 GQA 存档。每条请求的线性层状态按每层 4 MiB（FP16）或 2 MiB（FP8）估算。换成 3 层线性配 1 层全注意力，只借用了层数配比，不能拿这个数给某款模型配机器。
+        </p>
 
         <details class="deep-dive">
           <summary><span>进阶深潜：单 Token KV Cache 精确字节数公式（MHA vs GQA vs MLA）</span></summary>
@@ -1241,10 +1267,52 @@
         </details>
       </div>
 
+      <!-- Count entries used by one query separately from model-wide KV storage. -->
+      <figure id="kv-lookup" data-glossary-target class="kv-lookup">
+        <figcaption class="max-w-3xl">
+          <h3 class="serif-heading text-xl font-bold text-[#1C1917]">存下来的笔记，每次要翻多少</h3>
+          <p class="mt-3 text-[16.5px] leading-[1.85] text-[#3F3B36]">
+            审稿人翻到最后一页，手边刚读过的几行可以逐字看。前面几十万字，有人习惯记得细，到用的时候翻索引，挑几条出来细看。有人每一大段才记一条，回头把这本薄笔记从头翻到尾。<a class="source-ref" href="https://github.com/huggingface/transformers/blob/ecff27cf19b4fbbd7a75167eb40c8a35e12bfff6/docs/source/en/model_doc/deepseek_v4.md" target="_blank" rel="noopener noreferrer">DeepSeek-V4 的不同层</a>用上了这两种办法。
+          </p>
+        </figcaption>
+        <div class="lookup-sheet">
+          <div class="lookup-head">
+            <strong>最后一个位置能查阅的压缩记录</strong>
+            <span id="lookup-context" class="mono">128K · 131,072 Token</span>
+          </div>
+          <div class="lookup-row">
+            <div>
+              <strong><span class="term" data-term="csa">CSA · 压缩稀疏注意力</span></strong>
+              <p>每前进 4 个位置记一条，相邻记录有重叠。</p>
+            </div>
+            <div>
+              <div class="lookup-count"><span id="lookup-csa-pool">从 32,768 条里挑</span><b id="lookup-csa" class="mono">512 条</b></div>
+              <div class="lookup-rule" aria-hidden="true"><i id="lookup-csa-bar" style="width:50%"></i></div>
+            </div>
+          </div>
+          <div class="lookup-row">
+            <div>
+              <strong><span class="term" data-term="hca">HCA · 高度压缩注意力</span></strong>
+              <p>每 128 个位置合记一条，相邻记录不重叠。</p>
+            </div>
+            <div>
+              <div class="lookup-count"><span id="lookup-hca-pool">压成 1,024 条，全部看</span><b id="lookup-hca" class="mono">1,024 条</b></div>
+              <div class="lookup-rule" aria-hidden="true"><i id="lookup-hca-bar" style="width:100%"></i></div>
+            </div>
+          </div>
+          <p class="lookup-note">
+            按 Transformers 的 <a class="source-ref" href="https://github.com/huggingface/transformers/blob/ecff27cf19b4fbbd7a75167eb40c8a35e12bfff6/src/transformers/models/deepseek_v4/configuration_deepseek_v4.py#L141-L157" target="_blank" rel="noopener noreferrer">DeepSeek-V4 默认配置</a>估算。横条共用一把尺子，只数一条请求在各自这一层里参与注意力计算的压缩记录。两种层另外都能逐个看最近的 128 个位置。记录是向量，和第 2 章里写给人看的工作摘要不同。
+          </p>
+        </div>
+        <p class="max-w-3xl text-[16.5px] leading-[1.85] text-[#3F3B36]">
+          文章从 128K 加长到 1M，CSA 每次挑出来的仍然只有 512 条。可供它挑的记录从 32,768 条涨到了 262,144 条，索引器也要花工夫去找。HCA 省掉了挑选这道工序，要翻的薄笔记却从 1,024 条涨到了 8,192 条。<strong>少翻几页、少存几页，省的是两笔不同的开销。</strong>
+        </p>
+      </figure>
+
       <!-- Post-Section 4 Bridge into Section 5 -->
       <div class="ch7-bridge-note max-w-4xl">
-        <strong class="text-[#1C1917]">架构砸碎了“读不长、存不下”的显存墙 → 接下来行业撞上了另一堵更棘手的墙：</strong>
-        硬件能轻松扛住百万上下文后，大家突然发现：<strong>互联网上高质量的人类公开文本快被预训练吃干抹净了（Data Wall 数据墙）！</strong>那为什么 2025 到 2026 年大模型的能力不仅没停滞，反而还在代码、推理和多模态上狂飙突进？秘密就藏在下面这四股彻底改写游戏规则的新引擎里。
+        <strong class="text-[#1C1917]">一份资料放得下，仍然可能漏读。</strong>
+        第 3 章协议里的“上限”两个字，要是整页没找回来，得查知识库。如果整页已经交到了模型手上，它还把上限写成实付比例，就得另外考它是不是真读懂了。训练模型时，也得给它这样的题，让它知道自己错在哪儿。
       </div>
     </section>
 
@@ -1513,7 +1581,7 @@
           <div class="mt-4 pt-3.5 border-t border-[#E6E0D5]">
             <div class="text-[12px] font-semibold text-[#B45309] mb-1">对 AI 应用工程师的实际影响</div>
             <p class="text-[13.5px] leading-[1.7] text-[#57534E]">
-              永远把不变的系统提示词与工具文档置顶、把变化的用户问题放在最后，就能自动命中云端与 vLLM 的<strong>前缀缓存（Prefix Caching）</strong>，直接省掉 50%–90% 输入费用。
+              第 1 章把时间戳挪到手册后面，是为了让两次请求能共用开头那段笔记。自建 vLLM 服务，<span class="term" data-term="prompt_caching">前缀缓存</span>命中后少做的是预填充计算。用按量付费的接口，账单能省多少，还要看命中的 Token 数和服务商的计价。
             </p>
           </div>
         </article>
@@ -3754,6 +3822,7 @@
         contextLen: 131072,
         concurrency: 4,
         precision: 'FP16',
+        fullEvery: 8,
       };
 
       const svg = d3.select('#d3-kv-arch-svg');
@@ -3840,15 +3909,18 @@
         return `${Math.round(len / 1024)}K`;
       }
 
-      function computeKvGiB(ctxLen, conc, prec) {
+      function computeKvGiB(ctxLen, conc, prec, fullEvery) {
         const bytes = prec === 'FP8' ? 1 : 2;
         const L = 64, nq = 64, dh = 128;
         const GiB = 1024 ** 3;
         const mha = (2 * L * nq * dh * bytes * ctxLen * conc) / GiB;
         const gqa = mha / 8; // 8 KV heads
         const mla = (L * (512 + 64) * bytes * ctxLen * conc) / GiB; // DeepSeek MLA latent + decoupled RoPE
-        // Hybrid 7:1 Linear/SSM + Full GQA (only 8 of 64 layers keep GQA KV + 56 layers fixed ~4MB/layer SSM state)
-        const hybrid = (gqa / 8) + ((56 * 4 * 1024 * 1024 * (bytes / 2)) * conc) / GiB;
+        // Keep the other dimensions fixed. Model each linear layer as 4 MiB
+        // of state per sequence at FP16, and 2 MiB at FP8 for this exercise.
+        const fullLayers = L / fullEvery;
+        const fixedState = (L - fullLayers) * 4 * 1024 * 1024 * (bytes / 2);
+        const hybrid = gqa / fullEvery + fixedState * conc / GiB;
         return { MHA: mha, GQA: gqa, MLA: mla, Hybrid: hybrid };
       }
 
@@ -3856,8 +3928,26 @@
         return value > capacity ? '#C2410C' : value > kvBudget ? '#B45309' : '#0F766E';
       }
 
+      // Defaults from DeepseekV4Config. Count closed groups visible to the
+      // final query, not cache bytes, FLOPs, or the sum across all layers.
+      function updateCompressedAttention(length) {
+        const pool = Math.floor(length / 4);
+        const csa = Math.min(pool, 512);
+        const hca = Math.floor(length / 128);
+        const longest = Math.max(csa, hca, 1);
+        const format = n => n.toLocaleString('en-US');
+        const show = (id, text) => { document.getElementById('lookup-' + id).textContent = text; };
+        show('context', `${fmtCtx(length)} · ${format(length)} Token`);
+        show('csa-pool', `从 ${format(pool)} 条里挑`);
+        show('hca-pool', `压成 ${format(hca)} 条，全部看`);
+        for (const [name, count] of [['csa', csa], ['hca', hca]]) {
+          show(name, `${format(count)} 条`);
+          document.getElementById('lookup-' + name + '-bar').style.width = `${count / longest * 100}%`;
+        }
+      }
+
       function updateKvChart() {
-        const res = computeKvGiB(state.contextLen, state.concurrency, state.precision);
+        const res = computeKvGiB(state.contextLen, state.concurrency, state.precision, state.fullEvery);
         bars.transition().duration(300)
           .attr('width', (k) => Math.max(4, x(Math.min(MAX_AXIS, res[k]))))
           .attr('fill', (k) => budgetColor(res[k]));
@@ -3876,7 +3966,16 @@
         }
         document.getElementById('kv-metric-mha-sub').textContent =
           `每个 Token 存 ${state.precision === 'FP8' ? 1 : 2} MiB`;
-        document.getElementById('kv-metric-hybrid-sub').textContent = '8 层 GQA + 56 层固定状态';
+        const fullLayers = 64 / state.fullEvery;
+        document.getElementById('kv-metric-hybrid-sub').textContent =
+          `${fullLayers} 层 GQA + ${64 - fullLayers} 层固定状态`;
+        document.querySelectorAll('.kv-preset-btn').forEach(btn => {
+          const selected = Number(btn.dataset.ctx) === state.contextLen &&
+            Number(btn.dataset.conc) === state.concurrency && btn.dataset.prec === state.precision;
+          btn.classList.toggle('is-active', selected);
+          btn.setAttribute('aria-pressed', String(selected));
+        });
+        updateCompressedAttention(state.contextLen);
 
         const inside = archKeys.filter(key => res[key] <= kvBudget);
         const box = document.getElementById('lab4-insight-box');
@@ -3904,12 +4003,13 @@
           label: 'KV 精度',
           options: { 'FP16 (2字节)': 'FP16', 'FP8 (1字节)': 'FP8' },
         }).on('change', updateKvChart);
+        lab4Pane.addInput(state, 'fullEvery', {
+          label: '混合层配比', options: { '7 线性 + 1 全': 8, '3 线性 + 1 全': 4 },
+        }).on('change', updateKvChart);
       }
 
       document.querySelectorAll('.kv-preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.kv-preset-btn').forEach((b) => b.classList.remove('is-active'));
-          btn.classList.add('is-active');
           state.contextLen = Number(btn.dataset.ctx);
           state.concurrency = Number(btn.dataset.conc);
           state.precision = btn.dataset.prec;
