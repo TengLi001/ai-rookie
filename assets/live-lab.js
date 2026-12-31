@@ -322,6 +322,10 @@
       '  box-shadow: 0 6px 20px -6px rgba(28, 25, 23, 0.14), 0 1px 2px rgba(28, 25, 23, 0.06);',
       '  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;',
       '}',
+      '@media (max-width: 640px) {',
+      '  .ll-trigger { right: .8rem; bottom: calc(.8rem + env(safe-area-inset-bottom, 0px)); padding: .55rem .8rem; }',
+      '  .ll-trigger-sep, .ll-trigger-model { display: none; }',
+      '}',
       '.ll-trigger:hover {',
       '  transform: translateY(-1px);',
       '  border-color: #B8B0A2;',
@@ -1146,12 +1150,7 @@
       '<div class="ll-offline-banner" id="ll-offline-banner" style="display:none;"></div>' +
       '<div class="ll-body" id="ll-body"></div>';
 
-    var labSlot = document.querySelector('.course-lab-slot');
-    if (labSlot) {
-      trigger.insertAdjacentHTML('afterbegin',
-        '<svg class="nav-flask" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v6L4 19q-1 2 1.5 2h13q2.5 0 1.5-2L14 9V3M7 14h10"/></svg>');
-    }
-    (labSlot || document.body).appendChild(trigger);
+    document.body.appendChild(trigger);
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
 
