@@ -56,6 +56,7 @@ a.rb-crumb:hover { color:var(--accent); }
 .book-intro { width:var(--measure); margin:auto; padding:62px 0; }
 .rb-ready .book-intro { display:grid; width:var(--wide); grid-template-columns:minmax(0,1fr) minmax(0,.96fr); gap:3%; align-items:center; padding-block:clamp(42px,4.6vw,68px); border-bottom:1px solid var(--line); }
 .rb-plate { display:block; width:100%; height:auto; }
+.rb-print-list { display:none; }
 .rb-kicker,.rb-folio { display:flex; align-items:center; gap:.8em; color:var(--accent); letter-spacing:.06em; font:640 14px/1.6 var(--sans); }
 .rb-kicker::before,.rb-folio::before { content:''; width:2em; height:2px; background:currentColor; }
 .book-intro h1 { font:800 clamp(42px,4.25vw,61px)/1.26 var(--serif); letter-spacing:-.036em; margin:.4em 0 .38em; text-wrap:balance; color:#1a1c24; }
@@ -114,6 +115,7 @@ a.rb-crumb:hover { color:var(--accent); }
 [data-term] { color:var(--accent); border-bottom:1px dashed currentColor; cursor:help; }
 [data-term]:hover,[data-term][aria-expanded=true] { background:var(--wash); }
 main > .glossary { padding:2em 0; }
+main > .glossary::before { content:'本书词典'; display:block; font:800 1.8em/1.4 var(--serif); }
 main > .glossary dt { font-weight:650; margin-top:1em; }
 main > .glossary dd { margin:.35em 0; }
 .rb-tip { width:min(344px,calc(100vw - 24px)); position:fixed; z-index:40; padding:17px 19px 16px; background:#fff; border:1px solid var(--line); box-shadow:0 8px 34px #29201519; border-top:3px solid var(--accent); border-radius:10px; font:400 15px/1.8 var(--sans); color:var(--body); overflow:auto; max-height:min(430px,70dvh); }
@@ -204,13 +206,33 @@ body:has(.rb-panel[open]) { overflow:hidden; }
   *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }
 @media print {
+  @page {
+    margin:16mm;
+    @bottom-center { content:counter(page); color:#68625a; font:10pt 'JetBrains Mono',monospace; }
+  }
+  @page :first { @bottom-center { content:none; } }
   :root { --paper:white; --margin:0px; --wide:100%; --measure:100%; --bar:0; }
-  .rb-nav,.rb-begin,.rb-tip,.rb-skip,.rb-footer,.rb-panel,.rb-plate { display:none!important; }
-  .rb-ready .book-intro { display:block; padding:0 0 1cm; }
-  .chapter { font-size:12pt; line-height:1.75; padding:0; break-before:page; }
-  .chapter > h2,.chapter > h3,main > .glossary dt { break-after:avoid; }
-  .chapter > aside { break-inside:avoid; }
-  .lab { max-width:100%; margin:1em auto; break-inside:avoid; }
-  .chapter > pre { white-space:pre-wrap; }
-  main > .glossary[hidden] { display:block!important; break-before:page; }
+  .rb-nav,.rb-begin,.rb-tip,.rb-skip,.rb-footer,.rb-panel { display:none!important; }
+  .rb-ready .book-intro { display:block; padding:0 0 1cm; border:none; }
+  .rb-plate { width:102mm; margin:13mm auto 0; }
+  .rb-print-list { display:block; list-style:none; columns:2; column-gap:10mm; padding:4mm 0 0; margin:9mm 0 0; border-top:1px solid var(--line); font:11pt/1.85 var(--sans); }
+  .rb-print-list li { break-inside:avoid; }
+  .rb-print-list a { text-decoration:none; color:var(--ink); }
+  .rb-print-list b { margin-right:1em; font:550 10pt var(--mono); color:var(--accent); }
+  .chapter { font-size:12pt; line-height:1.65; padding:0; }
+  .book-intro + .chapter { break-before:page; }
+  .chapter + .chapter { padding-top:1.4em; margin-top:1.75em; }
+  .rb-folio,.chapter > h2,.chapter > h3,main > .glossary dt { break-after:avoid; }
+  .chapter > h2 { font-size:21pt; margin-block:.3em .55em; }
+  .chapter > h3 { font-size:15pt; margin-block:1.25em .45em; }
+  .chapter > :where(p,ul,ol,aside,details,blockquote,pre,.table-wrap) { margin-block:.8em; }
+  .chapter > h2 + p,.chapter > aside { break-inside:avoid; }
+  .chapter > aside,.chapter > blockquote { padding:.7em 1em; }
+  .chapter > pre { white-space:pre-wrap; padding:.65em 1em; line-height:1.6; }
+  .lab { max-width:100%; margin:.85em auto; break-inside:avoid; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .lab-stage { padding:13px; }
+  .lab > figcaption { padding:9px 14px; font-size:10.5pt; line-height:1.6; }
+  main > .glossary { display:block!important; break-before:page; font-size:11pt; }
+  main > .glossary dt { margin-top:.8em; }
+  main > .glossary dd { line-height:1.6; }
 }
