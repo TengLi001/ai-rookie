@@ -12,11 +12,12 @@
 
   function range(id, label, draw) {
     const input = get(id);
-    if (!input) return;
+    const output = input?.parentElement.querySelector('output');
+    if (!input || !output) return;
     const update = () => {
       const value = input.valueAsNumber;
       const caption = label(value);
-      text(id === 'months' ? 'month-value' : id + '-value', caption);
+      output.textContent = caption;
       input.setAttribute('aria-valuetext', caption);
       draw(value);
     };
@@ -56,7 +57,7 @@
       });
       text('evidence-note', evidence.checked
         ? '甲的 1,600 元是算出来的。乙的 0 元有房东的原话作依据。'
-        : '只有截图，甲、乙的中介费都还不知道。现在只能比较月租。');
+        : '只有截图，甲、乙的中介费都还不知道。按月租算出的差额里还没包括这笔钱。');
     }
     evidence.addEventListener('change', showSources);
     showSources();
@@ -81,9 +82,10 @@
     set(curves, 'point-a', width(1 - a / 45000));
     set(curves, 'point-b', width(1 - b / 45000));
     set(curves, 'point', width((1100 - diff) / 2000));
+    const savedRent = money(months * (rentB - rentA));
     let note;
-    if (diff > 0) note = '乙少花 ' + money(diff) + '。甲的服务费还没被每月省的租金抵完。';
-    else if (diff < 0) note = '甲少花 ' + money(-diff) + '。过了第八个月，甲每月多省 200 元。';
+    if (diff > 0) note = '乙少花 ' + money(diff) + '。甲在房租上省的 ' + savedRent + '抵不过 1,600 元的服务费。';
+    else if (diff < 0) note = '甲少花 ' + money(-diff) + '。房租省了 ' + savedRent + '，其中 1,600 元抵了服务费。';
     else note = '两套都花了 27,200 元。甲在房租上省下的 1,600 元刚好抵完服务费。';
     text('rent-note', '住 ' + months + ' 个月，' + note);
   });
@@ -180,7 +182,9 @@
     const monthly = get('monthly');
     // 30 steps include 1/3 and 2/3 exactly. Keep computations in integer multiples
     // of 1/30 to avoid comparing rounded losses at the changeover point.
-    const oddsLabel = steps => steps === 20 ? '2/3' : steps === 10 ? '1/3' : percent(steps / 30);
+    // Two decimal places keep the displayed multiplications correct to the nearest yuan.
+    const share = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 2 });
+    const oddsLabel = steps => steps === 20 ? '2/3' : steps === 10 ? '1/3' : share.format(steps / 30);
     function drawTerm(steps) {
       const both = monthly.checked;
       const lossA = both ? steps * (paidA(6) - paidB(6)) : 0;
