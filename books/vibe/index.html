@@ -215,7 +215,7 @@ GET   /api/s/1
     <p class="source">MDN 的 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">Fetch 用法说明</a>分别解释了检查响应状态和读取正文的过程。</p>
   </section>
 
-  <section class="chapter" id="ch04" data-title="程序重启后，名单还在吗">
+  <section class="chapter" id="ch04" data-title="把报名记录存到磁盘上">
     <h2>把报名记录存到磁盘上</h2>
     <p>刷新网页，重新运行的是浏览器里的代码，服务器上的程序一般还在接着运行。要知道更新程序以后原来的名单还能不能用，可以在自己的电脑上做个试验。先在两个浏览器里各报一个名字，确认两边都能查到，再停掉提供报名的程序。按原来的命令重新启动它，回到浏览器里刷新。</p>
     <p>有些试用版会在服务器启动时执行一句 <code>const names = []</code>，先准备一份空名单。每收到一条报名，就往这里添一个名字。程序工作时用来临时放数据的地方叫<span data-term="内存">内存</span>。名单如果只保存在内存里，程序一停，数据就没了。</p>
