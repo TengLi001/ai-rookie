@@ -31,37 +31,65 @@ def local_course():
 
 
 def check_vibe(page):
+    local = page.locator("#two-screens")
+    expect(local.locator('[data-v-out="listA"]')).to_have_text("甲")
+    local.locator('[data-v-choice="tabs"]').click()
+    expect(local.locator('[data-v-out="listA"]')).to_have_text("甲、乙")
+    local.locator('[data-v-choice="ports"]').click()
+    expect(local.locator('[data-v-out="listA"]')).to_have_text("甲")
+
+    count = page.locator('output[for="v-race-step"]')
+    expect(count).to_contain_text("9 人")
+    page.locator('#last-place [data-v-choice="together"]').click()
+    expect(count).to_contain_text("8 人")
+
     delay = page.locator("#v-delay")
     final = page.locator('#reply-order [data-v-out="last"]')
     delay.press("Home")
-    expect(final).to_have_text("屏幕上 5 人")
+    expect(final).to_have_text("显示 5 人")
     delay.press("End")
-    expect(final).to_have_text("屏幕上 4 人")
+    expect(final).to_have_text("显示 4 人")
     page.locator('#reply-order [data-v-out="guard"]').check()
-    expect(final).to_have_text("屏幕上 5 人")
+    expect(final).to_have_text("显示 5 人")
 
 
 def check_decisions(page):
+    page.locator("#dc-wechat").uncheck()
+    expect(page.locator("#dc-fee-b")).to_have_text("待确认")
+    page.locator("#dc-wechat").check()
+    expect(page.locator("#dc-fee-b")).to_contain_text("0 元")
     months = page.locator("#dc-months")
     months.press("Home")
     for n in range(3, 13):
         expect(page.locator("#dc-rent-a")).to_have_text(f"{3200*n+1600:,}")
         expect(page.locator("#dc-rent-b")).to_have_text(f"{3400*n:,}")
+        if n == 8:
+            expect(page.locator("#dc-rent-note")).to_contain_text("两套总费用相同")
         months.press("ArrowRight")
     expect(page.locator("#dc-cash-note")).to_contain_text("乙还差 3,600 元")
     page.locator("#dc-cash").press("End")
-    expect(page.locator("#dc-cash-note")).to_contain_text("两套都付得起")
+    expect(page.locator("#dc-cash-note")).to_contain_text("两套房都付得起")
+    page.locator("#dc-retain").press("End")
+    expect(page.locator("#dc-bill-note")).to_contain_text("多花 49 元")
 
 
 def check_writing(page):
+    for key in ("act", "scope", "time"):
+        page.locator(f'[data-restore="{key}"]').click()
+    expect(page.locator(".w-after")).to_have_text("我建议我们组再试四周。")
+    page.locator('[data-basis="extra"]').click()
+    expect(page.locator("#meeting-copy")).to_contain_text("160 人·分")
+    page.locator("#four-weeks").check()
+    expect(page.locator("#meeting-copy")).to_contain_text("640 人·分")
+
     requests = []
 
     def record(request):
         requests.append(request.url)
 
     page.on("request", record)
-    before = "原稿 <b>周五</b> 先发确定的几项。"
-    after = "改稿 <b>周五</b> 发全部。"
+    before = "会前比原来多用约 <b>10 分钟</b>。"
+    after = "会前只需用 <b>10 分钟</b>。"
     page.locator("#draft-a").fill(before)
     page.locator("#draft-b").fill(after)
     result = page.locator("#proof-result")
@@ -93,10 +121,16 @@ def read(page, base):
     assert box["x"] > page.viewport_size["width"] / 2
     assert box["y"] > page.viewport_size["height"] / 2
     page.locator(".series-link").click()
+    # The editing example quotes the shelf's actual introduction to the second book.
+    blurb = page.locator('[data-edition="decisions"] > p').text_content()
     for book, test in BOOKS.items():
+        title = page.locator(f'[data-edition="{book}"] h2').text_content()
         link = page.locator(f'[data-edition="{book}"] .shelf-next')
         expect(link).to_have_text("开始阅读")
         link.click()
+        expect(page.locator(".book-intro h1")).to_have_attribute("aria-label", title)
+        if book == "writing":
+            expect(page.locator("#book-copy .w-versions .w-text").first).to_have_text(blurb)
         expect(page.locator(".rb-start")).to_have_text("从头读起")
         page.locator(".rb-begin button").click()
         page.locator('.rb-list [href="#ch02"]').click()
