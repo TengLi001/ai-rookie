@@ -15,6 +15,7 @@
   if (!intro || !chapters.length) return;
   const title = intro.querySelector('h1').textContent.trim();
   const home = '../../index.html';
+  const shelf = '../index.html';
   const storageKey = 'ai-rookie:reader:' + book;
   const pad = n => String(n).padStart(2, '0');
   const chapterName = i => '第 ' + pad(i + 1) + ' 章';
@@ -90,6 +91,8 @@
   brand.prepend(mark);
   const crumb = link('#cover', title, 'rb-crumb');
   const actions = create('div', 'rb-nav-actions');
+  const books = link(shelf, '书架', 'rb-shelf');
+  books.prepend(icon('book'));
   const glossaryButton = button('search', '词典');
   glossaryButton.append(create('kbd', 'rb-key', '/'));
   glossaryButton.setAttribute('aria-label', '查阅本书词典');
@@ -97,7 +100,7 @@
   const contentsButton = button('menu', '目录');
   const number = create('span', 'rb-count', pad(chapters.length) + ' 章');
   contentsButton.append(number);
-  actions.append(glossaryButton, contentsButton);
+  actions.append(books, glossaryButton, contentsButton);
   inner.append(brand, crumb, actions);
   const progress = create('div', 'rb-progress');
   progress.setAttribute('aria-hidden', 'true');
@@ -137,7 +140,7 @@
   intro.append(copy, plate);
 
   const footer = create('footer', 'rb-footer');
-  footer.append(link('#cover', '回到书首'), create('span', '', title), link(home, 'ai-rookie 首页 →'));
+  footer.append(link('#cover', '回到书首'), create('span', '', title), link(shelf, '系列书架 →'));
   document.querySelector('main').after(footer);
   document.body.classList.add('rb-ready');
 

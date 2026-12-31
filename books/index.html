@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>给每天都在用 AI 的你 · ai-rookie 系列读本</title>
+  <meta name="description" content="从一张报名表、两份房源和一条周五要发的消息，读懂软件、判断与写作。">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="shelf.css">
+</head>
+<body class="shelf">
+  <nav class="rb-nav" aria-label="书架导航">
+    <div class="rb-nav-in">
+      <a class="rb-brand" href="../index.html"><img src="../assets/mark.svg" alt="">ai-rookie</a>
+      <span class="rb-crumb">系列读本</span>
+      <a class="shelf-original" href="../index.html">AI 应用与 Agent 工程读本 <span aria-hidden="true">↗</span></a>
+    </div>
+  </nav>
+  <main>
+    <header class="shelf-intro">
+      <h1>给每天都在用 <em>AI</em> 的你</h1>
+      <p>把一件事交给 AI，很快就能拿到一份像模像样的初稿。<br>这几本书从你拿到初稿以后写起。</p>
+    </header>
+    <div class="shelf-books">
+      <article data-edition="vibe">
+        <a class="jacket" href="vibe/index.html">
+          <div class="jacket-copy">
+            <div class="jacket-topic">Vibe Coding <span>11 章</span></div>
+            <h2><em>AI</em> 写好了<br>我的第一个小工具</h2>
+          </div>
+          <img src="plates/vibe.svg" width="620" height="486" alt="">
+        </a>
+        <p>你和朋友打开同一张羽毛球报名表，名单上却各自只有一个人。到了下个周六，这张表还得拿来接着用。</p>
+        <a class="shelf-next" href="vibe/index.html">开始阅读</a>
+      </article>
+      <article data-edition="decisions">
+        <a class="jacket" href="decisions/index.html">
+          <div class="jacket-copy">
+            <div class="jacket-topic">日常判断 <span>8 章</span></div>
+            <h2>和 <em>AI</em> 一起<br>做功课</h2>
+          </div>
+          <img src="plates/decisions.svg" width="620" height="486" alt="">
+        </a>
+        <p>每月少交 200 元，住半年能省 1,200 元。可昨天中介在微信里提过，签约时还得交半个月房租的服务费。</p>
+        <a class="shelf-next" href="decisions/index.html">开始阅读</a>
+      </article>
+      <article data-edition="writing">
+        <a class="jacket" href="writing/index.html">
+          <div class="jacket-copy">
+            <div class="jacket-topic">写作与表达 <span>8 章</span></div>
+            <h2>让 <em>AI</em> 帮我改稿，<br>话还是我说的</h2>
+          </div>
+          <img src="plates/writing.svg" width="620" height="486" alt="">
+        </a>
+        <p>你写的是“周五先把能定的几项发你”。请 AI 把话说得周到一点，拿回来一看，成了“周五前交付完整方案”。</p>
+        <a class="shelf-next" href="writing/index.html">开始阅读</a>
+      </article>
+    </div>
+    <aside class="shelf-after">
+      <img src="../assets/mark.svg" width="40" height="40" alt="">
+      <div>
+        <h2><a href="../index.html">亲手拆开 AI 应用与 Agent 的黑盒 <span aria-hidden="true">↗</span></a></h2>
+        <p>原书从公司的报销小助手讲起，顺着一次提问，看大模型怎样查资料、调工具，再把答案交到你手里。</p>
+      </div>
+    </aside>
+  </main>
+  <script>
+    function refreshBookmarks() {
+      for (const book of document.querySelectorAll('[data-edition]')) {
+        const next = book.querySelector('.shelf-next');
+        let position;
+        try { position = localStorage.getItem('ai-rookie:reader:' + book.dataset.edition); } catch {}
+        const saved = position && /^[a-z][a-z0-9_-]*$/i.test(position);
+        next.hash = saved ? position : '';
+        next.textContent = saved ? '接着上次读' : '开始阅读';
+        next.setAttribute('aria-label', next.textContent + '《' + book.querySelector('h2').textContent + '》');
+      }
+    }
+    addEventListener('pageshow', refreshBookmarks);
+    addEventListener('storage', refreshBookmarks);
+    refreshBookmarks();
+  </script>
+</body>
+</html>
