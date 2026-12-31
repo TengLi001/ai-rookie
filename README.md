@@ -22,6 +22,22 @@
 
 ---
 
+## 系列书架
+
+有了 AI 帮忙，一张报名表、两套房的比价单、一封写给邻居的信，很快就能有个初稿。接下来还会发生不少事。三本新书各选了一件，从头写到尾。
+
+| 读本 | 一路读下去 | 写作提纲 |
+| --- | --- | --- |
+| [AI 写好了我的第一个小工具](books/vibe/index.html) | 同一张羽毛球报名表，两个朋友各自只能看见自己的名字。第二周换了场地，上周的报名记录还得留着。 | [11 章](books/vibe/outline.md) |
+| [和 AI 一起做功课](books/decisions/index.html) | 每月少交 200 元，住半年却多花 400 元。搬进新家，比较两份宽带报价，还得翻出上月的手机账单。 | [8 章](books/decisions/outline.md) |
+| [让 AI 帮我改稿，话还是我说的](books/writing/index.html) | “周五先把能定的几项发你。”从回朋友的一句话，写到一封邀请邻居来缝补摊的信。 | [8 章](books/writing/outline.md) |
+
+启动 `./start.sh` 后从原书首页进入「系列书架」，也可直接打开 [书架文件](books/index.html)。三本书都能连续往下读，图可以随手调，按 `/` 可查本书的词。浏览器分别记住三本书的阅读位置。读书和用图无需密钥。
+
+[书架截图](docs/screenshots/09-series-books.png) · [开发进度和验收记录](docs/series-progress.md)
+
+---
+
 ## 为什么做 `ai-rookie`？
 
 很多人每天都在用 Claude / ChatGPT 写方案、理逻辑、改代码，对大模型已经有极好的使用手感；但一旦想真正迈入 **AI 应用与 AI Agent 工程开发**，往往会在两类资料之间卡壳：
@@ -217,7 +233,13 @@ ai-rookie/
 │   ├── 06-evals-production.html         # 第 06 章：Trace、pass^k、Trajectory Evals 与飞轮
 │   ├── 07-llm-internals-survey.html     # 第 07 章：3D 注意力、MLA/SSM、RLVR 与推理综述
 │   └── 08-agent-survey-interview.html   # 第 08 章：28 节点 Agent 演进谱系与系统设计白板
+├── books/
+│   ├── index.html                       # 系列书架
+│   ├── reader.js / reader.css           # 目录、随文查词、按段续读和打印
+│   ├── plates/                          # 三本读本的 SVG 封面插画
+│   └── vibe/、decisions/、writing/       # 各书正文、插图与写作提纲
 ├── docs/screenshots/                    # README 展示截图
+├── tests/                               # 章节、图号、词条检查和可选的浏览器测试
 ├── server.py                            # 零依赖 Python 静态服务 + 口令保护 OpenAI 代理
 ├── start.sh                             # 本地一键启动脚本
 ├── Dockerfile                           # 轻量级容器部署定义
