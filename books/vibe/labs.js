@@ -227,4 +227,60 @@
       : 'N31 虽然迟到，仍赶在 N33 前面画了四人。这一次屏幕最后是五人，换一种到达顺序还可能出错。';
     show({ first: time + ' ms', delayLabel: time + ' 毫秒', last: '屏幕上 ' + (stale ? 4 : 5) + ' 人', note });
   });
+
+  experiment('mixed-versions', ({ choice, figure, fields, show }) => {
+    const joined = Number(fields.joined.value);
+    const mixed = choice === 'mixed';
+    const back = choice === 'back';
+    const caps = [mixed ? 8 : 10, 10];
+    const labels = {
+      mixed: ['原版 · 一律按 8 人', '兼容版 · 读到 10 人'],
+      ready: ['兼容版 · 读到 10 人', '新版 · 读到 10 人'],
+      back: ['退回的兼容版 · 读到 10 人', '兼容版 · 读到 10 人']
+    };
+    figure.querySelectorAll('.v-seats').forEach((set, row) => {
+      const full = joined >= caps[row];
+      const tag = row === 0 ? 'A' : 'B';
+      Array.from(set.children).forEach((seat, i) => {
+        seat.classList.toggle('v-open', i >= joined && i < caps[row]);
+        seat.classList.toggle('v-closed', i >= caps[row]);
+        seat.classList.toggle('v-beyond', i >= caps[row] && i < joined);
+      });
+      fields['decision' + tag].classList.toggle('v-canceled', full);
+      show({
+        ['version' + tag]: labels[choice][row],
+        ['decision' + tag]: full ? '答复已满' : '接收第 ' + (joined + 1) + ' 人'
+      });
+    });
+    const note = mixed
+      ? joined === 7 ? '第 8 人两边都能收。只试到这里，看不出两版对容量的理解不同。'
+        : joined === 10 ? '十人都到了，两边都答满员。原版仍按八人算，前两位补进来时它就已经答满了。'
+        : '第 ' + (joined + 1) + ' 人能不能来，取决于请求落到哪一版。正式开放东馆以前，得先让所有还在接报名的程序都读得懂容量。'
+      : back ? '退掉新版，两个接请求的程序现在都运行兼容版。东馆仍按十人收，已办好的报名继续有效。'
+      : '兼容版和新版都从场次里读容量。即使换版期间两边都在接请求，也按同一个十人上限办理。';
+    show({ total: joined + ' 人已报', note });
+  });
+
+  experiment('restore-copy', ({ choice, figure, fields, show }) => {
+    const left = choice !== 'snapshot';
+    const joined = choice === 'fill';
+    const times = { snapshot: '20:00', leave: '20:07', fill: '20:12' };
+    const notes = {
+      snapshot: '备份完成时，名单和副本逐条相同。这一刻之后的事不会自动写进刚保存的副本。',
+      leave: '原库里的 R78 已取消。副本仍算八人，眼下少了一人的差别很容易发现。',
+      fill: '两边都是八个人。直接拿副本顶上去，R78 会被算回来，后来补位的 R79 反倒找不到了。'
+    };
+    figure.querySelectorAll('.v-stamp').forEach((stamp, i) => {
+      stamp.classList.toggle('v-future', i > Number(left) + Number(joined));
+    });
+    fields.row78.classList.toggle('v-mismatch', left);
+    fields.row79.classList.toggle('v-mismatch', joined);
+    show({
+      live: times[choice] + ' 的原库',
+      old: left ? '已取消' : '有效',
+      newer: joined ? '有效' : '还没有',
+      total: left && !joined ? '7 人' : '8 人',
+      note: notes[choice]
+    });
+  });
 })();

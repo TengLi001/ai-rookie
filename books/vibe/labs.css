@@ -241,3 +241,39 @@
   .lab .v-matrix tbody th span { display:block; }
   .lab .v-matrix tbody th span::before { content:none; }
 }
+
+/* The same event seen before, during and after a deployment. */
+.lab .v-worker { margin-top:14px; padding:14px 4% 8px; border-top:1px solid var(--line); }
+.lab .v-worker>div:first-child { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; column-gap:15px; color:var(--muted); font-size:15px; }
+.lab .v-worker b { font-weight:500; }
+.lab .v-worker strong { color:var(--v-good); font-size:17px; font-weight:600; }
+.lab .v-worker strong.v-canceled { color:var(--v-rust); }
+.lab .v-seats { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:1.4%; margin-top:12px; }
+.lab .v-seats i { height:28px; background:#3e6cc1; border:1px solid #3e6cc1; border-radius:4px; }
+.lab .v-seats i.v-open { background:white; border:2px solid var(--teal); }
+.lab .v-seats i.v-closed { background:repeating-linear-gradient(135deg,#fff6ef 0 5px,#eed6bf 5px 7px); border-color:#d8a78f; }
+.lab .v-seats i.v-beyond { background:repeating-linear-gradient(135deg,#3e6cc1 0 5px,#e9dacd 5px 7px); border-color:#3561b5; }
+
+/* A backup is one moment in the history of the roster. */
+.lab .v-history { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin-bottom:24px; }
+.lab .v-stamp { color:var(--v-good); position:relative; text-align:center; font-size:15px; }
+.lab .v-stamp b { display:block; margin-bottom:23px; font:600 16px/1.45 var(--mono); }
+.lab .v-stamp b::before { content:''; z-index:1; position:absolute; left:calc(50% - 6px); top:29px; width:12px; height:12px; border-radius:50%; background:currentColor; }
+.lab .v-stamp:not(:first-child)::after { content:''; position:absolute; height:2px; width:100%; top:34px; left:-50%; background:currentColor; }
+.lab .v-stamp.v-future { color:#797269; }
+.lab .v-stamp.v-future::after { background:repeating-linear-gradient(90deg,#b8b2a8 0 5px,transparent 5px 9px); }
+.lab .v-stamp.v-future b::before { border:2px solid #b8b2a8; background:white; }
+.lab .v-ledgers>div { display:grid; grid-template-columns:30% 35% 35%; text-align:center; border-bottom:1px solid var(--line); align-items:center; padding:9px 0; font-size:15px; }
+.lab .v-ledgers>div:first-child { background:var(--v-grain); }
+.lab .v-ledgers b { font-weight:600; }
+.lab .v-ledgers .v-mismatch { background:var(--v-peach); color:var(--v-rust); }
+@media (max-width:680px) {
+  .lab .v-worker { padding-inline:0; }
+  .lab .v-worker>div:first-child,.lab .v-stamp,.lab .v-ledgers>div { font-size:14px; }
+  .lab .v-worker strong { font-size:15px; }
+  .lab .v-ledgers>div { grid-template-columns:29% 34% 37%; }
+  .lab .v-seats i { height:22px; }
+}
+@media (max-width:355px) {
+  .lab .v-ledgers>div { font-size:13px; }
+}

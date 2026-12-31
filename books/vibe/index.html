@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI 写好了我的第一个小工具 · ai-rookie</title>
+  <link rel="icon" href="../../assets/mark.svg">
   <meta name="description" content="请 AI 给球友做张报名页。从两张对不上的截图，读到第二个周六换大场。沿着一条报名记录，读代码、找错、验收和交接。">
   <link rel="stylesheet" href="../reader.css">
   <link rel="stylesheet" href="labs.css">
@@ -507,6 +508,103 @@ async function refresh() {
     <p>有了复现的办法，就把这个次序留作<span data-term="回归测试">回归测试</span>。修正前等三封信到齐，屏幕是四，库里是五。修正后两边都是五。把这两组结果交给 AI 核对就够了，球友的姓名、登录凭据和整份运行日志都不必贴进对话框。</p>
     <p>周六下午，八个人到了南馆。这场球打完，你把第 1 场关掉，原链接还可以看，不再收报名和取消。晚上再约下周，大家订到了东馆的大场，这次能来十个人。</p>
   </section>
+
+  <section class="chapter" id="ch10" data-title="下周换大场">
+    <h2>把八改成十，上周怎么办</h2>
+    <p>要说这两周里哪次最容易跟 AI 讲清楚想改什么，大概就是今天了。东馆比南馆多两个位置，报名上限从八人改成十人。</p>
+    <p>AI 把服务里的一行 <code>const limit = 8</code> 指给你看。写入前拿这个数和已报人数比，给网页的回信也带着这个数。只改一处，页面和服务就都知道可以来十个人了。</p>
+    <p>你点开上周的链接，页上写着「南馆，已结束，8 / 10」。这场球昨天还满满当当，今天看上去，倒像有两个人没来。</p>
+    <p>于是给 AI 补一条很具体的验收办法。把群里两条链接并排打开。<code>/s/1</code> 仍是 6 月 6 日的南馆，八人满，不能再改。<code>/s/2</code> 是 6 月 13 日的东馆，已经报了八个人时，还得再收两人。以后再订南馆，还能开八人的场。</p>
+
+    <h3 id="give-games-capacity">把这个数放回那一场球里</h3>
+    <p>第四章分开的两张表，这次省了不少功夫。日期和球馆跟着场次走，容量也跟着场次走。第一场已经有自己的那一行，添上一列 <code>capacity</code> 存八。第二场另添一行，填十。上周每条报名依旧指向第一场，一个报名号都不用改。</p>
+    <p>在已经有人用的数据库里，怎样从原来的表走到新的表，要留下能按顺序重做的记录。这种变更常叫<span data-term="数据库迁移">数据库迁移</span>。你请 AI 先把备份恢复到隔离的副本上，在那里试一次给场次表加列。</p>
+    <pre><code>ALTER TABLE events
+ADD COLUMN capacity INTEGER NOT NULL DEFAULT 8
+CHECK (typeof(capacity) = 'integer' AND capacity &gt; 0)</code></pre>
+    <p>读起来最要紧的是 <code>DEFAULT 8</code>。原先那些行没有这一列，SQLite 再读它们时会给出八。以后新开一场忘了填，读到的也是八。所以开东馆这场，写入时明确填十，存好还要重新读出来对一下。最后一行要求存下来的是大于零的整数。</p>
+    <p>请 AI 在副本上把旧程序也开起来试。要是旧程序添加一场球时只按顺序给了几个值，没写明要填哪些列，忽然多一列，原来那条指令就可能执行不了。就连读取时习惯于把整行按固定位置拆开，也值得检查。旧程序能跟新表一起用，得试过才知道。</p>
+    <p class="source">SQLite 对<a href="https://www.sqlite.org/lang_altertable.html">加列和默认值的说明</a>里，还写了哪些约束会让加列时需要检查已有记录。</p>
+
+    <h3 id="rollback-target">两个版本都能启动，答案却不同</h3>
+    <p>换版的几分钟里，同一台机器上，旧程序可能还在收尾，新程序已经开始接请求。即使两边用的是同一份数据库，旧程序还记着那个固定的八。阿宁第九个来，轮到哪个程序接她，就会有两种答案。</p>
+
+    <figure class="lab" id="mixed-versions">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="在演练副本上比较接请求的程序">
+          <button type="button" data-v-choice="mixed" aria-pressed="true">原版和兼容版</button>
+          <button type="button" data-v-choice="ready" aria-pressed="false">兼容版和新版</button>
+          <button type="button" data-v-choice="back" aria-pressed="false">退到兼容版</button>
+        </div>
+        <div class="v-intent">南馆 /s/1 已结束 · 8 人场<b>东馆 /s/2 开放 · 10 人场</b></div>
+        <div class="v-tools v-slider">
+          <label for="v-booked">东馆已有几人</label>
+          <input id="v-booked" data-v-out="joined" type="range" min="7" max="10" step="1" value="8">
+          <output for="v-booked" data-v-out="total">8 人已报</output>
+        </div>
+        <div class="v-worker">
+          <div><b data-v-out="versionA">原版 · 一律按 8 人</b><strong class="v-canceled" data-v-out="decisionA">答复已满</strong></div>
+          <div class="v-seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="v-closed"></i><i class="v-closed"></i></div>
+        </div>
+        <div class="v-worker">
+          <div><b data-v-out="versionB">兼容版 · 读到 10 人</b><strong data-v-out="decisionB">接收第 9 人</strong></div>
+          <div class="v-seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="v-open"></i><i class="v-open"></i></div>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">第 9 人能不能来，取决于请求落到哪一版。正式开放东馆以前，得先让所有还在接报名的程序都读得懂容量。</div>
+      </div>
+      <figcaption>图 10.1　两次试验各自从同一份东馆名单开始。实心格已经有人，空心格还能报，斜纹是原版没有算进去的两个位置。</figcaption>
+    </figure>
+
+    <p>你和 AI 把发版分成两趟。第一趟先在正式库备好副本，暂停写入，加列，核对旧场，再换上一个兼容版。这个版本已经会按每场的容量显示和收人，原有场次照常是八。等所有能接报名的程序都换好，旧页面送来的请求也验过了，才发第二版，给组织者添上开十人场的入口。</p>
+    <p>要是新入口出了问题，可以把程序退回已经认得容量的兼容版，东馆现有的十个位置仍能照常办理。这样的<span data-term="回滚">回滚</span>在副本上也要做一回，让第九个人真的报进去，再退程序，看他的报名还在不在，第十个人还能不能报。直接退到写死八人的原版，哪怕页面能开，也接不住这份新名单。</p>
+    <p>周五晚上，东馆刚好报到八个人。你把原链接和新链接都留给下周接手约球的朋友。还有件事得一起做一遍，万一以后有人把名单弄丢了，两个人都知道去哪儿找。</p>
+  </section>
+
+  <section class="chapter" id="ch11" data-title="第二个周六">
+    <h2>第二个周六</h2>
+    <p>周五晚上八点，东馆的名单上有八个人。那时做完的一份备份里，也有八个人。第二天一早，你和朋友照着 AI 整理的步骤，把备份放到另外一个地方，拿匹配的程序打开。两张名单放在一起，顶上都是「8 / 10」。</p>
+    <p>往下看到最后一行，两张表上却是两个不同的名字。你们把报名号也调出来。备份里是 R78，正式名单上已经换成了 R79。</p>
+
+    <figure class="lab" id="restore-copy">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="用同一份备份对照不同时刻的原库">
+          <button type="button" data-v-choice="snapshot" aria-pressed="false">20:00 备份</button>
+          <button type="button" data-v-choice="leave" aria-pressed="false">20:07 取消</button>
+          <button type="button" data-v-choice="fill" aria-pressed="true">20:12 补位</button>
+        </div>
+        <div class="v-history" aria-hidden="true">
+          <div class="v-stamp"><b>20:00</b>存下副本</div>
+          <div class="v-stamp"><b>20:07</b>R78 退出</div>
+          <div class="v-stamp"><b>20:12</b>R79 报名</div>
+        </div>
+        <div class="v-ledgers">
+          <div><span>东馆</span><b>恢复出的副本</b><b data-v-out="live">20:12 的原库</b></div>
+          <div><span>R71 至 R77</span><span>7 条有效</span><span>7 条有效</span></div>
+          <div data-v-out="row78" class="v-mismatch"><span>R78</span><span>有效</span><span data-v-out="old">已取消</span></div>
+          <div data-v-out="row79" class="v-mismatch"><span>R79</span><span>还没有</span><span data-v-out="newer">有效</span></div>
+          <div><span>合计</span><b>8 人</b><b data-v-out="total">8 人</b></div>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">两边都是八个人。直接拿副本顶上去，R78 会被算回来，后来补位的 R79 反倒找不到了。</div>
+      </div>
+      <figcaption>图 11.1　副本保留的是晚上八点那一刻。演练时原库还在，可以逐条比对。多出来的一次取消和一次报名，刚好从总人数上抵消了。</figcaption>
+    </figure>
+
+    <p>备份没坏。晚上八点零七分，有位球友退出。八点十二分，另一位朋友补进来。昨天如果真把那块盘弄丢了，光靠八点的备份，根本看不出后来这两件事。两个人总算有了一个比「备份成功」更有用的问题，<strong>上一次备份之后，有谁收到过我们给的承诺？</strong></p>
+
+    <h3 id="practice-recovery">在别处把一场球找回来</h3>
+    <p>你们把刚才做过的事写进项目的交接说明。备份用 SQLite 提供的在线备份办法，从正在使用的库里取一份前后一致的副本。有些运行方式下，刚提交的记录可能还在主文件旁边的日志里，在文件夹里只挑 <code>ball.db</code> 复制一份，就可能漏掉它们。</p>
+    <p>副本放到原盘损坏也能取到的地方，限制谁能读，记好生成时间和对应的数据库版本。演练<span data-term="恢复">恢复</span>时，先对着新路径核实一遍，测试程序既不会连回原库，也不会真的给球友发通知。请 AI 帮忙整理检查步骤，可以给它表的结构和假数据，真实副本留在受控的地方。</p>
+    <p>打开副本，先查文件和表有没有损坏，再查报名引用的场次还在不在。SQLite 里常用的 <code>PRAGMA integrity_check</code> 不含外键检查，后者另有一句 <code>PRAGMA foreign_key_check</code>。哪怕两项都过了，也把两场球分别打开，核对容量、有效报名号、取消记录和操作回执。刚才那两份库，前两项检查就都能过。</p>
+    <p class="source">SQLite 的<a href="https://www.sqlite.org/backup.html">在线备份</a>、<a href="https://www.sqlite.org/wal.html">预写日志</a>和<a href="https://www.sqlite.org/pragma.html#pragma_integrity_check">完整性检查</a>说明了这几项操作各自能保住什么。</p>
+    <p>真遇到事故，先暂停新的报名和取消，留好还在的原件，圈出从最后一份可靠副本到停写这一段时间。有独立保留的变更记录，就按顺序在副本上核对、补回，连当时的操作号和结果也要一起核实。要是只剩一张报名成功的截图，它能证明当时办过，没法证明后来没取消。拿不准的，先和本人确认，别急着把位置放出去。</p>
+    <p>这回只差十二分钟，就有两件要追。你们据此商量，报名最密的时候隔多久备一次，万一出事最多能接受逐个去问多少人。把从找到备份到能重新查名单实际花的时间也写下来。碰上开场前十分钟才出事，可能得由组织者先在群里接管。</p>
+
+    <h3 id="pass-it-on">轮到下周的人来试</h3>
+    <p>交班的朋友用自己的账号登录，在试用环境开一场球，照说明停一次报名，再独立找到备份、打开副本。你们在正式工具里交接组织权限，核对旧权限已经收回。交出去的还有正在用的版本号、两场球的链接、能退回哪一版、出事找谁。谁都不用把自己的密码发到群里。</p>
+    <p>至于球友的名字，大家约好保留多久，旧场次和备份到期一起安排清理。连同以后从旧副本恢复时，怎样把已经应当删掉的资料再清掉，也记在了说明里。</p>
+    <p>第二个周六，阿宁是第九个报的名。出门前她从群里翻到你发的那张截图，南馆，八个人，已结束。她往下翻了一周，点开东馆那条，把刚刚凑齐的十人名单也截了一张。</p>
+    <p>这次两张截图上的人数还是不一样。你看了看日期，带上球拍，去了东馆。</p>
+  </section>
   <dl class="glossary">
     <dt>localStorage</dt><dd>浏览器按来源保存的一小块本地空间，可以拿名字存取文字。普通窗口关掉再开，内容通常还在。换设备、换浏览器配置或清除网站数据，未必找得到。</dd>
     <dt>同源</dt><dd>比较两个常见的网页地址，看协议、主机名和有效端口能否一一对上。路径和问号后面的参数不参与这次比较。</dd>
@@ -531,6 +629,9 @@ async function refresh() {
     <dt>部署</dt><dd>把选好的程序连同需要的运行条件放到实际提供服务的地方。发布前后都要核实正在运行的版本、设置和它使用的数据。</dd>
     <dt>请求编号</dt><dd>标记这一次来回的编号，方便把浏览器和服务里的记录对起来。同一操作重发时，操作号不变，每次请求仍有自己的编号。</dd>
     <dt>回归测试</dt><dd>修改程序之后，把先前能触发问题的条件重新安排一遍，检查修好的问题有没有再次出现。</dd>
+    <dt>数据库迁移</dt><dd>让已有数据库从一个版本走到下一个版本的有序变更，可能调整表的结构，也可能整理已有内容。这里给每场球补上了容量。</dd>
+    <dt>回滚</dt><dd>把一次变更退回到能继续工作的状态。这里退的是程序版本，目标版本还要能正确使用现在的数据库。</dd>
+    <dt>恢复</dt><dd>把保存的副本重新变成可以使用的数据。恢复到哪一个时刻、那以后发生的事能否补齐，要分别核实。</dd>
   </dl>
 </main>
 </body>
