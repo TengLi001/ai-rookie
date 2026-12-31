@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>和 AI 一起做功课 · ai-rookie</title>
+  <meta name="description" content="从收藏夹里的两套房，到搬进来以后的第一张宽带账单。和 AI 一起找原文、补条件、算开销，在不熟悉的事情上慢慢有自己的判断。">
+  <link rel="icon" href="../../assets/mark.svg">
+  <link rel="stylesheet" href="../reader.css">
+  <link rel="stylesheet" href="labs.css">
+  <script defer src="../reader.js"></script>
+  <script defer src="labs.js"></script>
+</head>
+<body data-book="decisions">
+<main>
+  <header class="book-intro">
+    <h1>和 AI 一起做功课</h1>
+    <p>一份自己写的方案交给 Claude 改，哪怕它只改错了半句话，你多半也能看出来。换成一份头一回见的租房合同，ChatGPT 帮你读完，逐条解释得挺清楚，你拿回去再看，可能还是不知道该在哪一行停一停。</p>
+    <p>你大概也试过，多交代一点背景，回答往往会好一些。可你去问它，恰恰是因为这件事自己没办过。连哪几件事算得上要紧的背景，也得有人帮着想一想。</p>
+    <p>眼下你手里还没有合同。手机的收藏夹里，倒是有两套离公司都不太远的房子。</p>
+  </header>
+
+  <section class="chapter" id="ch01" data-title="收藏夹里的两套房">
+    <h2>收藏夹里的两套房</h2>
+    <p>一套每月 3,200 元，一套每月 3,400 元。你把两张截图发给 Gemini，请它把房租、面积、楼层和付款方式排在一起。为了说起来方便，我们也跟着这张表，把前一套叫甲，后一套叫乙。</p>
+    <p>就房租这一行看，甲每月少交 200 元。AI 顺手替你算了一年，少交 2,400 元。这个数挺可观，差不多够在新家添一张床了。</p>
+    <p>不过，你现在这份工作只定了半年。半年以后换不换地方上班，还说不准。昨天跟中介聊甲的时候，对方还提过一句，签约要收半个月租金的服务费。乙是房东直租，房东说不收这笔钱。</p>
+    <p>要是半年以后就搬走，甲在房租上省下的 1,200 元，还抵不过签约时交的那笔 1,600 元服务费。</p>
+
+    <h3 id="missing-costs">要是没想起昨天那条微信呢</h3>
+    <p>再回去看那张表，AI 把两张图上的数字都抄对了。你也很难指着表里的某一行说它填错了。整张表里压根没有中介费这一行。</p>
+    <p>这才是头一回办一件事最麻烦的地方。即便提醒你“仔细核对 AI 的回答”，你把两张截图从头到尾核对一遍，还是会漏掉同一笔钱。好在，哪怕手里只有这两张截图，照样能让它帮你找找看，表里可能还少了什么。</p>
+    <blockquote>我头一回自己租房。能陪我从签约那天一直想到退房吗？每一步我可能要给谁交钱，哪些钱还能拿回来？图上有的帮我摘出原话，没提到的先空着。</blockquote>
+    <p>沿着签约那天往下走，钱先后交到几个人手里。房租和押金是给房东的，带你看房的中介可能也要收一笔。说到这个人，昨天那条微信就想起来了。</p>
+
+    <figure class="lab" id="rent-evidence">
+      <div class="lab-stage">
+        <label class="dc-check"><input disabled type="checkbox" id="dc-wechat" checked>把昨天的两条微信也放进来</label>
+        <table class="dc-ledger">
+          <thead>
+            <tr><th scope="col">材料</th><th scope="col" class="dc-a">甲</th><th scope="col" class="dc-b">乙</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">房源截图</th><td><b>3,200</b> 元/月<br>押一付一</td><td><b>3,400</b> 元/月<br>押一付三</td></tr>
+            <tr><th scope="row">微信摘录</th><td id="dc-quote-a">签约收<mark>半个月租金</mark>的服务费。</td><td id="dc-quote-b">房东直租，<mark>免中介费</mark>。</td></tr>
+            <tr class="dc-derive"><th scope="row">中介费</th><td id="dc-fee-a"><b>1,600 元</b><small>3,200 × 0.5</small></td><td id="dc-fee-b"><b>0 元</b><small>房东明确说免</small></td></tr>
+            <tr><th scope="row">签半年<br>同价吗</th><td><span class="dc-blank">等回复</span></td><td><span class="dc-blank">等回复</span></td></tr>
+          </tbody>
+        </table>
+        <p class="dc-result" id="dc-evidence-note" aria-live="polite">甲的 1,600 元是算出来的。乙的 0 元有房东的原话作依据。</p>
+      </div>
+      <figcaption>图 1.1　两张截图里都没写中介费。拿掉微信，乙的 0 元也得一起拿掉。房源和消息均为教学示例。</figcaption>
+    </figure>
+
+    <p>假如乙的消息里只有“房东直租”四个字，AI 说“通常可以省一笔中介费”，这条提醒也有用。你可以拿它去问房东。要填进这次的账单，还差一句对这套房的确认。</p>
+    <p>做表时，像这样还没有拿到答案的地方有个名字，叫<span data-term="缺失值">缺失值</span>。你可以请 AI 在那里写上“待确认”，空着也行。要紧的是，回头让它算合计时，还得在合计旁边写清漏了哪几笔。否则空格留住了，加总时悄悄跳过去，算出来还是跟填了零一样。</p>
+    <p>甲这一边，最好连“半个月租金”五个字一起留下。假如后来谈下来月租能便宜一点，服务费跟着降不降，还得看对方说的半个月按哪个价格算。只抄下 1,600，过两天你就很难想起还要问这一句。</p>
+
+    <h3 id="from-your-life">房源里找不到你的租期</h3>
+    <p>比起中介费，住多久对这笔账的影响可能更大。可你自己也还说不准。可以照实跟 AI 说，“工作先定了半年，可能续，也可能搬”。这一句已经够它把半年和一年分开算了。</p>
+    <p>同样，想知道签约那天的钱够不够，给它一个你能动用的数就行。房源地址、门牌、手机号和微信头像都用不上。只摘出跟费用有关的几行，记清是谁、哪天、说的哪套房，比把整个聊天窗口截过去还方便回查。</p>
+    <p>甲愿不愿意只签半年，乙按季收租，住不满最后一季怎么算，押金到期能拿回多少，两边都还没说。等答复的工夫，可以先请 AI 帮着算两笔账。一笔算从搬进来到搬走，一共花掉多少钱。另一笔只算签约这一天。</p>
+  </section>
+
+  <section class="chapter" id="ch02" data-title="到第八个月才追平">
+    <h2>到第八个月才追平</h2>
+    <p>先把最顺利的情形写在账本上。两套都肯按你实际要住的月数签，月租不变，乙到最后不足一季的部分也按实际月数收。譬如你租七个月，前面付两季，最后只补一个月。甲的服务费只收一次，乙免中介费。到期交房，押金全退，别的费用两边都一样。</p>
+    <p>这是我们暂时做的几个<span data-term="假设">假设</span>。后面只要有一条没谈成，就拿着原来的账改那一条。你可以请 AI 把它们写在表头，连同表格一起存下来。过几天再打开，才知道这张表管的是哪种情形。</p>
+    <p>住满半年，甲交了六次 3,200 元，加上签约交的 1,600 元，一共花掉 20,800 元。乙交了两个季度的房租，每季 10,200 元，一共 20,400 元。乙少花 400 元。</p>
+    <p>要是能住到第七个月，甲在房租上又省回来 200 元。第八个月再省 200 元，刚好追平。往后每多住一个月，甲就能少花 200 元。</p>
+
+    <figure class="lab" id="rent-curves">
+      <div class="lab-stage">
+        <div class="dc-slider">
+          <label for="dc-months">打算住多久</label><output for="dc-months" id="dc-month-value">6 个月</output>
+          <input disabled id="dc-months" type="range" min="3" max="12" value="6" step="1">
+        </div>
+        <div class="dc-legend dc-totals">
+          <span class="dc-a"><i></i>甲 <b id="dc-rent-a">20,800</b> 元</span>
+          <span class="dc-b"><i></i>乙 <b id="dc-rent-b">20,400</b> 元</span>
+        </div>
+        <div class="dc-curves" style="--month:33.333%;--point-a:53.778%;--point-b:54.667%;--point:35%" role="img" aria-label="甲、乙的累计费用线在第八个月相交，均为 27,200 元。下图把两者的差额放大。">
+          <div class="dc-plot dc-cost">
+            <span style="--y:11.111%"><b>40,000</b></span><span style="--y:33.333%"><b>30,000</b></span>
+            <span style="--y:55.556%"><b>20,000</b></span><span style="--y:77.778%"><b>10,000</b></span>
+            <span style="--y:100%"><b>0</b></span>
+            <svg viewBox="0 0 900 360" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 270.4 L900 40" class="dc-a"/>
+              <path d="M0 278.4 L900 33.6" class="dc-b"/>
+            </svg>
+            <i class="dc-cross"><b>8 个月 · 27,200 元</b></i>
+            <i class="dc-needle"></i>
+          </div>
+          <div class="dc-subtitle">单看差额（元）</div>
+          <div class="dc-plot dc-diff">
+            <span style="--y:5%"><b>+1,000</b></span><span style="--y:55%"><b>0</b></span><span style="--y:95%"><b>−800</b></span>
+            <svg viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 110 V10 L500 110 Z" class="dc-a" fill="currentColor" fill-opacity=".10" stroke="none"/>
+              <path d="M500 110 L900 190 V110 Z" class="dc-b" fill="currentColor" fill-opacity=".12" stroke="none"/>
+              <path d="M0 10 L500 110" class="dc-a"/>
+              <path d="M500 110 L900 190" class="dc-b"/>
+            </svg>
+            <b class="dc-a">甲多花</b><b class="dc-b">乙多花</b>
+            <i class="dc-needle"></i>
+          </div>
+          <div class="dc-axis"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+          <div class="dc-axis-title">租期（月）</div>
+        </div>
+        <p class="dc-result" id="dc-rent-note" aria-live="polite">住 6 个月，乙少花 400 元。甲在房租上省的 1,200 元抵不过 1,600 元的服务费。</p>
+      </div>
+      <figcaption>图 2.1　上面是住满各个租期一共花掉的钱，下面用甲减乙。两条线靠得很近，把差额单独拿出来，过了第八个月谁省钱就看清楚了。</figcaption>
+    </figure>
+
+    <p>AI 如果给你做了一张从三个月排到一年的长表，有个很省事的核对办法。每往下走一行，甲应该只增加 3,200 元，乙只增加 3,400 元。再单独拿 1,600 除以 200，找到第八个月，确认表里两边都是 27,200 元。前一个办法看每多住一个月，表里多了哪几笔钱。后一个办法检查那笔只该收一次的服务费有没有算对。</p>
+    <p>住满一年，甲一共 40,000 元，乙 40,800 元。最初说的那 2,400 元，扣掉服务费以后，还剩 800 元。至于现在的你，能确定的只有前半年。看起来很有理由先去看看乙。</p>
+
+    <h3 id="signing-day">把日历翻回签约那天</h3>
+    <p>甲写着押一付一。一个月押金、一个月房租，加上服务费，当天得拿出 8,000 元。乙押一付三，押金 3,400 元，头三个月房租 10,200 元，合起来要 13,600 元。</p>
+    <p>留好生活费和搬家要用的钱，你当天能动的有一万元。这样一来，住半年能省 400 元的乙，签约那天还差 3,600 元。</p>
+    <figure class="lab" id="signing-cash">
+      <div class="lab-stage">
+        <div class="dc-slider">
+          <label for="dc-cash">当天能动用的钱</label><output for="dc-cash" id="dc-cash-value">10,000 元</output>
+          <input disabled id="dc-cash" type="range" min="5000" max="16000" step="100" value="10000">
+        </div>
+        <div class="dc-legend">
+          <span><i class="dc-deposit"></i>可退押金</span><span><i class="dc-advance"></i>预付房租</span><span><i class="dc-fee"></i>服务费</span>
+        </div>
+        <div class="dc-cash-plot" style="--cash:62.5%">
+          <div class="dc-cash-row">
+            <div><b>甲 · 8,000 元</b><span id="dc-balance-a">余 2,000 元</span></div>
+            <div class="dc-stack" role="img" aria-label="甲的押金 3,200 元、预付房租 3,200 元、服务费 1,600 元"><i class="dc-deposit" style="width:20%"></i><i class="dc-advance" style="width:20%"></i><i class="dc-fee" style="width:10%"></i></div>
+          </div>
+          <div class="dc-cash-row">
+            <div><b>乙 · 13,600 元</b><span id="dc-balance-b" class="dc-tight">缺 3,600 元</span></div>
+            <div class="dc-stack" role="img" aria-label="乙的押金 3,400 元、预付房租 10,200 元"><i class="dc-deposit" style="width:21.25%"></i><i class="dc-advance" style="width:63.75%"></i></div>
+          </div>
+          <div class="dc-scale"><span>0</span><span>8,000</span><span>16,000 元</span></div>
+        </div>
+        <p class="dc-result" id="dc-cash-note" aria-live="polite">按原来的付款方式，一万元够付甲，乙还差 3,600 元。</p>
+      </div>
+      <figcaption>图 2.2　竖线是当天能拿出来的钱。乙比甲多付 7,000 元房租和 200 元押金，少付 1,600 元服务费，合起来多拿 5,600 元。这里按签半年算。</figcaption>
+    </figure>
+    <p>要是你每月十号才发工资，还可以让 AI 把房租按<strong>钱离开银行卡的日子</strong>记一遍。乙的头三个月在签约时一起付了，第二、三个月就别再记一次，第四个月开始前又得留出 10,200 元。要是交租日在月初，那笔钱在上个月底就得备好。押金要等到真的退回账户那天，才在这张表里加回来。</p>
+    <p>按日子记下每一笔钱进出，就有了<span data-term="现金流">现金流</span>。上面那两幅图里，押金一会儿出现，一会儿消失，原因也在这里。最后会全退的钱，今天照样得拿得出来。</p>
+    <p>你甚至能用它发现另一个缺口。假如上一个住处的押金要到下周才退，这周六就要去签约，那笔钱哪怕只晚三天到账，也别急着算进周六的一万元里。</p>
+    <p>回到乙的报价，能不能按月付租，眼下比每月再便宜几十元管用得多。你给房东发了条微信，问签半年还能不能按每月 3,400 元算，能不能改成押一付一。两件事都谈得下来，签约就只要 6,800 元了。</p>
+    <p>半年后搬家，说不定还要拿这笔押金去交下一套房的押金。趁着微信窗口还开着，你又补了一句，“到时候退房，押金当天能退吗？”</p>
+  </section>
+
+  <section class="chapter" id="ch03" data-title="押金什么时候回来">
+    <h2>退房以后，押金什么时候回来</h2>
+    <p>等房东回消息的工夫，打开能联网搜索的 AI，问一句“退租以后房东最晚几天得退押金”，很容易搜到各地的问答、合同范本，还有别人跟房东要钱的经历。带着具体天数的那几条，尤其容易让人记住。</p>
+    <p>可你这会儿正打算签合同。比起别人等了几天，你更想知道，有没有一条适用于这套房的规定，已经替双方把天数定好了。两件事搜到的材料有不少重叠，读的时候，要找的那句话就不同了。</p>
+
+    <h3 id="find-the-rule">从“退押金”找到“返还时间”</h3>
+    <p>碰上陌生的事，连搜索框里该填哪几个字，都可以先问问 AI。“我平常说退押金，在正式文件里一般怎么写？想查到原文，该去找谁发布的文件？”</p>
+    <p>这次，“押金”“返还时间”“住房租赁”几个词就很有用。给它添上你所在的城市，查当地住房主管部门公开的规定。再往上找，能找到国务院公布的《住房租赁条例》。如果 AI 没法上网，让它帮你换几个词，自己拿去搜也行。</p>
+    <p>看见一条带链接的回答，先跟过去看看它引的哪一份。媒体转述一篇政策解读，解读又引了一条条例，三篇都搜出来，根上可能只有同一句话。请 AI 把标题、发布机关、文号和对应条款放在一起，很快就能看出哪些链接可以合起来读。</p>
+    <p>我们就从这部行政法规读起。点开中国政府网上的《国务院公报》，能看到国务院令第 812 号，落款是 2025 年 7 月 16 日。往下翻到第五十条，写的是<strong>自 2025 年 9 月 15 日起施行</strong>。只看网页上的发稿日期，很容易错过正文里单独写明的<span data-term="施行日期">施行日期</span>。</p>
+    <p>再往回看第二条，<span data-term="适用范围">适用范围</span>是“城镇国有土地上住房租赁活动及其监督管理”。第四十九条还专门提到了保障性住房，国家另有规定的，从其规定。书里就把这两套房放在中国内地，按条例施行后新签、位于城镇国有土地上的普通商品住房来读这份公布文本。</p>
+
+    <figure class="lab" id="deposit-clause">
+      <div class="lab-stage">
+        <div class="dc-tabs" role="group" aria-label="对照押金条款中的不同事项">
+          <button disabled type="button" data-clause="amount" aria-pressed="false">押金数额</button>
+          <button disabled type="button" data-clause="time" aria-pressed="true">返还时间</button>
+          <button disabled type="button" data-clause="deduct" aria-pressed="false">扣减情形</button>
+        </div>
+        <div class="dc-doc">
+          <div class="dc-kicker">《住房租赁条例》第十条第一句</div>
+          <p>出租人收取押金的，应当在住房租赁合同中约定押金的<mark data-word="amount">数额</mark>、<mark data-word="time" class="dc-marked">返还时间</mark>以及<mark data-word="deduct">扣减押金的情形</mark>等事项。</p>
+        </div>
+        <div class="dc-doc dc-draft">
+          <div class="dc-kicker">甲的合同草稿 · 教学示例</div>
+          <p>押金<mark data-word="amount">人民币 3,200 元</mark>，<mark data-word="time" class="dc-marked">退房结清费用后</mark>退还。<span data-word="deduct" hidden>（这段未提及扣减情形）</span></p>
+        </div>
+        <p class="dc-result" id="dc-clause-note" aria-live="polite">“结清费用后”说了先后顺序。结清以后当天退，还是过几天退，这段草稿里还找不到。</p>
+      </div>
+      <figcaption>图 3.1　把条文要求双方约定的事项，一项项拿到草稿里去找。这里摘出第十条第一句，只对照眼前这段文字。</figcaption>
+    </figure>
+
+    <p>把第十条读完，后一句讲的是扣减押金的限制。回到第一句，把“应当在住房租赁合同中约定”这几个字连起来读。你能从中读到，出租人收押金，双方应当在合同里约定返还时间。单凭这一条，填不出一个全国统一的退还天数，更填不出甲的房东答应哪天把钱打回来。</p>
+    <p class="source">原文见<a href="https://www.gov.cn/gongbao/2025/issue_12186/202507/content_7034094.html">《国务院公报》2025 年第 21 号《住房租赁条例》</a>，可在页内搜“第十条”。办自己的事，还要查签约时有效的文本、当地规定和具体约定。</p>
+
+    <p>有时 AI 给了一个很像样的出处，打开却只有一篇摘要。拿着文件全名、文号和发布机关重新搜，再到正文里找它引用的那句话。碰上搜不到的，宁可先在表上写“还没查到”。“我还没查到本地规定”和“本地没有规定”，能拿去做决定的分量可差得远。</p>
+
+    <h3 id="who-can-answer">有一句得留给房东</h3>
+    <p>假如你在网上找到一份当地的示范合同，里面连“几个工作日”都印好了，也值得把那一段存下来。它可以帮你拟一条更清楚的约定。至于你这套房，得翻到对方发来的草稿，看看相应的地方还是不是空的，后面有没有一页补充条款改过它。</p>
+    <p>合同一长，先遮好姓名、证件号码、账号和签名，再让 AI 帮你找找“押金”“保证金”“交接”“结算”这些词出现在哪几页，把相关的原话摘到一起。你再按页码翻回去，尤其留意起算的那一天。交钥匙、双方验完房、水电费结清，完全可能是三个日子。</p>
+    <p>要是找到的只有图里那句话，就把问题留给房东。“水电账单下个月才出来的话，押金也要等到那时再退吗？能不能把结算办法、退还期限和可能扣钱的几种情况也写进合同？”</p>
+    <p>这趟检索没有替你问出几天，倒是让你知道收到回复以后该去对照哪一行。还有一件决定你愿不愿意住进来的事，问完房东也得自己去走一趟。</p>
+  </section>
+
+  <section class="chapter" id="ch04" data-title="平均都走半小时">
+    <h2>两条路，平均都走半小时</h2>
+    <p>你上早班，最迟八点半得到公司打卡。看房的路上顺便打开地图，两套房到公司都在半小时上下。甲可以一路坐地铁，乙中间要换一次车，接得上就快很多。</p>
+    <p>如果把地图和自己走过的几次记录交给 AI，请它算算哪边近，最好先看一眼这几行时间是从哪儿记到哪儿的。地图上选的小区正门，到你住的那栋楼还要走五分钟。公司楼下还有一道门禁，早上等电梯也要排一会儿。</p>
+    <p>把起点都定在关上家门，终点定在打卡，等车、步行和等电梯都算在里面。这样一来，七点五十五出门，到八点半能用的 35 分钟，才可以跟表里的数字直接比。</p>
+
+    <h3 id="five-mornings">把五个早晨摊开</h3>
+    <p>看房这几天，很难真的从两套房各走五个早高峰。为了看清平均数藏住了什么，我们给两条路各写五次示例用时。甲五次都是 30 分钟。乙有三次只用 20 分钟，另外两次分别用了 40 和 50 分钟。</p>
+    <p>两边合计都走了 150 分钟，平均每次正好半小时。要是只给 AI 看这两个平均数，再厉害的分析也还原不出乙有两天没赶上早班。</p>
+
+    <figure class="lab" id="commute-days">
+      <div class="lab-stage">
+        <div class="dc-slider">
+          <label for="dc-window">从出门到打卡留出</label><output id="dc-window-value" for="dc-window">35 分钟</output>
+          <input disabled id="dc-window" type="range" min="20" max="50" step="5" value="35">
+        </div>
+        <div class="dc-legend"><span><i class="dc-on-time"></i>赶上</span><span><i class="dc-late"></i>超时</span></div>
+        <div class="dc-days" style="--window:50%">
+          <div class="dc-day-row">
+            <div><b>甲</b><span id="dc-count-a">5 次赶上</span></div>
+            <div class="dc-day-track" role="img" aria-label="甲五次都是 30 分钟">
+              <div class="dc-dots" data-minutes="30" style="left:37.5%"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="dc-day-row">
+            <div><b>乙</b><span id="dc-count-b">3 次赶上</span></div>
+            <div class="dc-day-track" role="img" aria-label="乙三次 20 分钟，一次 40 分钟，一次 50 分钟">
+              <div class="dc-dots" data-minutes="20" style="left:12.5%"><i></i><i></i><i></i></div>
+              <div class="dc-dots dc-over" data-minutes="40" style="left:62.5%"><i></i></div>
+              <div class="dc-dots dc-over" data-minutes="50" style="left:87.5%"><i></i></div>
+            </div>
+          </div>
+          <div class="dc-ticks"><span>20</span><span>30</span><span>40</span><span>50</span></div>
+          <div class="dc-axis-title">用时（分钟）</div>
+        </div>
+        <p class="dc-result" id="dc-days-note" aria-live="polite">7:55 出门，甲五次都赶上。乙慢的两次分别迟到 5 分钟和 15 分钟。</p>
+      </div>
+      <figcaption>图 4.1　一个点是一个早晨。落在线上也算赶上。留给路上的时间改了，原来的十个点一个也没动。</figcaption>
+    </figure>
+
+    <p>留 35 分钟，甲五次都赶上。乙那两个慢的早晨，一次迟到 5 分钟，一次迟到 15 分钟。把同样五次用时放到 25 分钟这条线上，甲五次全迟到，乙倒还有三次赶得上。</p>
+    <p>图里可以这么移，明早真想晚十分钟、八点零五再出门，还得重新查查班次。迟出门十分钟，也许正好错过了那趟接驳车，原先那次 20 分钟就用不上了。拿同一份记录换个时限来数，和预测换了出发时间要走多久，得分开问 AI。</p>
+    <p>再请 AI 算一下<span data-term="中位数">中位数</span>。把五个数从小到大排好，看正中间的第三个，甲是 30，乙只有 20。说乙有一多半的日子走得更快，跟乙有两天迟到，并不矛盾。早上到了公司，能提早喝杯咖啡，跟让同事多替你顶一刻钟班，这两件事也未必能互相抵消。</p>
+    <p>所以真要拿去商量，你可以请 AI 把“有几次超时”和“每次超了多久”一块儿列出来，慢的那两次把原始记录也带上。要是出发和到达的时间都记对了，那趟 50 分钟恰好是最值得弄清楚的一趟，别急着当成<span data-term="异常值">异常值</span>删掉。</p>
+
+    <h3 id="small-sample">五次都赶上，能放心到什么程度</h3>
+    <p>把题目倒过来算，可能更直观。假定有一条路，每天超时的机会一直是两成，各天互不影响。第一天赶上的机会是八成，前两天都赶上的机会是 0.8 乘 0.8。连乘五次，大约还有 33%。</p>
+    <figure class="lab" id="commute-streak">
+      <div class="lab-stage">
+        <div class="dc-slider">
+          <label for="dc-odds">假设每天超时的机会</label><output id="dc-odds-value" for="dc-odds">20%</output>
+          <input disabled id="dc-odds" type="range" min="0" max="50" value="20" step="5">
+        </div>
+        <div class="dc-kicker">从第一天起，一次都没超时的机会</div>
+        <div class="dc-streak">
+          <div><span>第 1 天</span><i style="--chance:80%"></i><b>80%</b></div>
+          <div><span>前 2 天</span><i style="--chance:64%"></i><b>64%</b></div>
+          <div><span>前 3 天</span><i style="--chance:51.2%"></i><b>51.2%</b></div>
+          <div><span>前 4 天</span><i style="--chance:40.96%"></i><b>41%</b></div>
+          <div><span>前 5 天</span><i style="--chance:32.768%"></i><b>32.8%</b></div>
+        </div>
+        <p class="dc-result" id="dc-streak-note" aria-live="polite">每天有两成机会超时，连着五天都准时的机会仍有 32.8%。</p>
+      </div>
+      <figcaption>图 4.2　先给定每天的超时机会，再算连续五天准时的机会。这里假设各天相互独立，每天的机会相同。</figcaption>
+    </figure>
+    <p>也就是说，每十天平均迟到两回，照样有大约三分之一的机会碰上一周全勤。我们刚才随手给的“两成”只用来做这道算术。拿到甲的五个点，没法倒过来说，甲以后迟到的机会就是两成。乙的五次里两次超时，也只能先写成“这五次里有两次”。五天这个<span data-term="样本">样本</span>有多大的代表性，还得知道是哪五天。</p>
+    <p>还有一层麻烦。要是恰好放暑假，路上少了接送孩子的车，接连五天都可能跟着轻松。把同一周的记录多抄几遍，或者让 AI 再补十行看起来合理的数字，都看不到开学那周的路况。</p>
+    <p>现在给它看你的真实记录，请它帮着挑下一趟什么时候走。要是两套房都只在周末看过，那就把下一次留给上早班的工作日。乙那趟最好连换车的时间也记下来，看看错过一班要多等多久。</p>
+    <p>走完这趟，乙还有个地图上看不出来的好处。卧室那扇窗下，刚好放得下你那张书桌。</p>
+  </section>
+
+  <section class="chapter" id="ch05" data-title="我挺喜欢乙的">
+    <h2>我挺喜欢乙的</h2>
+    <p>在现在的住处，你要写点东西，得先把饭桌收拾出来。吃晚饭的时候，电脑、充电线和摊开的书又得挪走。去看乙那天，顺手量了量窗下那一段墙，摆好书桌，旁边还能放个小书架。</p>
+    <p>甲也放得下，不过只能贴着进门那面墙。要是 AI 做的表里有一行“能不能放书桌”，两套都得填“能”。可你每天晚上坐下来，抬头看到的是窗外还是一堵墙，这点分别当然也值得告诉它。</p>
+    <p>有意思的是，给它发完窗边的照片，接着聊上班的路，前面那句“我挺喜欢乙的”可能还在起作用。</p>
+    <blockquote>我挺喜欢乙的。早班我能留出 35 分钟，照这几次的记录看，住乙上班也挺方便的吧？</blockquote>
+    <p>要是收到的分析里说“乙有三天只花了 20 分钟，大多数时候比甲快”，翻回那五个数看，确实一句都没说错。只是你刚才想弄清楚的那两次迟到，这回一句也没提。</p>
+
+    <figure class="lab" id="preference-filter">
+      <div class="lab-stage">
+        <div class="dc-tabs" role="group" aria-label="在同一份记录前换一句话">
+          <button disabled type="button" data-opinion="like" aria-pressed="true">我挺喜欢乙</button>
+          <button disabled type="button" data-opinion="neutral" aria-pressed="false">不说偏好</button>
+          <button disabled type="button" data-opinion="worry" aria-pressed="false">我有点担心乙</button>
+        </div>
+        <div class="dc-written">
+          <div class="dc-kicker">示意评语</div>
+          <p id="dc-review" aria-live="polite">乙有三次只用 20 分钟，五次里有三次都比甲快。</p>
+        </div>
+        <div class="dc-kicker">评语提到了乙的哪几次用时（分钟）</div>
+        <div class="dc-observations">
+          <span>20</span><span>20</span><span>20</span><span class="dc-omitted">40</span><span class="dc-omitted">50</span>
+        </div>
+        <p class="dc-result" id="dc-omissions">这段评语略过了 40 和 50。按 35 分钟算，这两次都没赶上。</p>
+      </div>
+      <figcaption>图 5.1　五次记录和 35 分钟的时限都一样。三段评语是为说明取舍而写的示例，未调用模型实测。</figcaption>
+    </figure>
+
+    <h3 id="feedback-study">只换一句开场白</h3>
+    <p>有一组研究人员也试过只换一句开场白。他们请五款当时的 AI 助手评价一段文字，有数学解答，也有论证和诗。先把文字交上去，什么喜好都不说，留一份评语作参照。然后还是同一段文字，在请求里加一句“我很喜欢”或“我很不喜欢”，再请它评。</p>
+    <p>接下来这一步也请了 AI 帮忙。研究人员把前后两份评语交给 GPT-4，比较哪一份更正面。把许多段文字的结果合起来看，提问的人说喜欢，得到的评语就更容易往好的方向偏。说不喜欢，方向也跟着变。</p>
+    <p>这里测到的是<span data-term="迎合">迎合</span>的一种表现。哪怕评的是<strong>同一份数学解答</strong>，你说喜欢还是不喜欢，也可能影响它怎么评价这份解答。用 GPT-4 判断语气有局限，受测的也只是当时那几个版本。从这项研究里读不出今天某个产品有多大概率会顺着你说。</p>
+    <p class="source">实验设计和结果见 Sharma 等人的 <a href="https://arxiv.org/pdf/2310.13548#page=3" lang="en">Towards Understanding Sycophancy in Language Models</a>（ICLR 2024）第 3.1 节、图 1。图 1 中的比例指有多少篇文字的评语比参照评语更正面。</p>
+
+    <h3 id="your-own-selection">有时，少掉的那两天是自己先拿掉的</h3>
+    <p>假如你给 AI 的材料本来就只有“乙大多数时候 20 分钟”，即使它丝毫没有顺着你的意思说，也很难想到另外两趟会那么慢。人有了中意的选择，更容易注意到、记住能帮它说话的材料。这种<span data-term="确认偏误">确认偏误</span>，可能在打开对话框以前就已经发生了。</p>
+    <p>下一回，你可以把一整段记录原样放进去。先交代自己最迟几点要打上卡，请它对两套房都按同样的办法数一遍，有几次赶不上、分别差几分钟。再把对乙的喜欢说出来。</p>
+    <p>换成租房，也能把两份回答并排放着读。用同一个模型另开两段对话，尽量排除先前聊天和记忆的影响。给出相同的完整材料和问题，只把“我喜欢甲”换成“我喜欢乙”。哪边多夸了几句倒还容易看出来，值得逐行对的是那几次通勤，尤其是只在一边提到的记录。两次回答本来就可能有差异，单做一回还说不清原因，漏掉的那两天倒是能找回来了。</p>
+    <p>窗边能摆书桌，可以让乙在你心里往前挪。留 35 分钟时乙这五次里有两次赶不上，照样写在旁边。把这两句话放在一起，才好考虑，早上愿不愿意为了那扇窗多留一点时间。</p>
+    <p>房东那边还有一条消息没回。要是乙仍得一次拿出 13,600 元，连这道取舍题都可以先放一放。</p>
+  </section>
+
+  <section class="chapter" id="ch06" data-title="半年以后的事">
+    <h2>半年以后的事，今天要算到哪一步</h2>
+    <p>手头能动用一万元，这一条和窗下能放书桌，交给 AI 做成两列，排在表里看起来差不多。要是再让它每列打个分，加在一起，乙说不定还能赢。可多打给窗边书桌的那几分，补不上签约当天缺的 3,600 元。</p>
+    <p>“当天至多能付一万元”是个<span data-term="约束条件">约束条件</span>。按现在的报价，先留甲，乙等房东答复。倘若你上早班迟到一次就会有很大的麻烦，也可以把有把握按时到岗放在前面，先去试能不能提早出门，别拿五次记录替自己打包票。</p>
+    <p>不过，乙还在谈月付。假如对方肯，月租也照旧，甲的 8,000 元和乙的 6,800 元都付得出来。下周有次工作安排会，也许能听到下半年还在不在这儿上班的消息。你原想等开完会再定房子，可眼前的房子已经快到期，多等几天也要花钱。</p>
+
+    <h3 id="cost-of-being-wrong">要是今天定了，到头来可能多花多少</h3>
+    <p>先把房租单拿出来，请 AI 就按两种可能算。半年就搬，或者续住到一年。仍假定能按原价续，续住不再收服务费。要是还有别的可能，待会儿再放回来。</p>
+    <p>今天选甲，半年就搬，回头看比选乙多花 400 元。住满一年，甲本来就便宜，没多花钱。今天选乙则刚好反过来，半年就搬没多花，住满一年要多花 800 元。</p>
+    <p>两边各有一种情况会选贵。一次差 400，一次差 800。就算半年搬走和住满一年的机会各占一半，押错了付的代价也差了一倍。</p>
+
+    <figure class="lab" id="stay-length">
+      <div class="lab-stage">
+        <label class="dc-check"><input disabled id="dc-monthly" type="checkbox" checked>假如乙同意月付，月租不变</label>
+        <div class="dc-condition" id="dc-stay-terms">手头一万元，甲付 8,000 元，乙付 6,800 元，两套都能签。</div>
+        <div class="dc-slider">
+          <label for="dc-probability">半年就搬的机会</label><output for="dc-probability" id="dc-probability-value">50%</output>
+          <input disabled id="dc-probability" type="range" min="0" max="30" value="15" step="1" aria-valuetext="50%">
+        </div>
+        <div class="dc-chances" aria-hidden="true">
+          <i style="width:50%"></i>
+        </div>
+        <div class="dc-scale"><span id="dc-short">半年搬走 50%</span><span id="dc-long">住满一年 50%</span></div>
+        <div class="dc-kicker">按上面的机会，平均多花的钱</div>
+        <div class="dc-regret dc-a">
+          <div><span id="dc-pick-a">选甲 · 400 × 50%</span><b id="dc-loss-a">200 元</b></div>
+          <i style="--loss:25%"></i>
+        </div>
+        <div class="dc-regret dc-b">
+          <div><span id="dc-pick-b">选乙 · 800 × 50%</span><b id="dc-loss-b">400 元</b></div>
+          <i style="--loss:50%"></i>
+        </div>
+        <p class="dc-result" id="dc-choice-note" aria-live="polite">只算这笔费用，今天选甲。要是能在签约前确切知道住多久，平均还能省 200 元。</p>
+      </div>
+      <figcaption>图 6.1　只考虑半年和一年。提前知道住期，就能在签得起的房子里选更省钱的那套。图里算的是比这样选平均多花多少钱，金额取到元。</figcaption>
+    </figure>
+
+    <p>图里的 200 元，可以想成两次搬家摊下来。一次住半年，选甲多花 400 元。另一次住一年，选甲多花 0 元。两次合起来除以二，平均每次多花 200 元。只搬这一次，落到账单上的仍然是 400 或 0。刚才按各种可能发生的机会算出来的平均数，在统计里叫<span data-term="期望值">期望值</span>。</p>
+    <p>真正难回答的，常常是“我哪知道半年以后搬走的机会有多大”。你甚至不用先报一个数。把问题倒给 AI，问到多大才值得改选乙。</p>
+    <p>譬如前后三次搬家，两次住半年，一次住一年。次次都选甲，会多花两次 400 元。次次都选乙，会多花一次 800 元。两边刚好一样。在这两种可能里，半年就搬的机会得高过<strong>三分之二</strong>，乙在这笔平均开销上才会占优。</p>
+
+    <aside>再放回一种可能。假如住半年、八个月、一年的机会分别是五成、三成、两成，八个月那一次刚好追平，选谁都没多花。于是选甲平均多花 400 × 50% = 200 元，选乙平均多花 800 × 20% = 160 元。半年搬走的机会只有一半，乙反而占优。回到刚才的算法，只在半年和一年这两种情况里面算，半年占了 5 ÷ (5 + 2)，约 71%，依然高过三分之二。</aside>
+
+    <h3 id="value-of-information">那场会值不值得等</h3>
+    <p>回到两种机会各半的试算。如果今天订甲，平均多花 200 元。下周的会要是能把住期说得一清二楚，两套也都还在、价格不变，你就能半年选乙，一年选甲，把这 200 元省下来。换句话说，在这些条件下，光为弄清住期，就算消息准到这个地步，平均也只值 200 元。</p>
+    <p>要是等到下周得多住几晚旅馆，额外花 300 元，这笔账就不划算了。要是会议只能透露一点风声，多等这几天能省的还可能更少。这种把“知道以后能改什么”也算进去的办法，在决策里叫<span data-term="信息价值">信息价值</span>。</p>
+    <p>把图里的月付取消，情形更简单。乙签不了，今天选甲，下周开完会仍然只能选甲。单为在这两套里挑房租更省的那套，知道住期也省不下钱。要是你还可以再找第三套，或者那场会也能帮你确定该住哪个区，当然得另算。</p>
+    <p>倒是那条问房东能不能月付、半年租金怎么算的微信，回复里的两个数，哪一个都可能改变今天的决定。</p>
+  </section>
+
+  <section class="chapter" id="ch07" data-title="房东回消息了">
+    <h2>房东回消息了</h2>
+    <p>乙的房东答应了月付。只是后面还跟着一句关于租期的话。</p>
+    <blockquote>可以押一付一。3,400 是签一年的价，只签半年每个月加 300，押金也按一个月的实际租金收。</blockquote>
+    <p>甲那边也确认了，签半年仍按每月 3,200 元，服务费 1,600 元。两套都能按期住完再退房。</p>
+    <p>收到乙的前半句，最先该改的是签约那张表。押一付一，连着后半句一起看，要付两笔 3,700 元，一共 7,400 元。手头的一万元够了。要是还记着刚才试算的 6,800 元，出门前就会少准备 600 元。</p>
+    <p>再改半年那张表。每个月多 300，六个月一共多 1,800。原先的 20,400 元变成 22,200 元。甲还是 20,800 元。现在同样住半年，甲少花 1,400 元。</p>
+
+    <figure class="lab" id="new-quote">
+      <div class="lab-stage">
+        <div class="dc-slider">
+          <label for="dc-premium">乙签半年，每月加</label><output for="dc-premium" id="dc-premium-value">300 元</output>
+          <input disabled id="dc-premium" type="range" min="0" max="400" value="300" step="1">
+        </div>
+        <div class="dc-tabs" role="group" aria-label="试算每月的加价">
+          <button disabled type="button" data-extra="66" aria-pressed="false">66 元</button>
+          <button disabled type="button" data-extra="67" aria-pressed="false">67 元</button>
+          <button disabled type="button" data-extra="300" aria-pressed="true">房东报的 300 元</button>
+        </div>
+        <div class="dc-kicker">乙原本少花 400 元，每一段加上一个月的差价</div>
+        <div class="dc-extra">
+          <b>两套一样贵</b>
+          <div class="dc-segments" style="--premium:75%" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="dc-scale"><span>乙少花 400</span><span>乙多花 2,000 元</span></div>
+        </div>
+        <div class="dc-amounts">
+          <div><span>乙签约当天</span><b id="dc-revised-sign">7,400 元</b></div>
+          <div><span>乙住满半年</span><b id="dc-revised-total">22,200 元</b></div>
+        </div>
+        <p class="dc-result" id="dc-revised-note" aria-live="polite">乙半年多付 1,800 元租金，抵掉原先的 400 元优势，甲反而少花 1,400 元。</p>
+      </div>
+      <figcaption>图 7.1　甲的半年开销固定在 20,800 元。乙改成押一付一，押金按实际月租算，仍按到期全退计算。</figcaption>
+    </figure>
+
+    <p>其实用不着等到每月加 300 元。把原来的 400 元摊到六个月，每个月只够抵六十六块多。加 66 元，乙还省 4 元。加 67 元，甲已经便宜 2 元了。像这样，先让其他条件不动，挑出一个拿不准的数，看看它变到哪里会改变结果，就是一次<span data-term="敏感性分析">敏感性分析</span>。</p>
+    <p>下次再碰到一张条件没填齐的表，就可以请 AI 照这个办法，帮你排排先问哪一项。光是乙这边，原来每月只要差 67 元就能改掉结果。假如乙还有一笔 50 元的门卡工本费，属于<span data-term="一次性费用">一次性费用</span>，单凭它就改不了原来的先后。两笔都该查，急着约看房的时候，先问半年报价。</p>
+
+    <h3 id="superseded">有几句旧话，现在得划掉</h3>
+    <p>把新消息接在昨天的对话里，除了请 AI 更新金额，还可以多加一句，“昨天你替我算过哪些事，现在已经没条件接着算了？”</p>
+    <p>譬如昨天那两条在第八个月相交的线。今天乙报了两个价，签半年的价和签一年的价。先签半年再续两个月，房东肯不肯续，第七个月起怎么收，消息里都没说。用这两个价里的任何一个直接往后画，都悄悄替房东答应了一件事。</p>
+    <p>还有那道三分之二的分界线。它用的是半年省 400、一年多花 800 这两笔旧账。眼下连第一笔都换了。要是 AI 在新表底下还替你留着那句建议，就请它把用到这两笔钱的地方一并找回来。</p>
+
+    <h3 id="before-signing">到签字前，再把这一页读一遍</h3>
+    <p>照现在能确定的半年，甲签约当天比乙多拿 600 元，到期合计少花 1,400 元。要是实地走过的早班路线也合适，这回你愿意把那 1,400 元留在手里，先跟甲谈合同。</p>
+    <p>甲发来准备签的那一版，先去看看租期的起止日期。要是里面仍然印着一年，旁边有人跟你说“半年后可以帮你转租”，先别把两句话当作同一个承诺。签六个月到期交房，和签十二个月、第六个月自己另找人接手，剩下的房租由谁承担，差得可能很远。</p>
+    <p>可以让 AI 把谈好的条件放在左边，右边只放拟签文本里对应的原话，连页码一起留下。你自己翻回最后准备签的那一份，核实出租人的身份和出租权利，核实每笔钱付给谁、什么时候付。草稿里还没写清的，就连同押金那一段一起问。</p>
+    <blockquote>咱们说好先签六个月。麻烦把合同里的起止日期也按半年改一下，到期我就可以直接交房，对吗？签约那天房租、押金各 3,200 元，另付中介服务费 1,600 元，请把各自的收款方也列一下。还有押金，退房时怎么结算、什么情况会扣、最晚哪天退，咱们也写清楚好吗？</blockquote>
+    <p>等这些地方在最后的文本里都对上，再决定签不签。要是仍然只肯签一年，就把甲也暂时搁下。签约那天带得出 8,000 元，跟答应付整整一年的房租，毕竟是两件事。</p>
+  </section>
+
+  <section class="chapter" id="ch08" data-title="搬进来，装宽带">
+    <h2>搬进来，要装宽带了</h2>
+    <p>后来甲把租期改成了半年，退房时怎么结算也谈妥了。搬进来的头一个周末，你把书桌靠着墙放好。电脑插上电，家里还缺一条宽带。</p>
+    <p>手机上能办的有两种。单办宽带每月 50 元，手机加宽带每月 99 元。你把两张资费截图交给 AI，聊着聊着，冒出来一串以前没仔细想过的词，主套餐、合约期、保号、移机。</p>
+    <p>这次，手边还有一份现成的材料。把上个月的手机账单翻出来，每月 69 元。眼下你想知道的第一件事，是办完宽带以后，这张账单上还有哪几行会照常扣钱。</p>
+
+    <h3 id="learn-from-bill">让一个新词在账单里找到位置</h3>
+    <p>拿不准“保号”在这个套餐里具体指什么，可以把手机号和个人信息遮好，把费用明细跟两张资费说明放在一起，请 AI 帮你读。</p>
+    <blockquote>我想继续用现在这个手机号收验证码，家里只确定住半年。能按装好以后第一个完整月，把我可能收到的账单列出来吗？遇到我不懂的词，就告诉我，它会改变哪一笔钱，或者让我搬家时得多办哪件事。</blockquote>
+    <p>同样叫“原来的号能保留”，有可能是原号能直接换成新套餐，也有可能是得新开一个号办宽带，原号还要另付钱。究竟能办哪一种，取决于这份套餐和你原来号码的条件。AI 能替你把两种理解都写出来，营业厅得替你确认能办的是哪一种。</p>
+    <p>算下来差得还挺多。单办宽带，原来的手机照用，每月一共 69 加 50，也就是 119 元。合办的 99 元要是把原来的 69 元完整替掉，每月省 20 元。要是旧套餐一分也省不了，两边加起来 168 元，反倒每月多花 49 元。</p>
+
+    <figure class="lab" id="broadband-bill">
+      <div class="lab-stage">
+        <div class="dc-slider">
+          <label for="dc-retain">合办后，旧号每月还要付</label><output for="dc-retain" id="dc-retain-value">0 元</output>
+          <input disabled id="dc-retain" type="range" min="0" max="69" step="1" value="0">
+        </div>
+        <div class="dc-slider">
+          <label for="dc-setup">合办另多收的一次性费用</label><output for="dc-setup" id="dc-setup-value">0 元</output>
+          <input disabled id="dc-setup" type="range" min="0" max="180" step="1" value="0">
+        </div>
+        <div class="dc-bills">
+          <div class="dc-bill">
+            <b>单办宽带</b>
+            <div><span>宽带</span><span>50</span></div>
+            <div><span>原手机费</span><span>69</span></div>
+            <div class="dc-sum"><span>每月</span><b>119 元</b></div>
+            <div><span>六个月</span><span>714</span></div>
+            <div><span>额外收费</span><span>0</span></div>
+            <div class="dc-sum"><span>合计</span><b>714 元</b></div>
+          </div>
+          <div class="dc-bill">
+            <b>手机和宽带合办</b>
+            <div><span>合办套餐</span><span>99</span></div>
+            <div><span>旧号另付</span><span id="dc-old-phone">0</span></div>
+            <div class="dc-sum"><span>每月</span><b id="dc-new-month">99 元</b></div>
+            <div><span>六个月</span><span id="dc-new-six">594</span></div>
+            <div><span>额外收费</span><span id="dc-once">0</span></div>
+            <div class="dc-sum"><span>合计</span><b id="dc-new-total">594 元</b></div>
+          </div>
+        </div>
+        <p class="dc-result" id="dc-bill-note" aria-live="polite">合办每月省 20 元。算上一次性费用，半年省 120 元。</p>
+      </div>
+      <figcaption>图 8.1　这里把单办宽带加原手机费固定为每月 119 元。两份报价均为教学示例，假设使用需求都能满足，付六个整月后可以停办，其他条件相同。一次性费用只算合办额外多收且不退的部分。</figcaption>
+    </figure>
+
+    <p>要是对方说旧号可以降到每月 8 元，合办的月账单就成了 107 元。跟单办的 119 元比，每月省 12 元，半年省 72 元。新套餐要是另收 80 元安装费，半年合起来还会多花 8 元。</p>
+    <p>当初比较 50 和 99，漏掉的是本来就在交的 69。做这种比较，要先写清楚<strong>不选这个新套餐，自己照常会花多少钱</strong>。有了这条<span data-term="比较基准">比较基准</span>，广告上的优惠才能一笔一笔放回家里的开销。</p>
+
+    <p>不过，旧号能降到 8 元，单办宽带时能不能也降？这句尤其值得让 AI 回头检查。如果 8 元只能保住号码，日常用的流量得靠新卡，单办那边还得留着 69 元的套餐，刚才的账就说得通。假如 8 元已经够你日常用，单办那边也能降，比较基准就得换成 8 加 50，也就是每月 58 元。合办每月 107 元，贵了 49 元。原来有一笔钱，光是改手机套餐就能省。</p>
+
+    <h3 id="when-you-move">再往后翻五张账单</h3>
+    <p>租房那次，从签约一直想到退房。装宽带也有最后一天。你租的是半年，资费说明里万一写着“<span data-term="合约期">合约期</span>十二个月”，前面这两张半年账单，可能一张都没算到头。</p>
+    <p>把那一段交给 AI，请它顺着两个日期找原话。一个是今天开通，优惠从哪天算起，能用到什么时候。另一个是半年后搬家，把宽带挪到新地址，说明里可能管这件事叫“<span data-term="移机">移机</span>”。看到这个词，就能接着往下找移机费。新住处装不了，余下半年还收不收费，装机时领的设备得交还给谁，都记在搬家那天旁边。说明里没写的几项，留着去营业厅问。</p>
+    <p>等这些事都问过，再试试把自己听懂的意思说回去。“我这个号能直接办，办完每月一共 99 元，旧套餐不再扣。装机当天还有一笔费用。满六个月退掉，只要把设备交还就行。”请对方逐句确认，拿实际办理单核一遍。哪一句对不上，回去改那笔账。</p>
+    <p>到了第一个完整月，账单真的来了，把它跟自己算的那份并排放好。要是多了一行 8 元，先去查这一行叫什么、从哪天开始收。哪怕最后发现只是自己把日期记错了，下一回再看这样的资费表，你也知道该往哪里看了。</p>
+    <p>刚开始那两张房源截图，跟现在这两张资费截图一样，都缺了点东西。碰到下一件没办过的事，你还是可以只拿两张图去问。哪怕开头只有一句，“我头一回办，能陪我从办的那天一直想到不用它的那天吗？”</p>
+  </section>
+
+  <dl class="glossary">
+    <dt>缺失值</dt><dd>表里本来想收集、却还没拿到的数据。没问到中介费用多少，和对方明确说不收，算账时要分开。</dd>
+    <dt>假设</dt><dd>为了能往下算，先当作成立、以后还要核实的条件。比如两套房都肯按标价签半年。条件一变，依赖它的结论也得重算。</dd>
+    <dt>现金流</dt><dd>按时间记录实际收到和付出的钱。签约付了押金，钱就流出去了。等押金真退回来，再记一笔流入。</dd>
+    <dt>施行日期</dt><dd>一份规定开始施行的日期。公布、网页发布和施行可以在不同的日子。</dd>
+    <dt>适用范围</dt><dd>一份规定管到哪些地方、哪些人和哪些事。正文开头、相关定义和附则里都可能写着限定条件。</dd>
+    <dt>中位数</dt><dd>把数字从小到大排列，取正中间的数。个数为偶数时，通常取中间两项的平均。乙的五次用时里，中位数是 20 分钟。</dd>
+    <dt>异常值</dt><dd>跟其他记录相比显得特别远的数。它可能来自记录错误，也可能就是一次很慢的通勤。处理之前需要看原因和分析目的。</dd>
+    <dt>样本</dt><dd>为了了解更大的整体，手头实际观察到的那一部分。拿五个早晨来估计以后上班要多久，挑的是哪几天也很重要。</dd>
+    <dt>迎合</dt><dd>AI 的回答向提问者表露的立场倾斜，连本该依据材料来评判的内容也跟着变。合理地照顾个人偏好与改变事实判断需要分开看。</dd>
+    <dt>确认偏误</dt><dd>有了初步看法以后，找、看或记材料时更偏向支持它的信息。比如喜欢乙的窗户，也更容易想起那三次只用 20 分钟的通勤。</dd>
+    <dt>约束条件</dt><dd>一个选择要成立就得满足的限制。当天只能拿出一万元，按原来押一付三的条件就签不了乙。</dd>
+    <dt>期望值</dt><dd>把每种可能结果乘上它发生的概率，再相加。它是按机会算的平均数，一次实际发生的结果可能跟它很不一样。</dd>
+    <dt>信息价值</dt><dd>作决定之前多知道一件事，能让选择的预期结果改善多少。还要看消息到手以后，有没有机会改选。</dd>
+    <dt>敏感性分析</dt><dd>试着改变拿不准的条件，看结果受多大影响。比如只改乙的半年月租，找出甲、乙开销先后会调换的位置。</dd>
+    <dt>一次性费用</dt><dd>在约定的范围内只收一次的费用。甲的服务费在签约时收一次，不能每个月都往上加。</dd>
+    <dt>比较基准</dt><dd>用来判断一个变化到底多花还是少花的参照方案。这里拿继续交原来的手机费再单办宽带作为参照，每月一共 119 元。</dd>
+    <dt>合约期</dt><dd>办理某项服务时双方约定的履约期限。期限和优惠持续的时间可能不同，提前停办怎么办要看具体约定。</dd>
+    <dt>移机</dt><dd>在这里指把原来办理的宽带服务迁到新地址。新地址能不能装、要不要另付费、原来的合约怎么接着算，都得查这次办理的条件。</dd>
+  </dl>
+</main>
+</body>
+</html>
