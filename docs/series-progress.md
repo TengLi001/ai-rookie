@@ -4,10 +4,10 @@
 
 | 读本 | 子任务 | Git 分支 | 进展 |
 | --- | --- | --- | --- |
-| AI 写好了我的第一个小工具 | `/root/vibe` | `book/vibe-coding` | 已拟 11 章，从两张报名截图写到第二个周六 |
-| 和 AI 一起做功课 | `/root/decisions` | `book/decisions` | 已拟 8 章，从租房账单写到给新家办宽带 |
-| 让 AI 帮我改稿，话还是我说的 | `/root/writing` | `book/writing` | 已拟 8 章，从给海报排版人的回复写到给邻居的短笺 |
-| 共用阅读体验与审校 | `/root` | `explore/next-book-topics` | 已约定正文、图解与查词方式，正在制作公共阅读页 |
+| AI 写好了我的第一个小工具 | `/root/vibe` | `book/vibe-coding` | 11 章、11 图已提交到 `de2946b`，正在逐图测试 |
+| 和 AI 一起做功课 | `/root/decisions` | `book/decisions` | 8 章、10 图已提交到 `10d6fdc`，已完成数字核算与校读 |
+| 让 AI 帮我改稿，话还是我说的 | `/root/writing` | `book/writing` | 8 章、8 图已提交到 `dc0701b`，正在检验逐字对稿与排版 |
+| 共用阅读体验与审校 | `/root` | `explore/next-book-topics` | 已合入公共阅读器和三张封面，正在联测书架、分书续读与随文查词 |
 
 三个子任务均使用 GPT-6.3 Astra 的持续模式。任务名属于这次会话。各分支在本地独立工作区开发，整合时保留原书。
 
