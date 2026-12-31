@@ -7,27 +7,24 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF8F4' stroke='%23E6E0D5' stroke-width='3'/%3E%3Cpath d='M16 44L32 16l16 28H16z' fill='none' stroke='%231D4ED8' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='34' r='4.2' fill='%23B45309'/%3E%3C/svg%3E" />
 
   <!-- Editorial Typography: Noto Serif SC + Source Serif 4 + Inter + JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;800&family=Source+Serif+4:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
 
   <!-- Required Shared Assets & CDN Contract -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css" />
+  <link rel="stylesheet" href="../assets/vendor/utilities.css" />
   <link rel="stylesheet" href="../assets/styles.css" />
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tweakpane@3.1.10/dist/tweakpane.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="../assets/vendor/gsap.min.js"></script>
+  <script src="../assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="../assets/vendor/d3.min.js"></script>
+  <script src="../assets/vendor/tweakpane.min.js"></script>
+  <script src="../assets/vendor/katex.min.js"></script>
+  <script src="../assets/vendor/auto-render.min.js"></script>
 
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      "three": "../assets/vendor/three.module.min.js",
+      "three/addons/controls/OrbitControls.js": "../assets/vendor/OrbitControls.js"
     }
   }
   </script>

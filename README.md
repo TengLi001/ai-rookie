@@ -107,7 +107,7 @@
 
 ## 快速开始与密钥配置
 
-本项目**无需 `npm install`、无需打包构建、无需安装任何 Python 第三方依赖**（前端通过 CDN 加载 Tailwind CSS / GSAP / Three.js / D3.js / p5.js / Tweakpane / KaTeX，后端仅依赖 Python 3 标准库）。
+本项目**无需 `npm install`、无需打包构建、无需安装任何 Python 第三方依赖**（前端依赖与字体随仓库提供，详见 [静态资源说明](assets/vendor/README.md)，后端仅依赖 Python 3 标准库）。
 
 ### 方式一：零配置直接学习（无需 API Key）
 
