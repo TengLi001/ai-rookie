@@ -84,7 +84,9 @@
 }
 .cover-actions a:hover { background: white; border-color: var(--accent-cobalt); transform: translateY(-2px); }
 .cover-actions a:first-child:hover { background: #153fb5; }
-.cover-facts { display: flex; align-items: center; color: #676860; font-size: 14px; line-height: 1.1; }
+.cover-facts { display: flex; align-items: center; flex-wrap: wrap; row-gap: 14px; color: #676860; font-size: 14px; line-height: 1.1; }
+.series-link { color: var(--accent-cobalt); font-weight: 550; white-space: nowrap; }
+.series-link:hover { text-decoration: underline; text-underline-offset: .24em; }
 .cover-facts li + li { border-left: 1px solid #cccdc8; margin-left: 1.18rem; padding-left: 1.18rem; }
 .cover-facts strong { color: var(--print); font: 600 1.13em/1 var(--font-mono); letter-spacing: -.025em; }
 
@@ -174,6 +176,7 @@
 
 @media (max-width: 1100px) {
   .portal-width { width: 91%; }
+  .cover-facts li + li { margin-left: .75em; padding-left: .75em; }
   .cover-intro { width: 97%; }
   .cover-actions a { font-size: 15px; padding: .85rem 1rem; }
   .cover-actions a:first-child { gap: .65rem; }
@@ -227,7 +230,7 @@
   .cover-actions a { font-size: clamp(13px,3.75vw,15px); padding: .8rem 2.8vw; }
   .cover-actions a:first-child { gap: .5rem; }
   .cover-facts { font-size: clamp(11px,3.2vw,14px); }
-  .cover-facts li + li { margin-left: .75rem; padding-left: .75rem; }
+  .cover-facts li + li { margin-left: .68em; padding-left: .68em; }
   .cover-figure { margin-block: 1.8rem .6rem; }
   .plate-labels a { display: grid; gap: 0; height: 38px; align-content: center; }
   .plate-labels a:nth-child(even) { text-align: right; }
@@ -241,4 +244,12 @@
 @media (max-width: 360px) {
   .cover-actions a { padding-inline: .52rem; }
   .cover-facts li + li { margin-left: .45rem; padding-left: .45rem; }
+}
+@media (min-width: 851px) and (max-width: 1240px), (max-width: 510px) {
+  .cover-facts li + li { margin-left: .45em; padding-left: .45em; }
+  .series-link span:first-child { display: none; }
+}
+@media (max-width: 340px) {
+  .cover-facts li + li { margin-left: .26em; padding-left: .26em; }
+  .series-link span[aria-hidden] { display: none; }
 }
