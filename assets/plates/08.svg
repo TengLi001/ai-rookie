@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 146" fill="none" stroke="#ab5113" stroke-linejoin="round">
+  <defs>
+    <path id="axis" d="M0-60 52-30V30L0 60-52 30V-30Z" vector-effect="non-scaling-stroke"/>
+    <g id="tick">
+      <path d="M0-70V-65M-6-69-5.7-66M6-69 5.7-66M-12-68-11.5-65M12-68 11.5-65"/>
+    </g>
+    <g id="marks"><use href="#tick"/><use href="#tick" transform="rotate(25)"/></g>
+  </defs>
+  <g transform="translate(148 73)">
+    <g stroke-opacity=".5">
+      <use href="#axis"/><use href="#axis" transform="scale(.75)"/><use href="#axis" transform="scale(.5)"/><use href="#axis" transform="scale(.25)"/>
+      <path d="M0-60V60M-52-30 52 30M-52 30 52-30" stroke-dasharray="3 2"/>
+      <use href="#marks"/><use href="#marks" transform="rotate(60)"/><use href="#marks" transform="rotate(120)"/>
+      <use href="#marks" transform="rotate(180)"/><use href="#marks" transform="rotate(240)"/><use href="#marks" transform="rotate(300)"/>
+    </g>
+    <path d="M0-22 48-28 26 15 0 53-42 24-23-13Z" stroke="#315dc8" fill="#4d84e2" fill-opacity=".23" stroke-width="1.5"/>
+    <path d="M0-51 30-17 46 27 0 36-23 13-48-28Z" stroke="#e85b13" fill="#ff812f" fill-opacity=".32" stroke-width="2"/>
+    <g fill="#f8671d" stroke="#fff">
+      <circle r="4" cy="-51"/><circle r="4" cx="30" cy="-17"/><circle r="4" cx="46" cy="27"/>
+      <circle r="4" cy="36"/><circle r="4" cx="-23" cy="13"/><circle r="4" cx="-48" cy="-28"/>
+    </g>
+  </g>
+</svg>

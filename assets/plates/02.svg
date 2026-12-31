@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 146" fill="none" stroke="#146d68" stroke-linejoin="round">
+  <defs>
+    <g id="sheet">
+      <path d="M-74 0 12-36 74-10-12 26Z" fill="#fcfff9"/>
+      <path d="M-74 0v5l62 26v-5z" fill="#9ed8c9"/>
+      <path d="M-12 26v5L74-5v-5Z" fill="#2b8d83"/>
+      <path d="m-58 0 70-29 7 3-70 29Zm14 6L5-14M-37 9l64-27M-30 12l64-27M-23 15l35-15" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <g transform="translate(151 104)">
+    <path d="M-74 0v-53M74-10v-53M-12 26v-53" stroke-dasharray="2 2"/>
+    <use href="#sheet"/><use href="#sheet" y="-10"/><use href="#sheet" y="-20"/>
+    <path d="M-75-33 12-69 76-43-12-6v4L76-39v-4L-12-6Z" fill="#fa642b" stroke="#cd480f"/>
+    <path d="M-75-33 12-69 76-43-12-6Z" stroke="#cd480f" fill="#ff9456"/>
+    <use href="#sheet" y="-35"/><use href="#sheet" y="-53"/>
+    <path d="m22-55 19-8 12 5-19 8Z" fill="#ff7833" stroke="#d25922"/>
+    <path d="M-87-53h-8v58h8m175-68h8v58h-8M-100-24h10M91-34h10" stroke-width="1.25"/>
+    <path d="M-74-48v48M74-59v51M-12-22v45" stroke-dasharray="2 3"/>
+  </g>
+</svg>

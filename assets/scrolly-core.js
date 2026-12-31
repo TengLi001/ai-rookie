@@ -234,7 +234,7 @@
       title: '无状态（Stateless）',
       category: '推理引擎',
       chapter: 'ch1',
-      oneLiner: '服务器每次处理完请求就彻底忘记你，下一次提问必须把必要的历史记录重新一并送过去。',
+      oneLiner: '每次请求都自带回答所需的资料。想接着聊，程序就得把必要的旧记录也递过去。应用可以另存聊天记录。',
       analogy: '就像一位患有即时健忘症的天才顾问：每次找他续聊，都得把之前的会议纪要文件夹重新摊在他桌上。'
     },
     token: {
@@ -746,8 +746,8 @@
       title: 'P95 延迟（95 分位耗时）',
       category: '评估与生产',
       chapter: 'ch6',
-      oneLiner: '把 100 次请求按快慢排队，第 95 慢的那一次耗了多久。比“平均耗时”更能暴露长尾卡顿问题。',
-      analogy: '上班平均耗时 30 分钟听着不错，但如果每 20 天就有 1 天堵车 90 分钟（P95），体验就会非常糟糕。'
+      oneLiner: '把 100 次请求按耗时从短到长排好，取第 95 个的耗时。比“平均耗时”更能暴露长尾卡顿问题。',
+      analogy: '把过去 100 天上班的耗时从短到长排好。第 95 天对应 50 分钟，说明至少有 95 天能在 50 分钟内到公司。'
     },
     pass_k: {
       title: 'pass@k 与 pass^k（偶然成功 vs 连续稳定）',
@@ -1265,8 +1265,7 @@
       var link = document.createElement('link');
       link.rel = 'icon';
       link.type = 'image/svg+xml';
-      link.href =
-        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF8F4' stroke='%231D4ED8' stroke-width='3.5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='26' fill='%231D4ED8'%3Eai%3C/text%3E%3C/svg%3E";
+      link.href = resolveHref('assets/mark.svg', isSubPage());
       document.head.appendChild(link);
     } catch (err) {
       // Safe no-op
@@ -1305,12 +1304,14 @@
     }
   }
 
-  function writeProgress(data) {
+  function writeProgress(data, bookmarkOnly) {
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (err) {
       // Ignore storage quota / privacy mode errors
     }
+    // A page bookmark doesn't change quiz scores or mastery in this tab.
+    if (bookmarkOnly) return data;
     try {
       global.dispatchEvent(
         new CustomEvent('ai-course:progress', {
@@ -1418,8 +1419,48 @@
     p.completed = {};
     p.quizzes = {};
     p.exploredTerms = {};
+    delete p.bookmark;
     p.updatedAt = Date.now();
     writeProgress(p);
+  }
+
+  // Keep the cover link and the optional lab on the same chapter.
+  function getReadingTarget() {
+    var data = readProgress();
+    var bookmark = data.bookmark;
+    var resume = bookmark && CHAPTERS.find(function (chapter) {
+      return chapter.id === bookmark.chapter && !data.completed[chapter.id];
+    });
+    var next = resume || CHAPTERS.find(function (chapter) { return !data.completed[chapter.id]; });
+    if (!next) return null;
+    var section = resume && typeof bookmark.section === 'string' && /^[a-z0-9-]+$/.test(bookmark.section)
+      ? '#' + bookmark.section : '';
+    return { chapter: next, section: section };
+  }
+
+  // Keep the last section independent of mastery. Opening a chapter does not
+  // overwrite a bookmark until the reader reaches its first section.
+  function rememberReadingPosition(chapterId) {
+    var sections = Array.from(document.querySelectorAll('main section[id]'));
+    var previousId;
+    var timer;
+    function save() {
+      clearTimeout(timer);
+      var section = sections.filter(function (el) {
+        return el.getBoundingClientRect().top <= Math.max(100, global.innerHeight * 0.25);
+      }).pop();
+      if (!section || section.id === previousId) return;
+      previousId = section.id;
+      var data = readProgress();
+      data.bookmark = { chapter: chapterId, section: section.id };
+      writeProgress(data, true);
+    }
+    global.addEventListener('scroll', function () {
+      clearTimeout(timer);
+      timer = setTimeout(save, 220);
+    }, { passive: true });
+    global.addEventListener('pagehide', save);
+    global.addEventListener('pageshow', save);
   }
 
   /* -------------------- Path & Escaping Helpers -------------------- */
@@ -1588,17 +1629,19 @@
       drawer.setAttribute('aria-hidden', 'false');
       var trigger = document.getElementById('ai-course-glossary-trigger');
       if (trigger) trigger.setAttribute('aria-expanded', 'true');
-      global.setTimeout(function () {
-        if (searchInput) searchInput.focus();
-      }, 120);
+      searchInput.focus({ preventScroll: true });
     }
 
     function closeDrawer() {
+      if (!drawer.classList.contains('is-open')) return;
+      var trigger = document.getElementById('ai-course-glossary-trigger');
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus({ preventScroll: true });
+      }
       backdrop.classList.remove('is-open');
       drawer.classList.remove('is-open');
       drawer.setAttribute('aria-hidden', 'true');
-      var trigger = document.getElementById('ai-course-glossary-trigger');
-      if (trigger) trigger.setAttribute('aria-expanded', 'false');
     }
 
     catsEl.addEventListener('click', function (e) {
@@ -1662,45 +1705,37 @@
     nav.className = 'course-navbar';
     nav.setAttribute('aria-label', '课程导航');
 
-    var crumbText = currentChapter
+    var mark = resolveHref('assets/mark.svg', inSub);
+    var crumb = currentChapter
       ? currentChapter.label + ' · ' + currentChapter.shortTitle
-      : '交互式 AI 工程入门读本';
-
-    var rightActionHtml = currentChapter
-      ? '<button type="button" class="course-mastery-btn" data-role="mastery-toggle" data-chapter-id="' +
-          currentChapter.id +
-          '">' +
-          '<span class="mastery-icon">○</span>' +
-          '<span class="mastery-label">标为已学</span>' +
+      : '面向非计算机专业读者的交互式读本';
+    var mastery = currentChapter
+      ? '<button type="button" class="course-mastery-btn" data-role="mastery-toggle" data-chapter-id="' + currentChapter.id + '">' +
+          '<span class="mastery-icon">○</span><span class="mastery-label">标为已学</span>' +
         '</button>'
-      : '<a href="' +
-          resolveHref(CHAPTERS[0].path, false) +
-          '" class="course-mastery-btn" id="nav-quick-continue">' +
-          '<span>开始第 01 章 →</span>' +
-        '</a>';
+      : '';
 
     nav.innerHTML =
       '<div class="course-navbar-inner">' +
-        '<div class="course-nav-left">' +
-          '<a class="course-brand" href="' + homeHref + '">' +
-            '<span class="course-brand-dot" aria-hidden="true"></span>' +
-            '<span>ai-rookie</span>' +
-          '</a>' +
-          '<span class="course-nav-sep" aria-hidden="true">/</span>' +
-          '<span class="course-nav-crumb">' + escapeHtml(crumbText) + '</span>' +
-        '</div>' +
+        '<a class="course-brand" href="' + homeHref + '" aria-label="ai-rookie 首页">' +
+          '<img src="' + mark + '" alt="" width="34" height="34">ai-rookie' +
+        '</a>' +
+        '<span class="course-nav-crumb">' + escapeHtml(crumb) + '</span>' +
+        '<div class="course-lab-slot"></div>' +
         '<div class="course-nav-actions">' +
-          '<button type="button" class="course-nav-btn" id="ai-course-glossary-trigger" aria-expanded="false" aria-controls="ai-glossary-drawer" title="打开全书术语词典">' +
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>' +
-            '<span>词典</span>' +
+          '<button type="button" class="course-nav-btn" id="ai-course-glossary-trigger" aria-expanded="false" aria-controls="ai-glossary-drawer" aria-label="搜索术语词典" aria-keyshortcuts="/" title="搜索术语词典 (/)">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>' +
+            '<span>术语词典</span><kbd>/</kbd>' +
           '</button>' +
-          '<button type="button" class="course-nav-btn" id="ai-course-drawer-trigger" aria-expanded="false" aria-controls="ai-course-drawer">' +
+          '<button type="button" class="course-nav-btn" id="ai-course-drawer-trigger" aria-expanded="false" aria-controls="ai-course-drawer" aria-label="查看目录与阅读进度">' +
+            '<svg class="nav-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>' +
+            '<span class="nav-ring" aria-hidden="true"></span>' +
             '<span>目录</span>' +
-            '<span class="font-mono tabular-nums" style="color:var(--text-muted);font-size:0.75rem;" data-role="nav-progress-count">0/8</span>' +
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+            '<span class="font-mono tabular-nums" data-role="nav-progress-count">0/8</span>' +
+            '<svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
           '</button>' +
-          rightActionHtml +
-          '<div class="course-drawer" id="ai-course-drawer" role="menu"></div>' +
+          mastery +
+          '<div class="course-drawer" id="ai-course-drawer"></div>' +
         '</div>' +
       '</div>' +
       '<div class="course-progress-track" aria-hidden="true"><div class="course-progress-bar" id="ai-course-scroll-bar"></div></div>';
@@ -1729,7 +1764,7 @@
         var isCur = ch.id === chapterId;
         var href = resolveHref(ch.path, inSub);
         html +=
-          '<a href="' + href + '" class="course-drawer-item' + (isCur ? ' is-current' : '') + '" role="menuitem">' +
+          '<a href="' + href + '" class="course-drawer-item' + (isCur ? ' is-current' : '') + '" >' +
             '<span class="course-drawer-check' + (done ? ' is-done' : '') + '">' + (done ? '✓' : ch.num) + '</span>' +
             '<span style="min-width:0;flex:1;">' +
               '<span style="display:block;font-size:0.7rem;color:#78716C;font-family:var(--font-mono);">' +
@@ -1765,14 +1800,21 @@
     });
 
     document.addEventListener('click', function (e) {
-      if (drawerEl.classList.contains('is-open') && !nav.contains(e.target)) {
+      if (drawerEl.classList.contains('is-open') && (!drawerEl.contains(e.target) || e.target.closest('a'))) {
         setDrawerOpen(false);
       }
     });
 
     document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.defaultPrevented &&
+          !e.target.closest('input,textarea,select,[contenteditable],dialog') && !document.querySelector('.ll-drawer.is-open, .glossary-drawer.is-open')) {
+        e.preventDefault();
+        setDrawerOpen(false);
+        gDrawer.open();
+      }
       if (e.key === 'Escape' && drawerEl.classList.contains('is-open')) {
         setDrawerOpen(false);
+        triggerEl.focus();
       }
     });
 
@@ -1808,6 +1850,8 @@
 
   function syncMasteryUI(chapterId) {
     var stats = getCompletionStats();
+    var ring = document.querySelector('.nav-ring');
+    if (ring) ring.style.setProperty('--done', stats.percent + '%');
 
     document.querySelectorAll('[data-role="nav-progress-count"]').forEach(function (el) {
       el.textContent = stats.completedCount + '/' + stats.totalChapters;
@@ -1819,26 +1863,13 @@
         if (btn.dataset.chapterId && btn.dataset.chapterId !== chapterId) return;
         btn.classList.toggle('is-completed', done);
         btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+        btn.title = done ? '取消本章已学' : '标为已学';
+        btn.setAttribute('aria-label', btn.title);
         var icon = btn.querySelector('.mastery-icon');
         var label = btn.querySelector('.mastery-label');
         if (icon) icon.textContent = done ? '✓' : '○';
         if (label) label.textContent = done ? '本章已学' : '标为已学';
       });
-    } else {
-      var quickBtn = document.getElementById('nav-quick-continue');
-      if (quickBtn) {
-        var nextCh =
-          CHAPTERS.find(function (c) {
-            return !stats.completedMap[c.id];
-          }) || CHAPTERS[CHAPTERS.length - 1];
-        quickBtn.setAttribute('href', resolveHref(nextCh.path, false));
-        quickBtn.innerHTML =
-          stats.completedCount === 0
-            ? '<span>开始第 01 章 →</span>'
-            : stats.completedCount === stats.totalChapters
-              ? '<span>✓ 已通读 · 复习第 08 章</span>'
-              : '<span>继续 ' + escapeHtml(nextCh.label) + ' →</span>';
-      }
     }
 
     document.querySelectorAll('[data-role="footer-progress-bar"]').forEach(function (el) {
@@ -2108,6 +2139,7 @@
   function initGlossaryPopovers(chapterId) {
     document.querySelectorAll('.term').forEach(function (el) {
       if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (el.tagName === 'SPAN') el.setAttribute('role', 'button');
     });
 
     if (glossaryBound) return;
@@ -2159,6 +2191,9 @@
       var ph = popRect.height || 165;
 
       var left = rect.left + rect.width * 0.5 - pw * 0.5;
+      var column = targetEl.closest('.cover-intro, .chapter-hero, .prose-zh');
+      var bounds = column && column.getBoundingClientRect();
+      if (column && column.classList.contains('cover-intro')) left = Math.max(bounds.left, left);
       left = Math.max(margin, Math.min(vw - pw - margin, left));
 
       var spaceBelow = vh - rect.bottom - margin;
@@ -2169,7 +2204,12 @@
       } else {
         top = rect.top - ph - 8;
       }
-      top = Math.max(60, Math.min(vh - ph - margin, top));
+      // A pinned definition can sit next to the text when the page is wide enough.
+      if (isPinned && bounds && bounds.right + 20 + pw <= vw - margin) {
+        left = bounds.right + 20;
+        top = column.classList.contains('cover-intro') ? bounds.top : rect.top - 16;
+      }
+      top = Math.max(68, Math.min(vh - ph - margin, top));
 
       popover.style.left = Math.round(left) + 'px';
       popover.style.top = Math.round(top) + 'px';
@@ -2303,7 +2343,15 @@
       if (termEl) showPopover(termEl, false);
     });
 
+    document.addEventListener('focusout', function (e) {
+      if (e.target.matches('.term') && !popover.contains(e.relatedTarget)) scheduleHide();
+    });
+
     document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('span.term')) {
+        e.preventDefault();
+        if (!e.repeat) e.target.click();
+      }
       if (e.key === 'Escape' && popover.classList.contains('is-open')) {
         hidePopover();
       }
@@ -2533,6 +2581,34 @@
     }
   }
 
+  // Give canvases a short head start on scroll, without running an entire
+  // chapter's animations while the reader is looking at a paragraph.
+  function animateWhenVisible(element, draw) {
+    var frame = null;
+    var observer;
+    function tick(now) {
+      frame = global.requestAnimationFrame(tick);
+      draw(now);
+    }
+    function pause() {
+      if (frame !== null) global.cancelAnimationFrame(frame);
+      frame = null;
+    }
+    if (global.IntersectionObserver) {
+      observer = new IntersectionObserver(function (entries) {
+        if (!entries[entries.length - 1].isIntersecting) pause();
+        else if (frame === null) frame = global.requestAnimationFrame(tick);
+      }, { rootMargin: '160px 0px' });
+      observer.observe(element);
+    } else {
+      frame = global.requestAnimationFrame(tick);
+    }
+    return function () {
+      if (observer) observer.disconnect();
+      pause();
+    };
+  }
+
   /* -------------------- Scrollytelling Controller -------------------- */
 
   function createScrollyController(options) {
@@ -2708,6 +2784,7 @@
       mountTopNavigation(chapterId);
       if (chapterId && chapterId !== 'home' && chapterId !== 'index') {
         mountChapterFooter(chapterId);
+        rememberReadingPosition(chapterId);
       }
       if (!masteryBound) {
         masteryBound = true;
@@ -2733,6 +2810,14 @@
 
   /* -------------------- Public Exports -------------------- */
 
+  // Browsers can restore the portal from the back/forward cache.
+  global.addEventListener('pageshow', function (e) {
+    if (e.persisted) global.dispatchEvent(new CustomEvent('ai-course:progress', { detail: getCompletionStats() }));
+  });
+  global.addEventListener('storage', function (e) {
+    if (e.key === STORAGE_KEY) global.dispatchEvent(new CustomEvent('ai-course:progress', { detail: getCompletionStats() }));
+  });
+
   global.AI_GLOSSARY = AI_GLOSSARY;
 
   global.AI_COURSE = {
@@ -2743,11 +2828,13 @@
     currentChapterId: 'index',
     initPage: initPage,
     createScrollyController: createScrollyController,
+    animateWhenVisible: animateWhenVisible,
     autoAnnotateGlossary: autoAnnotateGlossary,
     openGlossaryDrawer: function (query) {
       if (glossaryDrawerController) glossaryDrawerController.open(query);
     },
     getProgress: readProgress,
+    getReadingTarget: getReadingTarget,
     isChapterCompleted: isChapterCompleted,
     setChapterCompleted: setChapterCompleted,
     markChapterDone: markChapterDone,

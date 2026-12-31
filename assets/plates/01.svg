@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 146" stroke="#2356c7" fill="none" stroke-width="1.15">
+  <defs>
+    <g id="nodes" fill="#f7fbff">
+      <circle r="5" cy="-40"/><circle r="5" cy="-20"/><circle r="5"/><circle r="5" cy="20"/><circle r="5" cy="40"/>
+    </g>
+    <path id="fan" d="M0-30 52-40 0-10 52 40 0 10 52-40 0 30 52 0 0-30 52 40 0 30 52-20 0-30M0-10 52 20 0 30M0 10 52-20 0-10 52 0 0 10 52 20 0-30"/>
+    <g id="input" fill="#2157cc">
+      <circle r="4" cy="-30"/><circle r="4" cy="-10"/><circle r="4" cy="10"/><circle r="4" cy="30"/>
+    </g>
+  </defs>
+  <g transform="translate(73 90)">
+    <g stroke-width=".75" stroke-opacity=".66">
+      <use href="#fan" transform="skewY(-20)"/>
+      <use href="#fan" transform="translate(104 -38) scale(-1 1) skewY(20)"/>
+      <use href="#fan" transform="translate(104 -38) skewY(20)"/>
+      <path d="m156-59 34 36-34 5 34-5-34 45M156-39l34 16-34 25"/>
+    </g>
+    <path d="m0 10 52-49 52 11 52 10 34-5" stroke="#ff6329" stroke-width="2"/>
+    <use href="#input"/><use href="#nodes" x="52" y="-19"/><use href="#input" x="104" y="-38"/>
+    <use href="#nodes" x="156" y="-19"/>
+    <g stroke="#fff9ec" fill="#fa6326">
+      <circle r="5.5" cy="10"/><circle r="6" cx="52" cy="-39"/><circle r="5.5" cx="104" cy="-28"/><circle r="6" cx="156" cy="-19"/>
+      <circle r="7" cx="190" cy="-23"/>
+    </g>
+    <circle r="10" cx="190" cy="-23" stroke="#fa6326" stroke-dasharray="2 2"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 146" fill="none" stroke="#634aba" stroke-width=".95">
+  <defs>
+    <circle id="p" r="2.8" fill="#694bc9" stroke="#fff" stroke-width=".7"/>
+    <g id="cloud">
+      <use href="#p" x="13" y="-11"/><use href="#p" x="6" y="11"/><use href="#p" x="4" y="-4"/><use href="#p" x="-6" y="4"/>
+      <use href="#p" x="-13" y="-8"/><use href="#p" x="-17" y="13"/><use href="#p" x="15" y="5"/>
+    </g>
+  </defs>
+  <g transform="translate(152 74) rotate(-17)">
+    <g stroke-opacity=".62">
+      <circle r="59" fill="#f7f5ff" stroke-width="1.5"/>
+      <ellipse rx="45" ry="59"/><ellipse rx="19" ry="59"/>
+      <ellipse rx="59" ry="17"/><ellipse rx="59" ry="38"/>
+      <ellipse rx="52" ry="14" cy="-28"/><ellipse rx="52" ry="14" cy="28"/>
+      <path d="M-90 0H90M0-71V71M-81-46 81 46" stroke-dasharray="3 3"/>
+    </g>
+    <ellipse rx="101" ry="22" transform="rotate(-6)" stroke-dasharray="4 3"/>
+    <use href="#cloud" x="-32" y="-19"/><use href="#cloud" x="-4" y="33"/>
+    <use href="#cloud" x="42" y="4" opacity=".65"/>
+    <path d="M0 0 56-42 73-3Z" stroke="#e4521b" stroke-dasharray="3 2" fill="#ff751c" fill-opacity=".14"/>
+    <path d="M0 0 65-24l-7 7m7-7-10-1" stroke="#e4521b" stroke-width="2"/>
+    <g fill="#ff641e" stroke="white">
+      <circle r="4" cx="38" cy="-22"/><circle r="4.2" cx="51" cy="-14"/><circle r="4.8" cx="30" cy="-9"/>
+    </g>
+    <use href="#p"/><circle r="4" cx="-81" cy="21" fill="#6040b7"/>
+  </g>
+</svg>

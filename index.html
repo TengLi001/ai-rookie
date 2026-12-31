@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ai-rookie · 给非计算机专业读者的交互式 AI Agent 工程读本</title>
+  <title>给聪明的 Claude 深度用户 · 亲手拆开 AI 应用与 Agent 的黑盒 | ai-rookie</title>
   <meta name="description" content="面向聪明但非计算机专业的 Claude 深度用户：用生活类比与可交互科学图解，从零看透无状态 API、上下文工程、RAG、Agent、Multi-Agent、Evals 与大模型前沿综述。" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF8F4' stroke='%231D4ED8' stroke-width='3.5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='26' fill='%231D4ED8'%3Eai%3C/text%3E%3C/svg%3E" />
-
   <link rel="stylesheet" href="./assets/vendor/utilities.css" />
   <link rel="stylesheet" href="./assets/styles.css" />
   <script src="./assets/scrolly-core.js"></script>
+  <script defer src="./assets/cover.js"></script>
 
   <style>
     .layer-tab {
@@ -107,7 +106,7 @@
 
     .toc-row {
       display: grid;
-      grid-template-columns: 44px 1fr auto;
+      grid-template-columns: 104px 1fr auto;
       gap: 1.25rem;
       align-items: start;
       padding: 1.35rem 1.4rem;
@@ -153,7 +152,6 @@
       height: 5px;
       border-radius: 9999px;
       background: #E6E0D5;
-      outline: none;
     }
 
     .desk-range::-webkit-slider-thumb {
@@ -168,38 +166,42 @@
       cursor: pointer;
     }
   </style>
+  <link rel="stylesheet" href="./assets/portal.css" />
 </head>
-<body class="bg-[#FAF8F4] text-[#1C1917] antialiased selection:bg-blue-100 selection:text-blue-900">
-
-  <!-- ==================== EDITORIAL OPENING ==================== -->
-  <header class="max-w-[920px] mx-auto px-5 sm:px-8 pt-9 sm:pt-11 pb-8 sm:pb-9">
-    <p class="font-mono text-xs tracking-wider uppercase text-[#1D4ED8] font-semibold mb-3">
-      ai-rookie · 面向非计算机专业读者的交互式读本
-    </p>
-
-    <h1 class="font-serif text-[2rem] sm:text-[2.6rem] font-bold text-[#1C1917] leading-[1.24] tracking-tight mb-4">
-      给聪明的 Claude 深度用户：<br />
-      亲手拆开 AI 应用与 Agent 的黑盒
-    </h1>
-
-    <p class="prose-zh max-w-[700px] text-[#3F3B36] mb-6">
-      你或许已经每天用 Claude 写方案、改文章、理思路，但只要一听说
-      <span class="term" data-term="api">API</span>、向量检索、<span class="term" data-term="mcp">MCP</span> 或 <span class="term" data-term="transformer">Transformer</span>，
-      总觉得隔着一堵计算机专业的厚墙。这本免费读本不假设你写过代码，也不把专业名词一笔带过——每一章都从生活类比和亲手可调的图解出发，由浅入深，陪你从“会聊天”真正走到能设计系统、能评估上线、能从容通过 AI 工程师面试。
-    </p>
-
-    <div class="flex flex-wrap items-center gap-4 pt-5 border-t border-[#E6E0D5]">
-      <a id="hero-primary-cta" href="./chapters/01-llm-engine.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[15px] font-medium transition shadow-sm">
-        <span>从第 01 章开始读</span>
-        <span aria-hidden="true">→</span>
-      </a>
-      <a href="#curriculum-map" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C7] text-[#1C1917] text-[15px] font-medium transition">
-        <span>先看全书 8 章目录</span>
-      </a>
-      <span class="text-xs font-mono text-[#78716C] ml-auto hidden sm:inline">
-        全书 8 章 · 每章约 45–65 分钟 · 零编程基础可读
-      </span>
+<body class="portal">
+  <header class="cover portal-width" id="cover">
+    <div class="cover-copy">
+      <h1><span class="edition">给聪明的 Claude 深度用户：</span>亲手拆开 AI 应用<br>与 <em>Agent</em> 的黑盒</h1>
+      <div class="cover-intro">
+        <p>你或许已经每天用 Claude 写方案、改文章、理思路，但只要一听说 <span class="term" data-term="api">API</span>、向量检索、<span class="term" data-term="mcp">MCP</span> 或 <span class="term" data-term="transformer">Transformer</span>，总觉得隔着一堵计算机专业的厚墙。</p>
+        <p>这本免费读本不假设你写过代码，也不把专业名词一笔带过——每一章都从生活类比和亲手可调的图解出发，由浅入深，陪你从“会聊天”真正走到能设计系统、能评估上线、能从容通过 AI 工程师面试。</p>
+      </div>
+      <div class="cover-actions">
+        <a id="hero-primary-cta" href="./chapters/01-llm-engine.html">
+          <span>从第 01 章开始读</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a href="#curriculum-map">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 4v15q6-.5 10 2 4-2.5 10-2V4c-4 0-7 0-10 2Zm0 0v15"/></svg>
+          先看全书 8 章目录
+        </a>
+      </div>
+      <ul class="cover-facts" aria-label="读本概览">
+        <li>全书 <strong>8</strong> 章</li>
+        <li>每章约 45–65 分钟</li>
+        <li>零编程基础可读</li>
+      </ul>
     </div>
+
+    <figure class="cover-figure" aria-label="一条请求背后的五层工程，选择图层查看报销案例">
+      <svg id="engine-plate" viewBox="0 0 668 548" aria-hidden="true" stroke-linejoin="round"></svg>
+      <div class="plate-labels">
+        <a data-layer="0" href="#anatomy-case" style="--y: 15%"><b>00</b>对话界面</a>
+        <a data-layer="1" href="#anatomy-case" style="--y: 29%"><b>01</b>模型推理</a>
+        <a data-layer="2" href="#anatomy-case" style="--y: 45%"><b>02</b>知识检索</a>
+        <a data-layer="3" href="#anatomy-case" style="--y: 59%"><b>03</b>工具调用</a>
+        <a data-layer="4" href="#anatomy-case" style="--y: 76%"><b>04</b>评估护栏</a>
+      </div>
+    </figure>
   </header>
 
   <main class="max-w-[920px] mx-auto px-5 sm:px-8">
@@ -222,7 +224,7 @@
         </p>
       </div>
 
-      <div class="figure-card">
+      <div class="figure-card" id="anatomy-case" tabindex="-1">
         <div class="figure-header">
           <div>
             <span class="figure-num">图 0.1 · 核心全景</span>
@@ -230,7 +232,6 @@
               一条日常指令背后的 5 层工程幕后
             </h2>
           </div>
-          <span class="text-xs font-mono text-[#78716C] tabular-nums" id="layer-step-counter">第 0 / 4 层</span>
         </div>
 
         <!-- Anchored Real-World Task -->
@@ -242,23 +243,24 @@
         </div>
 
         <!-- Quiet 5-Layer Step Selector -->
-        <div class="flex flex-wrap gap-1.5 p-1.5 rounded-lg bg-[#F5F2EB] border border-[#E6E0D5] mb-6" role="tablist" aria-label="5 层架构解剖切换">
-          <button type="button" class="layer-tab is-active" data-layer-idx="0" role="tab" aria-selected="true">0. 对话框表象</button>
-          <button type="button" class="layer-tab" data-layer-idx="1" role="tab" aria-selected="false">1. 无状态发信机</button>
-          <button type="button" class="layer-tab" data-layer-idx="2" role="tab" aria-selected="false">2. 书桌与查资料</button>
-          <button type="button" class="layer-tab" data-layer-idx="3" role="tab" aria-selected="false">3. 动手工具循环</button>
-          <button type="button" class="layer-tab" data-layer-idx="4" role="tab" aria-selected="false">4. 质检与护栏</button>
+        <div class="flex flex-wrap gap-1.5 p-1.5 rounded-lg bg-[#F5F2EB] border border-[#E6E0D5] mb-6" role="tablist" aria-label="报销助手的五层工程">
+          <button type="button" class="layer-tab is-active" data-layer-idx="0" role="tab" aria-selected="true"><span>00</span> <span class="layer-long">对话框表象</span><span class="layer-short">对话</span></button>
+          <button type="button" class="layer-tab" data-layer-idx="1" role="tab" aria-selected="false"><span>01</span> <span class="layer-long">无状态发信机</span><span class="layer-short">推理</span></button>
+          <button type="button" class="layer-tab" data-layer-idx="2" role="tab" aria-selected="false"><span>02</span> <span class="layer-long">书桌与查资料</span><span class="layer-short">检索</span></button>
+          <button type="button" class="layer-tab" data-layer-idx="3" role="tab" aria-selected="false"><span>03</span> <span class="layer-long">动手工具循环</span><span class="layer-short">工具</span></button>
+          <button type="button" class="layer-tab" data-layer-idx="4" role="tab" aria-selected="false"><span>04</span> <span class="layer-long">质检与护栏</span><span class="layer-short">质检</span></button>
         </div>
 
         <!-- Clean Scientific Vector Schematic on Pure White Paper -->
         <div class="rounded-lg border border-[#E6E0D5] bg-white px-3 py-3 sm:px-5 sm:py-3.5 overflow-hidden">
           <svg id="anatomy-svg" viewBox="0 28 820 214" class="w-full h-auto block" role="img" aria-label="一条差旅报销问题在 5 层 AI 工程架构中的流转示意图"></svg>
+          <ol id="anatomy-steps"></ol>
         </div>
 
         <!-- Plain-Chinese Human Narration for Active Layer -->
         <div id="layer-narration" class="mt-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div class="flex-1 min-w-0">
-            <h3 id="layer-title" class="font-serif text-lg font-bold text-[#1C1917] mb-1.5"></h3>
+            <h3 aria-live="polite" id="layer-title" class="font-serif text-lg font-bold text-[#1C1917] mb-1.5"></h3>
             <p id="layer-desc" class="text-[15.5px] leading-[1.8] text-[#3F3B36] m-0"></p>
           </div>
           <div class="shrink-0 flex sm:flex-col items-center sm:items-end gap-2 pt-1">
@@ -273,7 +275,7 @@
         </div>
 
         <div class="try-this">
-          <strong>动手试一试：</strong>按顺序点完上面的 <strong>0 → 4 层</strong>（或点右侧「下一层」）。你会亲眼看到：同一句报销提问，如何从第 0 层里“容易随口编数字的闲聊”，一步步长出查文档、调计算器、跑自动化质检的完整 AI 系统骨架。
+          <strong>动手试一试：</strong>切换上面的图层（或点右侧「下一层」），你会亲眼看到同一句报销提问，如何从第 0 层里“容易随口编数字的闲聊”，一步步长出查文档、调计算器、跑自动化质检的完整 AI 系统骨架。
         </div>
 
         <figcaption class="figure-caption">
@@ -287,7 +289,7 @@
           <strong class="text-[#1C1917]">刚才我们亲眼看见了一件很关键的事：</strong>把 AI 变成靠谱的工程产品，靠的并不是找到一句“更神奇的提示词”，而是在大模型外面一层层搭起通信管道、资料检索、工具调用和质量护栏。
         </p>
         <p class="m-0">
-          不过你可能也注意到了，刚刚点完这 5 层时，有四个英文词反复出现——<code>API</code>、<code>JSON</code>、<code>Token</code> 和 <code>上下文 (Context)</code>。很多非计算机背景的朋友就是在这里被术语墙劝退的。别急，我们不背定义，下面花 2 分钟把这四个词彻底翻译成生活常识，后面的 8 章你就能一路畅通无阻。
+          不过你可能也注意到了，这 5 层里有四个英文词反复出现——<code>API</code>、<code>JSON</code>、<code>Token</code> 和 <code>上下文 (Context)</code>。很多非计算机背景的朋友就是在这里被术语墙劝退的。别急，我们不背定义，下面花 2 分钟把这四个词彻底翻译成生活常识，后面的 8 章你就能一路畅通无阻。
         </p>
       </div>
     </section>
@@ -310,7 +312,7 @@
         <!-- Card 1: API -->
         <article class="primer-card">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <span class="font-mono text-xs font-semibold text-[#1D4ED8]">01 · API（接口）</span>
               <div class="flex gap-1">
                 <button type="button" class="primer-toggle is-active" data-api-mode="chat">网页聊天</button>
@@ -328,7 +330,7 @@
         <!-- Card 2: JSON -->
         <article class="primer-card">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <span class="font-mono text-xs font-semibold text-[#0F766E]">02 · JSON（数据格式）</span>
               <div class="flex gap-1">
                 <button type="button" class="primer-toggle is-active" data-json-mode="raw">散乱一段话</button>
@@ -346,7 +348,7 @@
         <!-- Card 3: Token -->
         <article class="primer-card">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <span class="font-mono text-xs font-semibold text-[#B45309]">03 · Token（文字积木）</span>
               <div class="flex gap-1">
                 <button type="button" class="primer-toggle is-active" data-tok-sample="zh">中文</button>
@@ -368,7 +370,7 @@
         <!-- Card 4: Context Window -->
         <article class="primer-card">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <span class="font-mono text-xs font-semibold text-[#6D28D9]">04 · Context（上下文书桌）</span>
               <span id="primer-desk-badge" class="font-mono text-xs font-semibold text-[#0F766E] tabular-nums">清爽 · 专注度高</span>
             </div>
@@ -408,7 +410,7 @@
             全书目录 · 5 阶段 8 章节
           </p>
           <h2 class="font-serif text-2xl sm:text-[1.85rem] font-bold text-[#1C1917] leading-snug m-0">
-            由浅入深：从第一次拆开对话，到独立设计生产系统
+            <span class="title-phrase">由浅入深：从第一次拆开对话，</span><span class="title-phrase">到独立设计生产系统</span>
           </h2>
         </div>
 
@@ -549,6 +551,7 @@
       var LAYERS = [
         {
           id: 0,
+          steps: ['你问上海出差 3 天，最多能报销多少钱。', '对话框背后的模型没读过公司的差旅制度。', '它只能凭常识猜一个数字，财务没法核对。'],
           title: '第 0 层：你在 Claude 网页里看到的表象',
           desc: '看起来就像在和一位什么都懂的同事发微信：你发一句问报销的话，几秒后它回你一段流畅文字。但它其实根本没读过你们公司的《差旅管理制度》，遇到不知道的内部标准，很容易出于“礼貌”随口编出一个听起来很像的数字（这就是<span class="term" data-term="hallucination">幻觉</span>）。',
           chapterLabel: '从第 01 章开始拆解 →',
@@ -574,8 +577,9 @@
         },
         {
           id: 1,
+          steps: ['程序把岗位说明书、相关的聊天记录和新问题打包成 JSON。', '推理引擎把文字拆成 Token，逐个预测接下来的内容。', '回复分段传回来，输入和输出按 Token 计费。'],
           title: '第 1 层：无状态发信机（API、JSON 与 Token 计费）',
-          desc: '撕掉聊天网页外衣，真实发生的是你的程序通过 <span class="term" data-term="api">API</span> 发出一张 <span class="term" data-term="json">JSON</span> 快递单。因为远端模型是<span class="term" data-term="stateless">无状态</span>的（处理完就彻底忘掉你），每次追问都必须把之前的整叠聊天记录重新寄一遍，拆成一块块 <span class="term" data-term="token">Token</span> 积木按量计费，再一个字接一个字流式传回。',
+          desc: '撕掉聊天网页外衣，真实发生的是你的程序通过 <span class="term" data-term="api">API</span> 发出一张 <span class="term" data-term="json">JSON</span> 快递单。用<span class="term" data-term="stateless">无状态</span>接口追问时，程序还得把用得上的旧记录一起寄过去。模型读进去的文字和回给你的答案，都要拆成一块块 <span class="term" data-term="token">Token</span> 积木，分别计费。',
           chapterLabel: '深入第 01 章：无状态推理引擎 →',
           chapterHref: './chapters/01-llm-engine.html',
           svg:
@@ -597,7 +601,7 @@
             '<rect x="436" y="128" width="24" height="22" rx="4" fill="#CCFBF1" stroke="#99F6E4"/><text x="448" y="143" text-anchor="middle" font-size="11" fill="#0F766E">3</text>' +
             '<rect x="466" y="128" width="28" height="22" rx="4" fill="#EDE9FE" stroke="#DDD6FE"/><text x="480" y="143" text-anchor="middle" font-size="11" fill="#6D28D9">天</text>' +
             '<text x="420" y="174" text-anchor="middle" font-size="11.5" fill="#57534E">拆成 Token → 逐字预测概率</text>' +
-            '<text x="420" y="192" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#78716C">读完即忘 · 靠缓存省钱</text>' +
+            '<text x="420" y="192" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#78716C">按本轮信件内容作答</text>' +
             '<line x1="512" y1="135" x2="564" y2="135" stroke="#0F766E" stroke-width="2"/>' +
             '<polygon points="562,130 572,135 562,140" fill="#0F766E"/>' +
             '<rect x="578" y="76" width="212" height="118" rx="10" fill="#F0FDF9" stroke="#99F6E4" stroke-width="1.5"/>' +
@@ -608,6 +612,7 @@
         },
         {
           id: 2,
+          steps: ['公司知识库里有 200 页员工手册。', '把上海住宿和餐补的两段条款摆上上下文书桌。', '模型照着原文回答，还能附上制度出处。'],
           title: '第 2 层：书桌内存与外挂检索（上下文工程与 RAG）',
           desc: '直接把 200 页员工手册全塞进对话窗口，既烧钱又会让模型“中间遗忘”。工程师先给文档切块并编成语义坐标（<span class="term" data-term="embedding">Embedding</span>），通过 <span class="term" data-term="rag">RAG</span> 精准捞出与“上海住宿 + 餐补”最相关的 2 段条款，整齐贴进 <span class="term" data-term="context_window">上下文书桌</span> 里让模型开卷作答。',
           chapterLabel: '深入第 02–03 章：上下文与 RAG →',
@@ -644,6 +649,7 @@
         },
         {
           id: 3,
+          steps: ['模型开出工具调用单，先查职级，再调计算器。', '住宿 850 × 2 = 1,700 元，餐补 150 × 3 = 450 元。', '计算器把结果交还给模型，报销上限合计 2,150 元。'],
           title: '第 3 层：给大脑装上双手（工具调用、ReAct 循环与 MCP）',
           desc: '查到政策后，模型不靠容易算错的心算，而是主动发起 <span class="term" data-term="function_calling">工具调用</span>：通过统一 <span class="term" data-term="mcp">MCP</span> 接口先查你的职级（是否含高管上浮），再调用精确计算器算出 <code>850×2 + 150×3 = 2,150 元</code>。这种“思考 → 动手 → 看结果”的闭环，就是 <span class="term" data-term="react">ReAct Agent</span>。',
           chapterLabel: '深入第 04–05 章：Agent 与多智能体 →',
@@ -658,7 +664,7 @@
             '<polygon points="376,99 386,101 382,91" fill="#B45309"/>' +
             '<text x="298" y="56" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#B45309">1. Action: call_tool()</text>' +
             '<rect x="386" y="76" width="186" height="118" rx="10" fill="#FEF9EC" stroke="#F3DC9B" stroke-width="1.5"/>' +
-            '<text x="479" y="102" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#B45309">MCP · 安全沙箱工具</text>' +
+            '<text x="479" y="102" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#B45309">MCP · 工具连接协议</text>' +
             '<rect x="404" y="114" width="150" height="28" rx="5" fill="#FFFFFF" stroke="#F3DC9B"/>' +
             '<text x="414" y="132" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#1C1917">lookup_level() → P6</text>' +
             '<rect x="404" y="150" width="150" height="28" rx="5" fill="#FFFFFF" stroke="#F3DC9B"/>' +
@@ -676,6 +682,7 @@
         },
         {
           id: 4,
+          steps: ['上线前用固定的考卷反复测试。', '上线后跟着每一步的记录，查耗时、算账单。', '查政策和算数可以自动完成，审批和打款要由人确认。'],
           title: '第 4 层：上线前的质检、追踪与安全护栏（Evals & 生产工程）',
           desc: '自己试 3 次都对，不代表全公司 5,000 人每天用都不会出事故。上线前必须建立自动化 <span class="term" data-term="eval">Eval</span> 考卷检验连续稳定性（<span class="term" data-term="pass_k">pass^k</span>），用 <span class="term" data-term="trace">全链路追踪</span> 揪出慢步骤与高额账单，并对发款、审批等高风险动作加上<span class="term" data-term="hitl">人类确认护栏</span>。',
           chapterLabel: '深入第 06–08 章：生产上线与综述 →',
@@ -715,16 +722,27 @@
         var descEl = document.getElementById('layer-desc');
         var linkEl = document.getElementById('layer-chapter-link');
         var labelEl = document.getElementById('layer-chapter-label');
-        var counterEl = document.getElementById('layer-step-counter');
         var prevBtn = document.getElementById('layer-prev-btn');
         var nextBtn = document.getElementById('layer-next-btn');
 
-        if (svgEl) svgEl.innerHTML = item.svg;
+        if (svgEl) {
+          svgEl.innerHTML = item.svg;
+          svgEl.setAttribute('aria-label', item.steps.join(''));
+        }
+        var stepsEl = document.getElementById('anatomy-steps');
+        stepsEl.replaceChildren();
+        item.steps.forEach(function (step) {
+          var li = document.createElement('li');
+          li.textContent = step;
+          stepsEl.appendChild(li);
+        });
         if (titleEl) titleEl.textContent = item.title;
-        if (descEl) descEl.innerHTML = item.desc;
+        if (descEl) {
+          descEl.innerHTML = item.desc;
+          descEl.querySelectorAll('.term').forEach(function (term) { term.tabIndex = 0; term.setAttribute('role', 'button'); });
+        }
         if (linkEl) linkEl.setAttribute('href', item.chapterHref);
         if (labelEl) labelEl.textContent = item.chapterLabel;
-        if (counterEl) counterEl.textContent = '第 ' + activeLayer + ' / 4 层';
 
         if (prevBtn) prevBtn.disabled = activeLayer === 0;
         if (nextBtn) nextBtn.disabled = activeLayer === LAYERS.length - 1;
@@ -733,12 +751,19 @@
           var isCur = Number(btn.getAttribute('data-layer-idx')) === activeLayer;
           btn.classList.toggle('is-active', isCur);
           btn.setAttribute('aria-selected', isCur ? 'true' : 'false');
+          btn.tabIndex = isCur ? 0 : -1;
         });
       }
 
       document.querySelectorAll('[data-layer-idx]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           renderLayer(Number(btn.getAttribute('data-layer-idx')));
+        });
+      });
+
+      document.querySelectorAll('.plate-labels a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          renderLayer(Number(link.dataset.layer));
         });
       });
 
@@ -766,7 +791,9 @@
             '<div>财务系统每收到一张新发票，自动把文字发给模型接口，2 秒后拿到审核结论直接写回系统。<strong>AI 从玩具变成了软件零件。</strong></div>';
         }
         document.querySelectorAll('[data-api-mode]').forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-api-mode') === mode);
+          var selected = b.getAttribute('data-api-mode') === mode;
+          b.classList.toggle('is-active', selected);
+          b.setAttribute('aria-pressed', String(selected));
         });
       }
       document.querySelectorAll('[data-api-mode]').forEach(function (b) {
@@ -791,7 +818,9 @@
             '<span style="color:#0F766E;">}</span>';
         }
         document.querySelectorAll('[data-json-mode]').forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-json-mode') === mode);
+          var selected = b.getAttribute('data-json-mode') === mode;
+          b.classList.toggle('is-active', selected);
+          b.setAttribute('aria-pressed', String(selected));
         });
       }
       document.querySelectorAll('[data-json-mode]').forEach(function (b) {
@@ -838,7 +867,9 @@
         }
         if (noteEl) noteEl.textContent = sample.note;
         document.querySelectorAll('[data-tok-sample]').forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-tok-sample') === key);
+          var selected = b.getAttribute('data-tok-sample') === key;
+          b.classList.toggle('is-active', selected);
+          b.setAttribute('aria-pressed', String(selected));
         });
       }
       document.querySelectorAll('[data-tok-sample]').forEach(function (b) {
@@ -966,15 +997,10 @@
 
         var heroCta = document.getElementById('hero-primary-cta');
         if (heroCta) {
-          var nextUnfinished =
-            chapters.find(function (c) { return !stats.completedMap[c.id]; }) || chapters[chapters.length - 1];
-          heroCta.setAttribute('href', './' + nextUnfinished.path);
-          heroCta.innerHTML =
-            stats.completedCount === 0
-              ? '<span>从第 01 章开始读</span><span aria-hidden="true">→</span>'
-              : stats.completedCount === stats.totalChapters
-                ? '<span>已通读全书 · 进入第 08 章白板</span><span aria-hidden="true">→</span>'
-                : '<span>继续阅读 ' + nextUnfinished.label + '</span><span aria-hidden="true">→</span>';
+          var target = window.AI_COURSE.getReadingTarget();
+          heroCta.href = target ? './' + target.chapter.path + target.section : './chapters/08-agent-survey-interview.html#sec-sysdesign';
+          heroCta.querySelector('span').textContent = !target ? '回顾第 08 章白板'
+            : target.section || stats.completedCount ? '继续阅读 ' + target.chapter.label : '从第 01 章开始读';
         }
 
         container.innerHTML = PHASES.map(function (phase) {
@@ -996,8 +1022,9 @@
 
               return (
                 '<article class="' + cls + '" data-chapter-card="' + ch.id + '">' +
-                  '<div class="font-serif text-2xl font-bold tabular-nums ' + (isDone ? 'text-[#0F766E]' : 'text-[#C7BEB0]') + ' leading-none pt-1">' +
-                    ch.num +
+                  '<div class="chapter-plate">' +
+                    '<span>' + ch.label + '</span>' +
+                    '<img alt="" width="104" height="54" loading="lazy" src="./assets/plates/' + ch.num + '.svg">' +
                   '</div>' +
                   '<div class="min-w-0">' +
                     '<div class="flex flex-wrap items-center gap-2 mb-1">' +
@@ -1042,7 +1069,11 @@
         container.querySelectorAll('[data-role="portal-toggle-done"]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var cid = btn.getAttribute('data-chapter-id');
-            if (cid && window.AI_COURSE) window.AI_COURSE.toggleChapterCompleted(cid);
+            if (cid && window.AI_COURSE) {
+              window.AI_COURSE.toggleChapterCompleted(cid);
+              var replacement = container.querySelector('[data-role="portal-toggle-done"][data-chapter-id="' + cid + '"]');
+              if (replacement) replacement.focus({ preventScroll: true });
+            }
           });
         });
       }
@@ -1054,6 +1085,7 @@
             var active = b === btn;
             b.classList.toggle('is-active', active);
             b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.tabIndex = active ? 0 : -1;
           });
           var descEl = document.getElementById('active-path-desc');
           if (descEl && TRACKS[activeTrackId]) descEl.textContent = TRACKS[activeTrackId].desc;
@@ -1061,12 +1093,32 @@
         });
       });
 
+      document.querySelectorAll('main [role="tablist"]').forEach(function (list) {
+        var tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+        tabs.forEach(function (tab) {
+          tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+        });
+        list.addEventListener('keydown', function (event) {
+          var i = tabs.indexOf(event.target);
+          if (i < 0) return;
+          switch (event.key) {
+            case 'ArrowRight': i = (i + 1) % tabs.length; break;
+            case 'ArrowLeft': i = (i - 1 + tabs.length) % tabs.length; break;
+            case 'Home': i = 0; break;
+            case 'End': i = tabs.length - 1; break;
+            default: return;
+          }
+          event.preventDefault();
+          tabs[i].focus();
+          tabs[i].click();
+        });
+      });
+
       var resetBtn = document.getElementById('portal-reset-btn');
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
-          if (window.AI_COURSE) {
+          if (window.AI_COURSE && window.confirm('确定清除本设备上的阅读进度、自测记录和已探索词条吗？此操作无法撤销。')) {
             window.AI_COURSE.resetProgress();
-            renderCurriculum();
           }
         });
       }

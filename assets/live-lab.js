@@ -122,7 +122,8 @@
     selectedModel: 'gpt-6-luna',
     temperature: 0.7,
     maxTokens: 512,
-    activeLab: 'ch8',
+    activeLab: 'ch1',
+    followReading: true,
     busy: false,
     abortController: null,
     sessionTokens: 0,
@@ -136,14 +137,17 @@
   function detectChapterLab() {
     var cid = global.AI_COURSE && global.AI_COURSE.currentChapterId;
     if (cid && LAB_META[cid]) return cid;
-    if (cid === 'index' || cid === 'home') return 'ch8';
+    if (cid === 'index' || cid === 'home') {
+      var target = global.AI_COURSE.getReadingTarget();
+      return target ? target.chapter.id : 'ch8';
+    }
 
     var path = (global.location && global.location.pathname) || '';
     var m = path.match(/\/chapters\/0?([1-8])-/i);
     if (m && LAB_META['ch' + m[1]]) {
       return 'ch' + m[1];
     }
-    return 'ch8';
+    return 'ch1';
   }
 
   function escapeHtml(str) {
@@ -336,11 +340,11 @@
       '  background: var(--ll-paper);',
       '  border-left: 1px solid var(--ll-hairline);',
       '  box-shadow: -16px 0 42px -14px rgba(28, 25, 23, 0.16);',
-      '  transform: translateX(100%);',
-      '  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  transform: translateX(100%); visibility: hidden;',
+      '  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s;',
       '  color: var(--ll-ink); font-family: var(--ll-sans);',
       '}',
-      '.ll-drawer.is-open { transform: translateX(0); }',
+      '.ll-drawer.is-open { transform: translateX(0); visibility: visible; transition-property: transform; }',
 
       /* Drawer Header */
       '.ll-header {',
@@ -1001,7 +1005,14 @@
     injectStyles();
     state.activeLab = detectChapterLab();
 
-    // Quiet Daylight Floating Trigger Pill
+    // Follow progress until the first open. Never replace an in-progress experiment.
+    global.addEventListener('ai-course:progress', function () {
+      if (!state.followReading) return;
+      var chapterLab = detectChapterLab();
+      if (state.activeLab === chapterLab) return;
+      state.activeLab = chapterLab;
+      renderActiveLab();
+    });
     var lockSvg =
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<rect x="5" y="11" width="14" height="10" rx="2"></rect>' +
@@ -1013,6 +1024,8 @@
     trigger.id = 'ai-live-lab-trigger';
     trigger.className = 'll-trigger';
     trigger.setAttribute('aria-label', '打开实操实验台');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', 'ai-live-lab-drawer');
     trigger.innerHTML =
       '<span class="ll-dot is-offline" id="ll-trigger-dot"></span>' +
       '<span class="ll-lock-icon" id="ll-trigger-lock" style="display:none;">' + lockSvg + '</span>' +
@@ -1079,7 +1092,12 @@
       '<div class="ll-offline-banner" id="ll-offline-banner" style="display:none;"></div>' +
       '<div class="ll-body" id="ll-body"></div>';
 
-    document.body.appendChild(trigger);
+    var labSlot = document.querySelector('.course-lab-slot');
+    if (labSlot) {
+      trigger.insertAdjacentHTML('afterbegin',
+        '<svg class="nav-flask" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v6L4 19q-1 2 1.5 2h13q2.5 0 1.5-2L14 9V3M7 14h10"/></svg>');
+    }
+    (labSlot || document.body).appendChild(trigger);
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
 
@@ -1162,10 +1180,15 @@
   }
 
   function setOpen(open) {
+    if (state.open === Boolean(open)) return;
+    if (open) state.followReading = false;
     state.open = Boolean(open);
+    els.trigger.setAttribute('aria-expanded', String(state.open));
+    if (!state.open) els.trigger.focus({ preventScroll: true });
     els.drawer.classList.toggle('is-open', state.open);
     els.backdrop.classList.toggle('is-open', state.open);
     els.drawer.setAttribute('aria-hidden', state.open ? 'false' : 'true');
+    if (state.open) els.closeBtn.focus({ preventScroll: true });
     if (state.open && !state.apiConfigured) {
       checkHealth();
     }
@@ -1237,7 +1260,7 @@
     if (state.serverReachable && !state.apiConfigured) {
       els.offlineBanner.innerHTML =
         '<div><strong>本地代理已启动，但尚未读取到 OpenAI API 密钥。</strong><br>' +
-        '请将密钥保存为项目根目录的 <code class="ll-inline-code">openai-api-key.textClipping</code>（或设置环境变量 <code class="ll-inline-code">OPENAI_API_KEY</code>），然后点击重新检测。</div>' +
+        '在服务端设置环境变量 <code class="ll-inline-code">OPENAI_API_KEY</code> 后重启服务，再点「重新检测」。解锁实验台时只填口令，密钥留在服务端。</div>' +
         '<div class="ll-cmd-row">' +
           '<button type="button" class="ll-btn ll-btn-ochre ll-btn-sm" id="ll-retry-health">重新检测</button>' +
         '</div>';
@@ -2900,6 +2923,7 @@
     setLab: function (labId) {
       if (LAB_META[labId]) {
         abortCurrentRun();
+        state.followReading = false;
         state.activeLab = labId;
         renderActiveLab();
       }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 146" fill="none" stroke="#6553bd" stroke-width="1.1">
+  <defs>
+    <g id="heads">
+      <rect width="28" height="13" x="-14" rx="2" fill="#fff"/>
+      <rect width="28" height="13" x="26" rx="2" fill="#fff"/>
+      <rect width="28" height="13" x="66" rx="2" fill="#fff"/>
+      <rect width="28" height="13" x="106" rx="2" fill="#fff"/>
+      <rect width="28" height="13" x="146" rx="2" fill="#fff"/>
+    </g>
+    <path id="weights" d="M0 0Q0-75 40 0Q50-100 80 0Q100-75 120 0Q150-100 160 0M0 0Q10-83 80 0Q95-110 160 0M0 0Q15-98 120 0M40 0Q70-100 120 0M40 0Q90-110 160 0"/>
+  </defs>
+  <g transform="translate(74 68)">
+    <use href="#weights" stroke-opacity=".75"/>
+    <use href="#weights" transform="translate(160 13) scale(-1 -.96)" stroke-opacity=".6"/>
+    <path d="M0 0Q65-104 160 0M40 13Q64 101 120 13" stroke="#ff6d25" stroke-width="2.5"/>
+    <use href="#heads"/>
+    <rect width="28" height="13" x="66" rx="2" fill="#7252c2"/>
+    <path d="M-7 6.5H7M33 6.5H47M113 6.5H127M153 6.5H167" stroke-width="2"/>
+    <path d="M73 6.5H87" stroke="white" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 146" fill="none" stroke="#2255bd" stroke-linejoin="round" stroke-width="1.1">
+  <defs>
+    <g id="agent">
+      <path d="M-15-6 0-13 15-6 0 1Z" fill="#fff"/>
+      <path d="M-15-6 0 1v14l-15-7Z" fill="#9ec2ff"/>
+      <path d="M15-6 0 1v14l15-7Z" fill="#3468d2"/>
+    </g>
+  </defs>
+  <g transform="translate(148 72)">
+    <path d="M-107 0 0-50 107 0 0 50ZM0-50V50M-107 0H107" stroke-dasharray="3 3"/>
+    <path d="M0-50-54-24 0 0 54-24 0-50M0 50-54 24 0 0 54 24 0 50" stroke-width="2"/>
+    <use href="#agent" y="-49"/><use href="#agent" x="-54" y="-24"/><use href="#agent" x="54" y="-24"/>
+    <use href="#agent" x="-54" y="24"/><use href="#agent" x="54" y="24"/><use href="#agent" y="49"/>
+    <g stroke="#b84115">
+      <path d="M-22-11 0-21 22-11 0-1Z" fill="#ffbe8a"/>
+      <path d="M-22-11 0-1v21l-22-10Z" fill="#ff823e"/>
+      <path d="M22-11 0-1v21l22-10Z" fill="#ed561a"/>
+    </g>
+    <circle r="3" cx="-107" fill="#2255bd"/><circle r="3" cx="107" fill="#2255bd"/>
+  </g>
+</svg>
