@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>和 AI 一起做功课 · ai-rookie</title>
   <meta name="description" content="从收藏夹里的两套房，到搬进来以后的第一张宽带账单。和 AI 一起找原文、补条件、算开销，在不熟悉的事情上慢慢有自己的判断。">
+  <link rel="icon" href="../../assets/mark.svg">
   <link rel="stylesheet" href="../reader.css">
   <link rel="stylesheet" href="labs.css">
   <script defer src="../reader.js"></script>
@@ -34,16 +35,16 @@
 
     <figure class="lab" id="rent-evidence">
       <div class="lab-stage">
-        <label class="dc-check"><input type="checkbox" id="dc-wechat" checked>把昨天的两条微信也放进来</label>
+        <label class="dc-check"><input disabled type="checkbox" id="dc-wechat" checked>把昨天的两条微信也放进来</label>
         <table class="dc-ledger">
           <thead>
-            <tr><th scope="col">手里的材料</th><th scope="col" class="dc-a">甲</th><th scope="col" class="dc-b">乙</th></tr>
+            <tr><th scope="col">材料</th><th scope="col" class="dc-a">甲</th><th scope="col" class="dc-b">乙</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">房源截图</th><td>每月 <b>3,200</b> 元<br>押一付一</td><td>每月 <b>3,400</b> 元<br>押一付三</td></tr>
+            <tr><th scope="row">房源截图</th><td><b>3,200</b> 元/月<br>押一付一</td><td><b>3,400</b> 元/月<br>押一付三</td></tr>
             <tr><th scope="row">微信摘录</th><td id="dc-quote-a">签约收<mark>半个月租金</mark>的服务费。</td><td id="dc-quote-b">房东直租，<mark>免中介费</mark>。</td></tr>
             <tr class="dc-derive"><th scope="row">中介费</th><td id="dc-fee-a"><b>1,600 元</b><small>3,200 × 0.5</small></td><td id="dc-fee-b"><b>0 元</b><small>房东明确说免</small></td></tr>
-            <tr><th scope="row">签半年<br>也按这个价吗</th><td><span class="dc-blank">等回复</span></td><td><span class="dc-blank">等回复</span></td></tr>
+            <tr><th scope="row">签半年<br>同价吗</th><td><span class="dc-blank">等回复</span></td><td><span class="dc-blank">等回复</span></td></tr>
           </tbody>
         </table>
         <p class="dc-result" id="dc-evidence-note" aria-live="polite">甲的 1,600 元是算出来的。乙的 0 元有房东的原话作依据。</p>
@@ -72,27 +73,27 @@
       <div class="lab-stage">
         <div class="dc-slider">
           <label for="dc-months">打算住多久</label><output for="dc-months" id="dc-month-value">6 个月</output>
-          <input id="dc-months" type="range" min="3" max="12" value="6" step="1">
+          <input disabled id="dc-months" type="range" min="3" max="12" value="6" step="1">
         </div>
         <div class="dc-legend dc-totals">
           <span class="dc-a"><i></i>甲 <b id="dc-rent-a">20,800</b> 元</span>
           <span class="dc-b"><i></i>乙 <b id="dc-rent-b">20,400</b> 元</span>
         </div>
-        <div class="dc-curves" style="--month:33.333%" role="img" aria-label="甲、乙的累计费用线在第八个月相交，均为 27,200 元。下图把两者的差额放大。">
+        <div class="dc-curves" style="--month:33.333%;--point-a:53.778%;--point-b:54.667%;--point:35%" role="img" aria-label="甲、乙的累计费用线在第八个月相交，均为 27,200 元。下图把两者的差额放大。">
           <div class="dc-plot dc-cost">
-            <span style="--y:11.111%">40,000</span><span style="--y:33.333%">30,000</span>
-            <span style="--y:55.556%">20,000</span><span style="--y:77.778%">10,000</span>
-            <span style="--y:100%">0</span>
+            <span style="--y:11.111%"><b>40,000</b></span><span style="--y:33.333%"><b>30,000</b></span>
+            <span style="--y:55.556%"><b>20,000</b></span><span style="--y:77.778%"><b>10,000</b></span>
+            <span style="--y:100%"><b>0</b></span>
             <svg viewBox="0 0 900 360" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 270.4 L900 40" class="dc-a"/>
               <path d="M0 278.4 L900 33.6" class="dc-b"/>
             </svg>
             <i class="dc-cross"><b>8 个月 · 27,200 元</b></i>
-            <i class="dc-needle" style="--point:54.222%"></i>
+            <i class="dc-needle"></i>
           </div>
           <div class="dc-subtitle">单看差额（元）</div>
           <div class="dc-plot dc-diff">
-            <span style="--y:5%">+1,000</span><span style="--y:55%">0</span><span style="--y:95%">−800</span>
+            <span style="--y:5%"><b>+1,000</b></span><span style="--y:55%"><b>0</b></span><span style="--y:95%"><b>−800</b></span>
             <svg viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 110 V10 L500 110 Z" class="dc-a" fill="currentColor" fill-opacity=".10" stroke="none"/>
               <path d="M500 110 L900 190 V110 Z" class="dc-b" fill="currentColor" fill-opacity=".12" stroke="none"/>
@@ -100,7 +101,7 @@
               <path d="M500 110 L900 190" class="dc-b"/>
             </svg>
             <b class="dc-a">甲多花</b><b class="dc-b">乙多花</b>
-            <i class="dc-needle" style="--point:35%"></i>
+            <i class="dc-needle"></i>
           </div>
           <div class="dc-axis"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
           <div class="dc-axis-title">租期（月）</div>
@@ -120,7 +121,7 @@
       <div class="lab-stage">
         <div class="dc-slider">
           <label for="dc-cash">当天能动用的钱</label><output for="dc-cash" id="dc-cash-value">10,000 元</output>
-          <input id="dc-cash" type="range" min="5000" max="16000" step="100" value="10000">
+          <input disabled id="dc-cash" type="range" min="5000" max="16000" step="100" value="10000">
         </div>
         <div class="dc-legend">
           <span><i class="dc-deposit"></i>可退押金</span><span><i class="dc-advance"></i>预付房租</span><span><i class="dc-fee"></i>服务费</span>
@@ -162,9 +163,9 @@
     <figure class="lab" id="deposit-clause">
       <div class="lab-stage">
         <div class="dc-tabs" role="group" aria-label="对照押金条款中的不同事项">
-          <button type="button" data-clause="amount" aria-pressed="false">押金数额</button>
-          <button type="button" data-clause="time" aria-pressed="true">返还时间</button>
-          <button type="button" data-clause="deduct" aria-pressed="false">扣减情形</button>
+          <button disabled type="button" data-clause="amount" aria-pressed="false">押金数额</button>
+          <button disabled type="button" data-clause="time" aria-pressed="true">返还时间</button>
+          <button disabled type="button" data-clause="deduct" aria-pressed="false">扣减情形</button>
         </div>
         <div class="dc-doc">
           <div class="dc-kicker">《住房租赁条例》第十条第一句</div>
@@ -203,7 +204,7 @@
       <div class="lab-stage">
         <div class="dc-slider">
           <label for="dc-window">从出门到打卡留出</label><output id="dc-window-value" for="dc-window">35 分钟</output>
-          <input id="dc-window" type="range" min="20" max="50" step="5" value="35">
+          <input disabled id="dc-window" type="range" min="20" max="50" step="5" value="35">
         </div>
         <div class="dc-legend"><span><i class="dc-on-time"></i>赶上</span><span><i class="dc-late"></i>超时</span></div>
         <div class="dc-days" style="--window:50%">
@@ -239,7 +240,7 @@
       <div class="lab-stage">
         <div class="dc-slider">
           <label for="dc-odds">假设每天超时的机会</label><output id="dc-odds-value" for="dc-odds">20%</output>
-          <input id="dc-odds" type="range" min="0" max="50" value="20" step="5">
+          <input disabled id="dc-odds" type="range" min="0" max="50" value="20" step="5">
         </div>
         <div class="dc-kicker">从第一天起，一次都没超时的机会</div>
         <div class="dc-streak">
@@ -270,9 +271,9 @@
     <figure class="lab" id="preference-filter">
       <div class="lab-stage">
         <div class="dc-tabs" role="group" aria-label="在同一份记录前换一句话">
-          <button type="button" data-opinion="like" aria-pressed="true">我挺喜欢乙</button>
-          <button type="button" data-opinion="neutral" aria-pressed="false">不说偏好</button>
-          <button type="button" data-opinion="worry" aria-pressed="false">我有点担心乙</button>
+          <button disabled type="button" data-opinion="like" aria-pressed="true">我挺喜欢乙</button>
+          <button disabled type="button" data-opinion="neutral" aria-pressed="false">不说偏好</button>
+          <button disabled type="button" data-opinion="worry" aria-pressed="false">我有点担心乙</button>
         </div>
         <div class="dc-written">
           <div class="dc-kicker">示意评语</div>
@@ -297,7 +298,7 @@
     <p>假如你给 AI 的材料本来就只有“乙大多数时候 20 分钟”，即使它丝毫没有顺着你的意思说，也很难想到另外两趟会那么慢。人有了中意的选择，更容易注意到、记住能帮它说话的材料。这种<span data-term="确认偏误">确认偏误</span>，可能在打开对话框以前就已经发生了。</p>
     <p>下一回，你可以把一整段记录原样放进去。先交代自己最迟几点要打上卡，请它对两套房都按同样的办法数一遍，有几次赶不上、分别差几分钟。再把对乙的喜欢说出来。</p>
     <p>要是想亲手试试开场那句话有多大影响，可以另开两段对话，给出相同的完整材料和问题，分别换成喜欢甲、喜欢乙。拿回来的答复对照着看，哪几项事实变了，哪几项只在一边被提起？两次回答本来就可能有差异，单做一回不足以断定原因，好处是少掉的那两天很容易被你找回来。</p>
-    <p>窗边能摆书桌，可以让乙在你心里往前挪。留 35 分钟时乙这五次里有两次赶不上，照样写在旁边。这两句话放在一起，才轮得到你考虑，早上愿不愿意为了那扇窗多留一点时间。</p>
+    <p>窗边能摆书桌，可以让乙在你心里往前挪。留 35 分钟时乙这五次里有两次赶不上，照样写在旁边。把这两句话放在一起，才好考虑，早上愿不愿意为了那扇窗多留一点时间。</p>
     <p>房东那边还有一条消息没回。要是乙仍得一次拿出 13,600 元，连这道取舍题都可以先放一放。</p>
   </section>
 
@@ -314,11 +315,11 @@
 
     <figure class="lab" id="stay-length">
       <div class="lab-stage">
-        <label class="dc-check"><input id="dc-monthly" type="checkbox" checked>假如乙同意月付，月租不变</label>
+        <label class="dc-check"><input disabled id="dc-monthly" type="checkbox" checked>假如乙同意月付，月租不变</label>
         <div class="dc-condition" id="dc-stay-terms">手头一万元，甲付 8,000 元，乙付 6,800 元，两套都能签。</div>
         <div class="dc-slider">
           <label for="dc-probability">半年就搬的机会</label><output for="dc-probability" id="dc-probability-value">50%</output>
-          <input id="dc-probability" type="range" min="0" max="30" value="15" step="1" aria-valuetext="50%">
+          <input disabled id="dc-probability" type="range" min="0" max="30" value="15" step="1" aria-valuetext="50%">
         </div>
         <div class="dc-chances" aria-hidden="true">
           <i style="width:50%"></i>
@@ -335,7 +336,7 @@
         </div>
         <p class="dc-result" id="dc-choice-note" aria-live="polite">只算这笔费用，今天选甲。要是能在签约前确切知道住多久，平均还能省 200 元。</p>
       </div>
-      <figcaption>图 6.1　只考虑半年和一年，两套都能签时，跟事先知道住期、总能选到较便宜的一套相比。若乙签不了，比较范围也只剩甲。金额取到元，机会是用来试算的。</figcaption>
+      <figcaption>图 6.1　只考虑半年和一年。多花的钱，是跟提前知道住期、每次都选到能签的房子里更省钱的那套相比。金额取到元，图里的机会用来试算。</figcaption>
     </figure>
 
     <p>图里的 200 元，可以想成两次搬家摊下来。一次住半年，选甲多花 400 元。另一次住一年，选甲多花 0 元。两次合起来除以二，平均每次多花 200 元。只搬这一次，落到账单上的仍然是 400 或 0。这就是这里说的<span data-term="期望值">期望值</span>。</p>
@@ -361,12 +362,12 @@
       <div class="lab-stage">
         <div class="dc-slider">
           <label for="dc-premium">乙签半年，每月加</label><output for="dc-premium" id="dc-premium-value">300 元</output>
-          <input id="dc-premium" type="range" min="0" max="400" value="300" step="1">
+          <input disabled id="dc-premium" type="range" min="0" max="400" value="300" step="1">
         </div>
         <div class="dc-tabs" role="group" aria-label="试算每月的加价">
-          <button type="button" data-extra="66" aria-pressed="false">66 元</button>
-          <button type="button" data-extra="67" aria-pressed="false">67 元</button>
-          <button type="button" data-extra="300" aria-pressed="true">房东报的 300 元</button>
+          <button disabled type="button" data-extra="66" aria-pressed="false">66 元</button>
+          <button disabled type="button" data-extra="67" aria-pressed="false">67 元</button>
+          <button disabled type="button" data-extra="300" aria-pressed="true">房东报的 300 元</button>
         </div>
         <div class="dc-kicker">乙原本少花 400 元，每一段加上一个月的差价</div>
         <div class="dc-extra">
@@ -415,11 +416,11 @@
       <div class="lab-stage">
         <div class="dc-slider">
           <label for="dc-retain">合办后，旧号每月还要付</label><output for="dc-retain" id="dc-retain-value">0 元</output>
-          <input id="dc-retain" type="range" min="0" max="69" step="1" value="0">
+          <input disabled id="dc-retain" type="range" min="0" max="69" step="1" value="0">
         </div>
         <div class="dc-slider">
           <label for="dc-setup">合办另多收的一次性费用</label><output for="dc-setup" id="dc-setup-value">0 元</output>
-          <input id="dc-setup" type="range" min="0" max="180" step="1" value="0">
+          <input disabled id="dc-setup" type="range" min="0" max="180" step="1" value="0">
         </div>
         <div class="dc-bills">
           <div class="dc-bill">

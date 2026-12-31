@@ -1,0 +1,329 @@
+/* All figures are self-contained. Blue and green consistently denote 甲 and 乙. */
+[data-book="decisions"] .lab {
+  --dc-a:#254fa8;
+  --dc-b:#076d62;
+  --dc-rust:#a74016;
+  --dc-rule:#e2e3dc;
+  --dc-pencil:#76746b;
+  --dc-tint:#fcfbf8;
+  font-variant-numeric:tabular-nums;
+}
+.lab .dc-a { color:var(--dc-a); }
+.lab .dc-b { color:var(--dc-b); }
+.lab .dc-kicker,.lab .dc-subtitle,.lab .dc-condition,.lab .dc-axis-title {
+  font-size:14px; color:var(--muted); font-weight:480;
+}
+.lab .dc-kicker { margin:22px 0 10px; }
+.lab .dc-condition { margin:5px 0 17px; }
+.lab .dc-result {
+  margin:20px 0 0; padding:12px 16px;
+  border-left:3px solid var(--accent); background:#edf6f2;
+  color:#173f36; line-height:1.74; text-wrap:pretty;
+}
+.lab .dc-slider {
+  display:grid; gap:3px 10px; grid-template-columns:1fr auto;
+  align-items:baseline; margin:0 0 14px;
+}
+.lab .dc-slider label,.lab .dc-check { font-weight:570; }
+.lab .dc-slider output { color:var(--accent); font-weight:680; white-space:nowrap; }
+.lab .dc-slider input {
+  display:block; width:100%; margin:0; height:32px;
+  accent-color:var(--accent); grid-column:1/-1; touch-action:pan-y;
+}
+.lab .dc-check {
+  min-height:38px; display:flex; gap:10px; align-items:center;
+  cursor:pointer; width:fit-content;
+}
+.lab .dc-check input { flex:none; width:19px; height:19px; margin:0; accent-color:var(--accent); }
+.lab .dc-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+.lab .dc-tabs button {
+  min-height:40px; padding:6px 16px; color:#433f39; font-size:15px;
+  font-weight:540; line-height:1.5;
+}
+.lab .dc-tabs button:hover { border-color:var(--accent); }
+.lab .dc-tabs button[aria-pressed="true"] {
+  background:var(--wash); border-color:var(--accent); color:#075d55;
+}
+.lab .dc-legend {
+  display:flex; align-items:center; gap:8px 24px; flex-wrap:wrap;
+  color:var(--muted); font-size:14px; line-height:1.6;
+}
+.lab .dc-legend span { display:inline-flex; align-items:center; gap:8px; }
+.lab .dc-legend i { display:inline-block; width:15px; height:15px; border-radius:2px; }
+.lab .dc-scale {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:13px; color:var(--muted); margin-top:7px;
+}
+
+/* 1. Original words, derived amounts and unanswered questions. */
+.lab .dc-ledger {
+  border-collapse:collapse; width:100%; line-height:1.65;
+  margin-top:12px; text-align:left; table-layout:fixed;
+}
+.lab .dc-ledger th,.lab .dc-ledger td { padding:13px 18px; border-bottom:1px solid var(--dc-rule); }
+.lab .dc-ledger th:first-child { width:23%; padding-left:0; font-size:14px; color:var(--muted); font-weight:500; }
+.lab .dc-ledger thead th:not(:first-child) { font-size:18px; box-shadow:inset 0 -2px currentColor; }
+.lab .dc-ledger mark { background:linear-gradient(transparent 60%,#f9e5b6 60%); color:inherit; }
+.lab .dc-ledger td:last-child { border-left:1px solid var(--dc-rule); }
+.lab .dc-ledger small { display:block; color:var(--muted); font-size:14px; }
+.lab .dc-derive td { background:var(--dc-tint); }
+.lab .dc-derive b { font-size:18px; color:var(--dc-a); }
+.lab .dc-derive td:last-child b { color:var(--dc-b); }
+.lab .dc-blank {
+  display:inline-block; min-width:min(100%,7em); color:var(--muted);
+  border-bottom:1px dashed #9d978c; padding:2px 0; font-size:14px;
+}
+
+/* 2. The two cost curves share a horizontal scale with their signed difference. */
+.lab .dc-totals { font-size:16px; }
+.lab .dc-totals i { width:28px; height:0; border-top:3px solid currentColor; border-radius:0; }
+.lab .dc-totals .dc-b i { border-top-style:dashed; }
+.lab .dc-curves { margin:16px 18px 0 64px; }
+.lab .dc-plot { position:relative; border-left:1px solid #bcbab2; }
+.lab .dc-cost { height:clamp(180px,22vw,245px); }
+.lab .dc-plot span {
+  position:absolute; left:0; right:0; top:var(--y); border-top:1px solid var(--dc-rule);
+}
+.lab .dc-plot span b {
+  font-weight:450; position:absolute; top:0; right:calc(100% + 10px);
+  font-size:13px; color:var(--muted); transform:translateY(-50%);
+}
+.lab .dc-plot svg {
+  position:absolute; left:0; top:0; width:100%; height:100%;
+  overflow:visible;
+}
+.lab .dc-plot path:not([fill]) {
+  fill:none; stroke:currentColor; stroke-width:2.6;
+  vector-effect:non-scaling-stroke;
+}
+.lab .dc-cost path.dc-b { stroke-dasharray:8 4; }
+.lab .dc-cross {
+  position:absolute; z-index:1; top:39.5556%; left:55.5556%; width:10px; height:10px;
+  transform:translate(-50%,-50%); border:2px solid var(--ink);
+  border-radius:50%; background:white;
+}
+.lab .dc-cross b {
+  position:absolute; bottom:calc(100% + 20px); left:50%; transform:translateX(-50%);
+  text-align:center; width:max-content; font:600 14px/1.4 var(--sans);
+  background:white; padding:3px 6px; border-radius:3px;
+}
+.lab .dc-cross::before {
+  content:""; position:absolute; left:50%; width:1px; height:18px;
+  bottom:calc(100% + 2px); background:var(--dc-pencil);
+}
+.lab .dc-needle {
+  position:absolute; left:var(--month); top:0; bottom:0;
+  border-left:1px dashed #9d471e; transform:translateX(-.5px); pointer-events:none;
+}
+.lab .dc-needle::after {
+  content:""; position:absolute; top:var(--point); left:-.5px;
+  width:12px; height:12px; transform:translate(-50%,-50%);
+  border:2px solid white; background:var(--dc-rust);
+  border-radius:50%; box-shadow:0 0 0 1px var(--dc-rust);
+}
+.lab .dc-cost .dc-needle::before,.lab .dc-cost .dc-needle::after {
+  content:""; position:absolute; left:-.5px; top:var(--point-a); width:8px; height:8px;
+  transform:translate(-50%,-50%); border-radius:50%; background:var(--dc-a);
+  box-shadow:0 0 0 1px white; border:0;
+}
+.lab .dc-cost .dc-needle::after { top:var(--point-b); background:var(--dc-b); }
+.lab .dc-subtitle { margin:23px 0 9px; }
+.lab .dc-diff { height:124px; }
+.lab .dc-diff span:nth-child(2) { border-color:#a6aaa4; }
+.lab .dc-diff > b { position:absolute; z-index:1; font-size:14px; font-weight:530; background:#ffffffea; padding:0 4px; }
+.lab .dc-diff > b:first-of-type { left:22%; top:2%; }
+.lab .dc-diff > b:last-of-type { left:55%; bottom:0; }
+.lab .dc-axis {
+  display:flex; justify-content:space-between; color:var(--muted);
+  margin:12px -11px 0; font-size:13px;
+}
+.lab .dc-axis span { width:22px; text-align:center; }
+.lab .dc-axis-title { text-align:center; margin:4px auto 0; }
+
+/* 2.2 Each band is a payment, not a cost over the entire stay. */
+.lab .dc-deposit { background:repeating-linear-gradient(135deg,#adc9c1 0 4px,#e1efeb 4px 7px); }
+.lab .dc-advance { background:var(--dc-b); }
+.lab .dc-fee { background:#b2582d; }
+.lab .dc-cash-plot { margin-top:20px; }
+.lab .dc-cash-row + .dc-cash-row { margin-top:20px; }
+.lab .dc-cash-row > div:first-child,.lab .dc-regret > div,.lab .dc-amounts > div {
+  display:flex; flex-wrap:wrap; align-items:baseline;
+  justify-content:space-between; gap:4px 16px;
+}
+.lab .dc-cash-row span { color:var(--dc-b); font-weight:560; }
+.lab .dc-cash-row .dc-tight { color:var(--dc-rust); }
+.lab .dc-stack { position:relative; display:flex; height:32px; margin-top:9px; background:#f3f2ed; }
+.lab .dc-stack i { box-shadow:inset -1px 0 white; }
+.lab .dc-stack::after {
+  content:""; position:absolute; left:var(--cash); top:-5px; bottom:-5px;
+  width:2px; background:var(--ink); box-shadow:0 0 0 1px white; transform:translateX(-1px);
+}
+.lab .dc-cash-plot .dc-scale { margin-top:11px; position:relative; }
+.lab .dc-cash-plot .dc-scale span:nth-child(2) { position:absolute; left:50%; transform:translateX(-50%); }
+
+/* 3. Keep the legal excerpt visually distinct from the example wording. */
+.lab .dc-doc,.lab .dc-written { padding:19px 22px; background:var(--dc-tint); }
+.lab .dc-doc + .dc-doc { border-top:1px dashed #c6bfb4; }
+.lab .dc-doc .dc-kicker,.lab .dc-written .dc-kicker { margin:0 0 7px; }
+.lab .dc-doc p,.lab .dc-written p { font-size:17px; line-height:2.05; text-wrap:pretty; }
+.lab .dc-doc mark { color:inherit; background:transparent; }
+.lab .dc-doc .dc-marked { background:#cce6da; color:#094d3b; box-shadow:0 2px #146957; padding:0 1px; }
+.lab .dc-draft .dc-marked { background:#f6e3b8; color:#583c1e; box-shadow:0 2px #a76726; }
+.lab .dc-draft span { font-size:15px; }
+
+/* 4. Five observations per route. Outlined diamonds also work without colour. */
+.lab .dc-legend .dc-on-time,.lab .dc-dots i {
+  display:block; width:14px; height:14px; border-radius:50%; background:var(--dc-b);
+}
+.lab .dc-legend .dc-late,.lab .dc-dots.dc-over i {
+  border:2px solid var(--dc-rust); background:white; border-radius:2px;
+  transform:rotate(45deg) scale(.86);
+}
+.lab .dc-days { --dc-route:88px; margin:18px 0 0; }
+.lab .dc-day-row { display:grid; grid-template-columns:var(--dc-route) 1fr; align-items:center; }
+.lab .dc-day-row span { display:block; color:var(--muted); font-size:14px; }
+.lab .dc-day-track {
+  position:relative; height:106px; border-bottom:1px solid #bcbab2;
+  background:linear-gradient(to right,#f0f6f3 0 var(--window),#fdf9f4 var(--window) 100%);
+}
+.lab .dc-day-track::before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(to right,transparent calc(50% - .5px),#d5dad4 calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px));
+  background-size:25% 100%;
+}
+.lab .dc-day-track::after {
+  content:""; position:absolute; left:var(--window); width:0;
+  top:0; bottom:0; border-left:2px solid var(--dc-pencil);
+}
+.lab .dc-dots {
+  position:absolute; display:grid; gap:4px; bottom:8px;
+  transform:translateX(-50%); z-index:1;
+}
+.lab .dc-dots i { box-shadow:0 0 0 1.5px white; }
+.lab .dc-ticks { display:grid; grid-template-columns:repeat(4,1fr); text-align:center; margin:6px 0 0 var(--dc-route); font-size:13px; color:var(--muted); }
+.lab .dc-days .dc-axis-title { margin-left:var(--dc-route); }
+.lab .dc-streak {
+  display:grid; gap:12px; margin-top:16px;
+  font-size:15px;
+}
+.lab .dc-streak > div { display:grid; grid-template-columns:4em 1fr 4.2em; align-items:center; gap:10px; }
+.lab .dc-streak i {
+  height:15px; border-radius:0 2px 2px 0;
+  background:linear-gradient(to right,var(--dc-b) var(--chance),#eeeee9 var(--chance));
+}
+.lab .dc-streak b { color:var(--dc-b); text-align:right; }
+
+/* 5. Selective reporting is illustrated without removing observations. */
+.lab .dc-observations {
+  display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:15px 0 23px;
+}
+.lab .dc-observations span {
+  padding:10px 2px; background:#eaf4ef; color:#08554b;
+  font:580 21px/1.6 var(--mono); text-align:center; border-bottom:3px solid var(--dc-b);
+}
+.lab .dc-observations .dc-omitted {
+  color:var(--muted); border-color:#9b9389; border-bottom-style:dashed; background:#f6f5f1;
+}
+
+/* 6. Both expected amounts use the same 0–800 yuan axis. */
+.lab .dc-chances {
+  height:10px; margin-top:-10px;
+  border-radius:2px; overflow:hidden; background:#a992c9;
+}
+.lab .dc-chances i { display:block; height:100%; background:#de995c; }
+.lab .dc-regret { margin-top:14px; }
+.lab .dc-regret i {
+  display:block; height:24px; margin-top:5px;
+  background:linear-gradient(to right,currentColor var(--loss),#f2f2ee var(--loss));
+}
+.lab .dc-regret.dc-unavailable { color:var(--muted); }
+.lab .dc-regret.dc-unavailable i { background:repeating-linear-gradient(135deg,#ecebe6 0 4px,#fafaf7 4px 8px); }
+
+/* 7. Six additions move a point along the same relative-price scale. */
+.lab .dc-extra {
+  position:relative; margin-top:17px;
+  padding-top:34px; background:linear-gradient(#f1f1ed,#f1f1ed) 0 34px / 100% 33px no-repeat;
+}
+.lab .dc-extra > b {
+  position:absolute; top:0; left:16.66667%; transform:translateX(-50%);
+  font-size:14px; font-weight:520; white-space:nowrap;
+}
+.lab .dc-extra::after {
+  content:""; position:absolute; top:26px; height:47px;
+  left:16.66667%; width:2px; background:var(--ink); box-shadow:0 0 0 1px white;
+}
+.lab .dc-segments { height:33px; width:var(--premium); display:flex; position:relative; }
+.lab .dc-segments i { flex:1; background:#b45b27; box-shadow:inset -1px 0 white; }
+.lab .dc-segments i:nth-child(2n) { background:#d2824f; }
+.lab .dc-segments::after {
+  content:""; position:absolute; top:50%; left:100%; width:11px; height:11px;
+  transform:translate(-50%,-50%); border:2px solid white;
+  background:#9a390f; border-radius:50%; box-shadow:0 0 0 1px #9a390f; z-index:1;
+}
+.lab .dc-extra .dc-scale { margin-top:12px; }
+.lab .dc-amounts { margin-top:22px; }
+.lab .dc-amounts > div { padding:6px 0; border-top:1px solid var(--dc-rule); }
+
+/* 8. Two itemised bills. The repeated totals correspond to a month and a term. */
+.lab .dc-bills { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px; }
+.lab .dc-bill {
+  background:var(--dc-tint); border-top:2px solid var(--dc-pencil);
+  padding:16px 22px; display:grid; grid-row:span 7; grid-template-rows:subgrid;
+  row-gap:6px;
+}
+.lab .dc-bill > b { font-size:17px; margin-bottom:8px; }
+.lab .dc-bill:nth-child(2) { border-color:var(--dc-b); }
+.lab .dc-bill:nth-child(2) > b,.lab .dc-bill:nth-child(2) .dc-sum b { color:var(--dc-b); }
+.lab .dc-bill > div {
+  display:flex; justify-content:space-between; align-items:baseline; gap:4px;
+  flex-wrap:wrap; font-size:15px; color:var(--muted);
+}
+.lab .dc-bill .dc-sum {
+  border-top:1px dashed #c2bcb3; margin-top:3px; font-size:16px;
+  padding:7px 0 14px; color:var(--ink);
+}
+.lab .dc-bill .dc-sum:last-child { padding-bottom:0; }
+
+@media (max-width:650px) {
+  .lab .dc-result { font-size:15px; padding:11px 12px; }
+  .lab .dc-tabs { gap:6px; }
+  .lab .dc-tabs button { font-size:14px; padding:6px 11px; min-height:42px; }
+  .lab .dc-slider { gap:2px 6px; }
+  .lab .dc-slider label,.lab .dc-check { font-size:15px; }
+  .lab .dc-ledger th,.lab .dc-ledger td { padding:10px 8px; font-size:14px; }
+  .lab .dc-ledger th:first-child { width:25%; font-size:13px; }
+  .lab .dc-derive b,.lab .dc-ledger thead th:not(:first-child) { font-size:16px; }
+  .lab .dc-ledger small,.lab .dc-blank { font-size:13px; }
+  .lab .dc-doc,.lab .dc-written { padding:13px 14px; }
+  .lab .dc-doc p,.lab .dc-written p { font-size:16px; line-height:1.95; }
+  .lab .dc-legend { column-gap:14px; }
+  .lab .dc-diff > b:first-of-type { left:31%; }
+  .lab .dc-legend span { gap:5px; }
+  .lab .dc-totals { font-size:15px; }
+  .lab .dc-totals i { width:20px; }
+  .lab .dc-curves { margin-left:50px; margin-right:7px; }
+  .lab .dc-plot span b { font-size:12px; right:calc(100% + 6px); }
+  .lab .dc-axis { font-size:12px; }
+  .lab .dc-diff > b,.lab .dc-cross b { font-size:13px; }
+  .lab .dc-days { --dc-route:70px; }
+  .lab .dc-observations { gap:6px; }
+  .lab .dc-bills { gap:9px; }
+  .lab .dc-bill { padding:11px; }
+  .lab .dc-bill > b { font-size:15px; }
+  .lab .dc-bill > div,.lab .dc-bill .dc-sum { font-size:14px; }
+}
+@media (max-width:380px) {
+  .lab .dc-tabs button { padding-inline:8px; }
+  .lab .dc-legend { font-size:13px; column-gap:10px; }
+  .lab .dc-slider label,.lab .dc-regret { font-size:14px; }
+  .lab .dc-bill { padding:9px 7px; }
+  .lab .dc-bill > div { font-size:13px; }
+  .lab .dc-bill > b { font-size:14px; }
+  .lab .dc-extra > b { transform:translateX(-40%); }
+  .lab .dc-streak > div { gap:6px; }
+}
+@media print {
+  [data-book="decisions"] .lab { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .lab .dc-tabs button[aria-pressed="false"],.lab .dc-slider input { display:none; }
+  .lab .dc-chances { margin:0; }
+}
