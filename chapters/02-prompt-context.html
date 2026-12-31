@@ -518,7 +518,7 @@
     </p>
 
     <h1 class="font-editorial text-3xl sm:text-[2.65rem] font-bold tracking-tight text-[#1C1917] leading-[1.25]">
-      为什么聊久了，AI 就开始「变笨」？
+      <span class="title-phrase">为什么聊久了，</span><span class="title-phrase">AI 就开始「变笨」？</span>
     </h1>
 
     <p class="mt-3 font-editorial text-lg sm:text-xl text-[#57534E] leading-relaxed">
@@ -527,7 +527,7 @@
 
     <div class="mt-7 space-y-4 text-[17px] text-[#3F3B36] leading-[1.85] max-w-3xl">
       <p>
-        上一章我们拆开了对话界面背后的真相：大语言模型服务器本身完全没有记性——每次你发送新消息，程序都必须把之前的聊天记录和背景资料重新打包，一起放进它的
+        上一章我们拆开了对话界面背后那只牛皮纸文件夹。用最省事的全量重寄法，每次你发送新消息，程序都会把之前的聊天记录和背景资料重新打包，一起放进模型的
         <span class="term" data-term="context_window">上下文窗口</span>
         里再寄给它读一遍。搞懂这件事后，一个最自然的念头马上冒了出来：<em>既然窗口支持十几万字，那我把全部聊天记录、5 份 PDF 和几万字日志统统塞进去，AI 是不是就能变成无所不知的超级大脑？</em>
       </p>
@@ -994,11 +994,11 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1 text-[15px] text-[#3F3B36]">
           <div class="rounded-xl bg-[#FFFFFF] border border-[#E6E0D5] p-4">
             <div class="font-semibold text-[#DC2626] mb-1">1. 全量硬塞（Full Append）</div>
-            <p class="text-sm text-[#57534E] leading-relaxed">每句话一字不漏全抄进下一轮。前期记性极好，但字数滚雪球般暴涨，聊到第 28 轮直接撞破窗口上限崩溃。</p>
+            <p class="text-sm text-[#57534E] leading-relaxed">每句话一字不漏全抄进下一轮。前期记性极好，但字数滚雪球般暴涨，第 28 轮已经塞了 125.4K。再添一轮，128K 的桌面就放不下了。</p>
           </div>
           <div class="rounded-xl bg-[#FFFFFF] border border-[#E6E0D5] p-4">
-            <div class="font-semibold text-[#B45309] mb-1">2. 只看最近 6 句（Sliding Window）</div>
-            <p class="text-sm text-[#57534E] leading-relaxed">桌上只留最近 6 轮，更早的一律进碎纸机。极度省钱，但第 3 轮立下的“预算上限 ¥50,000”，聊到第 9 轮就彻底蒸发。</p>
+            <div class="font-semibold text-[#B45309] mb-1">2. 只看最近 6 轮（Sliding Window）</div>
+            <p class="text-sm text-[#57534E] leading-relaxed">桌上只留最近 6 轮，更早的一律进碎纸机。极度省钱，但第 9 轮时桌上只剩第 4–9 轮，第 3 轮那句“严禁调用生产库 DELETE”刚好滑出窗口。第 10 轮交代的预算上限，到第 16 轮也会滑出去。</p>
           </div>
           <div class="rounded-xl bg-[#FFFFFF] border border-[#E6E0D5] p-4">
             <div class="font-semibold text-[#6D28D9] mb-1">3. 定期写会议纪要（Rolling Summary）</div>
@@ -1014,7 +1014,7 @@
       <!-- Guided Try-This -->
       <div class="try-this max-w-4xl">
         <strong>动手试一试：</strong>
-        1）点击下方<strong>「▶ 自动演进」</strong>，紧盯四条实线（记性保留率）和虚线（累计花费字数）：看看琥珀色「只看最近 6 句」怎么在第 9 轮断崖式失忆，朱红色「全量硬塞」又怎么在第 28 轮撞破上限；
+        1）点击下方<strong>「▶ 自动演进」</strong>，紧盯四条实线（记性保留率）和虚线（累计花费字数）：看看琥珀色「只看最近 6 轮」怎么在第 9 轮断崖式失忆，朱红色「全量硬塞」又怎么在第 29 轮撞破上限；
         2）随时点击<strong>「⚡ 注入新规矩」</strong>，在当前轮次新增一条红线约束，观察底部四个“桌面槽位”各自如何安置这张新便签。
       </div>
 
@@ -1045,7 +1045,7 @@
                   ● 全量硬塞
                 </button>
                 <button type="button" class="mem-legend-pill px-2.5 py-1 rounded-full border border-[#FDE68A] bg-[#FEF3C7] text-[#92400E] font-semibold cursor-pointer" data-strat="sliding">
-                  ● 只看最近 6 句
+                  ● 只看最近 6 轮
                 </button>
                 <button type="button" class="mem-legend-pill px-2.5 py-1 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] text-[#5B21B6] font-semibold cursor-pointer" data-strat="rolling">
                   ● 滚动写纪要
@@ -1079,7 +1079,7 @@
           </div>
         </div>
         <p class="ch2-figure-caption">
-          <strong>实验 2.3 说明：</strong>横轴为对话推进轮次（1 至 40 轮），菱形标记（◆）代表用户临时交代的关键业务约束。分层记忆通过“不可驱逐的规矩槽 + 固定结构化进度卡 + 外部档案柜”同时守住了高保留率与低成本。
+          <strong>实验 2.3 说明：</strong>横轴为对话推进轮次（1 至 40 轮），菱形标记（◆）代表用户临时交代的关键业务约束。分层记忆把规矩单独钉在桌角，旧对话滑出去，规矩还在。图中的保留率用来模拟四种策略的差别，具体模型能记住多少，还要拿自己的对话实测。
         </p>
       </div>
 
@@ -1088,16 +1088,16 @@
         <summary>进阶深潜：为什么「全量硬塞」的账单是按平方暴涨的？（算一笔 $O(T^2)$ 明白账）</summary>
         <div class="space-y-3">
           <p>
-            回忆第一章学过的“大模型没有记性”：每一轮提问，你都必须把前面全部聊天记录重新寄一遍。假设每聊一轮增加 $\Delta = 4{,}400$ Tokens：
+            回忆第一章那只越寄越厚的文件夹。这次固定的岗位说明书占 2.2K，每轮再往里添 $\Delta = 4{,}400$ 个 Token 的资料。
           </p>
           <p>
-            第 1 轮寄 1 份，第 2 轮寄 2 份，第 3 轮寄 3 份……聊满 $T = 40$ 轮后，累计付给接口的总输入量并不是 $40\Delta$，而是等差数列求和（<span class="term" data-term="big_o">$O(T^2)$ 复杂度</span>）：
+            暂时把岗位说明书搁在一边，假设桌面足够大。第 1 轮寄 1 份，第 2 轮寄 2 份，第 3 轮寄 3 份……聊满 $T = 40$ 轮，光这些资料累计就寄了 820 份。轮数翻倍，总量接近四倍，还是第一章见过的<span class="term" data-term="big_o">$O(T^2)$ 复杂度</span>。
           </p>
           <div class="rounded-lg bg-[#FFFFFF] border border-[#E6E0D5] px-4 py-3 overflow-x-auto text-center">
-            $$\text{Total Input} = \sum_{t=1}^{T} t \cdot \Delta = \frac{T(T+1)}{2}\Delta \xrightarrow{T=40} 820\,\Delta$$
+            $$\text{History} = \sum_{t=1}^{T} t \cdot \Delta = \frac{T(T+1)}{2}\Delta \xrightarrow{T=40} 820\,\Delta$$
           </div>
           <p>
-            整整多付了 <strong>20 多倍</strong>的重复账单！因此在企业级 Agent 架构中，通常会设定一条“水位警报线”（例如书桌占满 <strong>60%–65%</strong> 时），在后台异步触发一次结构化压缩（Compaction），把旧历史折叠成固定字段的状态对象，绝不让上下文无限膨胀。
+            把岗位说明书放回来，第 28 轮要寄 <strong>2.2K + 28 × 4.4K = 125.4K</strong>，第 29 轮就要 129.8K。图里假设每次抽掉最早的一整轮，腾出地方装最新一轮。到第 40 轮，桌上只剩第 13–40 轮，前面两条规矩都丢了。实际做 Agent 时，还要给模型的回答留位置，所以往往在桌面塞满之前，就开始把旧记录整理成纪要。
           </p>
         </div>
       </details>
@@ -2525,6 +2525,13 @@ def compact_if_needed(messages: list[dict], est_tokens: int) -> list[dict]:
             canvasH = Math.max(350, hostEl.clientHeight || 430);
             p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
             p.createCanvas(canvasW, canvasH);
+            if (window.IntersectionObserver) {
+              const visibility = new IntersectionObserver(([entry]) => {
+                if (entry.isIntersecting) p.loop();
+                else p.noLoop();
+              }, { rootMargin: '160px 0px' });
+              visibility.observe(hostEl);
+            }
             p.textFont('Inter, Noto Sans SC, sans-serif');
           };
 
@@ -2855,14 +2862,17 @@ def compact_if_needed(messages: list[dict], est_tokens: int) -> list[dict]:
        * 3. INTERACTIVE LAB 2: D3.JS 4-STRATEGY MEMORY SANDBOX (LIGHT ARCHIVAL)
        * ========================================================================= */
       const MAX_TURNS = 40;
-      const FULL_CLIFF_TURN = 28;
+      const BASE_K = 2.2;
+      const TURN_K = 4.4;
+      const FULL_TURNS = Math.floor((RAM_MAX_K - BASE_K) / TURN_K);
+      const FIRST_OVERFLOW = FULL_TURNS + 1;
       const SLIDING_K = 6;
 
       const CONSTRAINT_CATALOG = [
         '严禁调用生产库 DELETE',
         '预算硬上限 ¥50,000',
         '金额保留 4 位小数',
-        '禁止透漏供应商底价',
+        '禁止透露供应商底价',
         '结论必须标明来源编号',
         '仅限使用境内合规节点'
       ];
@@ -2880,7 +2890,7 @@ def compact_if_needed(messages: list[dict], est_tokens: int) -> list[dict]:
 
       const STRATEGIES = [
         { key: 'full', name: '全量硬塞', color: '#DC2626' },
-        { key: 'sliding', name: '只看最近 6 句', color: '#B45309' },
+        { key: 'sliding', name: '只看最近 6 轮', color: '#B45309' },
         { key: 'rolling', name: '滚动写纪要', color: '#6D28D9' },
         { key: 'tiered', name: '分层工作记忆', color: '#0F766E' }
       ];
@@ -2892,10 +2902,10 @@ def compact_if_needed(messages: list[dict], est_tokens: int) -> list[dict]:
         for (let t = 1; t <= MAX_TURNS; t++) {
           const activeConstraints = memState.constraints.filter((c) => c.turn <= t);
 
-          const fullTurnK = t <= FULL_CLIFF_TURN ? (2.2 + t * 4.4) : 128.0;
-          const slidingTurnK = 2.2 + Math.min(t, SLIDING_K) * 4.4;
-          const rollingTurnK = 2.2 + 3.2 + Math.min(t, 4) * 4.4 + (t % 5 === 0 ? 3.5 : 0);
-          const tieredTurnK = 2.2 + 1.4 + 2.8 + Math.min(t, 4) * 3.8 + (activeConstraints.length * 0.25);
+          const fullTurnK = BASE_K + Math.min(t, FULL_TURNS) * TURN_K;
+          const slidingTurnK = BASE_K + Math.min(t, SLIDING_K) * TURN_K;
+          const rollingTurnK = BASE_K + 3.2 + Math.min(t, 4) * TURN_K + (t % 5 === 0 ? 3.5 : 0);
+          const tieredTurnK = BASE_K + 1.4 + 2.8 + Math.min(t, 4) * 3.8 + (activeConstraints.length * 0.25);
 
           cumFull += fullTurnK;
           cumSliding += slidingTurnK;
@@ -2903,10 +2913,10 @@ def compact_if_needed(messages: list[dict], est_tokens: int) -> list[dict]:
           cumTiered += tieredTurnK;
 
           let retFull = 98.5;
-          if (t > 14 && t <= FULL_CLIFF_TURN) {
+          if (t > 14 && t <= FULL_TURNS) {
             retFull = 98.5 - (t - 14) * 1.15;
-          } else if (t > FULL_CLIFF_TURN) {
-            retFull = Math.max(16, 46 - (t - FULL_CLIFF_TURN) * 2.8);
+          } else if (t > FULL_TURNS) {
+            retFull = Math.max(16, 46 - (t - FULL_TURNS) * 2.8);
           }
 
           let retSliding = 96;
@@ -2976,28 +2986,28 @@ def compact_if_needed(messages: list[dict], est_tokens: int) -> list[dict]:
           .call((sel) => sel.selectAll('line').attr('stroke', '#ECE7DE'))
           .call((sel) => sel.select('.domain').remove());
 
-        // Turn 28 Full-Append Overflow Zone
+        // Shade the first turn that no longer fits, not the last one that did.
         g.append('rect')
-          .attr('x', x(FULL_CLIFF_TURN))
+          .attr('x', x(FIRST_OVERFLOW))
           .attr('y', 0)
-          .attr('width', innerW - x(FULL_CLIFF_TURN))
+          .attr('width', innerW - x(FIRST_OVERFLOW))
           .attr('height', innerH)
           .attr('fill', 'rgba(220, 38, 38, 0.055)');
 
         g.append('line')
-          .attr('x1', x(FULL_CLIFF_TURN)).attr('x2', x(FULL_CLIFF_TURN))
+          .attr('x1', x(FIRST_OVERFLOW)).attr('x2', x(FIRST_OVERFLOW))
           .attr('y1', 0).attr('y2', innerH)
           .attr('stroke', 'rgba(220, 38, 38, 0.5)')
           .attr('stroke-dasharray', '4,4')
           .attr('stroke-width', 1.2);
 
         g.append('text')
-          .attr('x', x(FULL_CLIFF_TURN) + 6)
+          .attr('x', x(FIRST_OVERFLOW) + 6)
           .attr('y', 14)
           .attr('fill', '#B91C1C')
           .attr('font-size', 10.5)
           .attr('font-weight', 600)
-          .text('第 28 轮：全量硬塞撞破 128K 上限');
+          .text(`第 ${FIRST_OVERFLOW} 轮：全量硬塞撞破 128K 上限`);
 
         // Axes
         g.append('g')
@@ -3201,6 +3211,7 @@ def compact_if_needed(messages: list[dict], est_tokens: int) -> list[dict]:
           const t = memState.currentTurn;
           const activeC = memState.constraints.filter((c) => c.turn <= t);
           const droppedSlidingC = activeC.filter((c) => t - c.turn >= SLIDING_K);
+          const droppedFullC = activeC.filter((c) => t - c.turn >= FULL_TURNS);
           const keptSlidingC = activeC.filter((c) => t - c.turn < SLIDING_K);
           const rollCycles = Math.floor(t / 4);
 
@@ -3211,18 +3222,18 @@ def compact_if_needed(messages: list[dict], est_tokens: int) -> list[dict]:
               color: '#DC2626',
               ret: curRow.full.ret,
               cumK: curRow.full.cumK,
-              verdict: t > FULL_CLIFF_TURN ? '已撞破 128K 上限！早期关键规矩被迫截断丢失' : t > 16 ? '字数滚雪球暴涨，注意力开始明显变钝' : '初期记性很好，但累计花费已快速爬升',
+              verdict: t > FULL_TURNS ? `装不下全部原文，已抽掉最早的 ${t - FULL_TURNS} 轮，丢了 ${droppedFullC.length} 条规矩。` : t > 16 ? '字数滚雪球暴涨，注意力开始明显变钝' : '初期记性很好，但累计花费已快速爬升',
               slots: `
                 <span class="mem-chip bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">规矩</span>
-                ${t > FULL_CLIFF_TURN ? `<span class="mem-chip bg-[#FEE2E2] text-[#991B1B] border border-[#FECACA]">T1..T${t - 18} 溢出截断</span>` : ''}
+                ${t > FULL_TURNS ? `<span class="mem-chip bg-[#FEE2E2] text-[#991B1B] border border-[#FECACA]">T1..T${t - FULL_TURNS} 溢出截断</span>` : ''}
                 <span class="mem-chip bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]" style="flex:1;">
-                  第 ${t > FULL_CLIFF_TURN ? (t - 17) : 1}..${t} 轮原文（本轮 ${curRow.full.turnK.toFixed(1)}K）
+                  第 ${t > FULL_TURNS ? (t - FULL_TURNS + 1) : 1}..${t} 轮原文（本轮 ${curRow.full.turnK.toFixed(1)}K）
                 </span>
               `
             },
             {
               key: 'sliding',
-              title: `2. 只看最近 ${SLIDING_K} 句（Sliding Window）`,
+              title: `2. 只看最近 ${SLIDING_K} 轮（Sliding Window）`,
               color: '#B45309',
               ret: curRow.sliding.ret,
               cumK: curRow.sliding.cumK,

@@ -385,7 +385,7 @@
   <header class="chapter-hero">
     <div class="chapter-kicker">第 05 章 · 协作编排与系统可靠性</div>
 
-    <h1>从单兵到军团：流水线与多智能体协作</h1>
+    <h1><span class="title-phrase">从单兵到军团：</span><span class="title-phrase">流水线与多智能体协作</span></h1>
 
     <p class="chapter-hero-lead">
       上一章我们刚刚给大模型装上了“双手”——只要外面包一层 30 行传菜员循环（<span class="term" data-term="react" data-tip="Reasoning + Acting：让 AI 按「思考→调工具→看结果→再思考」循环解题的基本单兵范式。">ReAct</span>），再接上统一的工具接口，一位单兵 Agent 就能自己查日志、改文件、跑测试。可当你把这位“全能单兵”派去啃更复杂的公司级任务——比如每天处理十万单难易悬殊的请求、同时研读 10 份长财报、或者帮运营修改真实生产数据库——三个新痛点立刻会找上门：<strong>简单活它也一通自由发挥又慢又贵、海量资料塞满书桌后它开始健忘、万一半路断电或误改数据根本兜不住。</strong>
@@ -1038,7 +1038,13 @@
               设想一个极其隐蔽的线上事故：第 4 步「执行写入」刚刚向支付网关发出“退款 500 元”的请求，对方其实已经打款成功，但回传“成功”消息的瞬间网络断了，你的 Agent 进程没来得及保存下一个 Checkpoint。
             </p>
             <p>
-              5 秒后新服务器重启，从上一个存档恢复并自动重试「执行写入」——如果没有<span class="term" data-term="idempotency" data-tip="幂等性：同一个操作因为网络重试被发送 1 次还是 5 次，最终产生的业务结果完全相同（不会重复扣款或发两次货）。">幂等键（Idempotency Key）</span>，用户就会收到<strong>两笔 500 元退款</strong>！工程铁律是：给每次写操作生成唯一指纹 <code class="ch5-mono">hash(thread_id, checkpoint_id, tool_call)</code>，下游系统见到相同指纹直接返回第一次的回执，绝不重复执行。
+              5 秒后新服务器重启，从上一个存档恢复并自动重试「执行写入」——如果没有<span class="term" data-term="idempotency" data-tip="幂等性：同一个操作因为网络重试被发送 1 次还是 5 次，最终产生的业务结果完全相同（不会重复扣款或发两次货）。">幂等键（Idempotency Key）</span>，用户就可能收到<strong>两笔 500 元退款</strong>！所以在退款请求发出去之前，先把这笔退款的单号写进存档。断网重试几次，都带着原来的单号。支付网关查到这笔钱已经退过，就把第一次的回执再寄一遍。
+            </p>
+            <p>
+              留意这里有两个不同的编号。<code class="ch5-mono">thread_id</code> 用来找回整本工单，<code class="ch5-mono">idempotency_key</code> 只认其中这一笔退款。同一张工单里真要分两次各退 500 元，就得开两张退款单。反过来，同一张退款单重试时，哪怕传菜员重新开了一张工具申请单，退款单号也不能跟着换。
+            </p>
+            <p>
+              这还得有收款那头的配合。两次请求同时到达，网关也得保证同一单号只能登记一次。单号没变、金额却变了，要拦下来核对。如果对方不支持幂等，或者已经过了去重期限，就先按原单号查账，别见到超时就再退一次。
             </p>
           </div>
         </details>
@@ -1602,8 +1608,8 @@
         <div id="code-pane-stategraph">
           <div class="px-6 py-4 bg-[#F3EFE7] border-b border-[#E6E0D5] text-[14.5px] leading-relaxed text-[#3F3B36] space-y-1.5">
             <div class="font-semibold text-[#1C1917]">非科班 30 秒看懂这段代码在干嘛：</div>
-            <p>① <strong>定义“存档本”（SQLAgentState）</strong>：规定好每一步要把哪些数据记进存档，比如草稿 SQL、预估影响行数、审核意见。</p>
-            <p>② <strong>写一道死规矩门禁（policy_gate）</strong>：纯代码检查——只有影响行数 ≤ 500 且带了租户限制条件才放行，否则打回重写。</p>
+            <p>① <strong>定义“存档本”（SQLAgentState）</strong>：规定好每一步要把哪些数据记进存档，比如草稿 SQL、预估影响行数和本次写入的单号。</p>
+            <p>② <strong>写一道死规矩门禁（policy_gate）</strong>：纯代码检查——只有预计影响行数 ≤ 500，且后台确认有权修改这家客户的数据，才送去审批。连写 3 版都不合格就停下。</p>
             <p>③ <strong>设置“进 Boss 房前自动暂停”（interrupt_before）</strong>：告诉引擎在真正改库之前自动把进度存进数据库并停下来等老板签字。</p>
           </div>
           <div class="code-block code-annotated" style="border:0;border-radius:0;">
@@ -1611,6 +1617,7 @@
               <span>state_graph_durable.py · 显式状态机 + 数据库存档 + 人工审批中断</span>
             </div>
             <pre><code>from typing import Literal, TypedDict
+from uuid import uuid4
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.postgres import PostgresSaver
 
@@ -1620,28 +1627,31 @@ class SQLAgentState(TypedDict):
     user_request: str       # 用户原本的需求
     draft_sql: str          # AI 刚起草好的数据库修改语句
     estimated_rows: int     # 提前模拟估算会改动多少行数据
-    retry_count: int        # 已经被打回重写了几次（防止死循环）
+    draft_count: int        # 已经起草了几版（防止死循环）
+    write_id: str           # 这一次写入的单号，随草稿一起存档
 
 # ② 站点 A：让 AI 起草 SQL 语句
 def draft_sql_node(state: SQLAgentState) -> dict:
     sql, est_rows = llm_generate_sql(state["user_request"])
     # 只返回有变化的新字段，引擎会自动合并进最新存档
-    return {"draft_sql": sql, "estimated_rows": est_rows}
+    return {"draft_sql": sql, "estimated_rows": est_rows,
+            "draft_count": state["draft_count"] + 1, "write_id": str(uuid4())}
 
 # ③ 确定性“质检门”：纯代码拍板，绝不把风控托付给 AI 的心情
 def policy_gate(state: SQLAgentState) -> Literal["execute_write", "draft_sql", "abort"]:
-    # 只要影响行数安全，并且带了租户隔离条件，就放行去下一关
-    if state["estimated_rows"] &lt;= 500 and "WHERE tenant_id" in state["draft_sql"]:
+    # 由后端按当前身份核对租户和允许的操作，不能光在草稿里找 WHERE 字样
+    if 0 &lt;= state["estimated_rows"] &lt;= 500 and db.is_allowed_update(state["draft_sql"]):
         return "execute_write"
-    # 如果连改 3 次还不合格，果断终止，绝不白烧钱
-    if state["retry_count"] &gt;= 3:
+    # 连写 3 版还不合格就停下来
+    if state["draft_count"] &gt;= 3:
         return "abort"
     # 否则打回“起草站点”重新写
     return "draft_sql"
 
 # ④ 站点 B：真正执行改库（必须带幂等键，防止断网重试改两遍）
 def execute_write_node(state: SQLAgentState) -> dict:
-    db.execute_safely(state["draft_sql"], idempotency_key=state["thread_id"])
+    # 真正写入时，在事务里复核权限和实际行数，超限就回滚。断电恢复沿用存档里的单号
+    db.execute_safely(state["draft_sql"], idempotency_key=state["write_id"], max_rows=500)
     return {}
 
 # ⑤ 把站点连成地图，并装上“自动存档器”与“改库前自动暂停”
@@ -1649,18 +1659,20 @@ builder = StateGraph(SQLAgentState)
 builder.add_node("draft_sql", draft_sql_node)
 builder.add_node("execute_write", execute_write_node)
 builder.set_entry_point("draft_sql")
-builder.add_conditional_edges("draft_sql", policy_gate)
+builder.add_conditional_edges("draft_sql", policy_gate, {
+    "draft_sql": "draft_sql", "execute_write": "execute_write", "abort": END
+})
 builder.add_edge("execute_write", END)
 
 with PostgresSaver.from_conn_string(DATABASE_URL) as checkpointer:
+    # 首次部署时先运行一次 checkpointer.setup() 建表
     app = builder.compile(
         checkpointer=checkpointer,          # 每走完一关自动存进 Postgres 数据库
         interrupt_before=["execute_write"], # 关键！真正改库前强制暂停等人工批准
     )
     cfg = {"configurable": {"thread_id": "tx_8941_acme"}}
-    app.invoke({"thread_id": "tx_8941_acme", "user_request": "升级套餐", "retry_count": 0}, cfg)
-    # 老板审批通过（甚至手动改了草稿）后，隔天也能用同一工单号无缝接着跑：
-    # app.update_state(cfg, {"draft_sql": safe_sql})
+    app.invoke({"thread_id": "tx_8941_acme", "user_request": "升级套餐", "draft_count": 0}, cfg)
+    # 老板确认了这版草稿后，隔天也能用同一工单号接着跑。改稿要重新校验和审批
     # app.invoke(None, cfg)</code></pre>
           </div>
         </div>
@@ -2452,7 +2464,6 @@ async def orchestrate_audit(overview: str) -> str:
             this.setAttribute('opacity', (0.2 + 0.8 * fade).toFixed(2));
           });
 
-          requestAnimationFrame(animatePulses);
         }
 
         let scrollyCtrl = null;
@@ -2484,7 +2495,7 @@ async def orchestrate_audit(overview: str) -> str:
         });
 
         if (currentStep === -1) renderPattern(0);
-        requestAnimationFrame(animatePulses);
+        window.AI_COURSE.animateWhenVisible(svgEl, animatePulses);
       }
 
 
@@ -2998,7 +3009,6 @@ async def orchestrate_audit(overview: str) -> str:
           }
 
           drawMiniDecayChart(layout);
-          requestAnimationFrame(drawFrame);
         }
 
         // Light Archival Tweakpane v3
@@ -3041,7 +3051,7 @@ async def orchestrate_audit(overview: str) -> str:
           window.addEventListener('resize', resizeCanvas);
         }
         resetSimulation();
-        requestAnimationFrame(drawFrame);
+        window.AI_COURSE.animateWhenVisible(canvas, drawFrame);
       }
 
 
@@ -3101,22 +3111,26 @@ async def orchestrate_audit(overview: str) -> str:
           logEl.scrollTop = logEl.scrollHeight;
         }
 
+        function diffValue(value) {
+          return JSON.stringify(value)?.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
         function computeDiffHTML(prevObj, currObj) {
           if (!prevObj) {
             return Object.entries(currObj).map(([k, v]) =>
-              `<div class="diff-line-add px-2 py-0.5 rounded">+ "${k}": ${JSON.stringify(v)}</div>`
+              `<div class="diff-line-add px-2 py-0.5 rounded">+ ${diffValue(k)}: ${diffValue(v)}</div>`
             ).join('');
           }
           const keys = Array.from(new Set([...Object.keys(prevObj), ...Object.keys(currObj)]));
           return keys.map((k) => {
             const hasPrev = Object.prototype.hasOwnProperty.call(prevObj, k);
             const hasCurr = Object.prototype.hasOwnProperty.call(currObj, k);
-            const pv = JSON.stringify(prevObj[k]);
-            const cv = JSON.stringify(currObj[k]);
-            if (!hasPrev && hasCurr) return `<div class="diff-line-add px-2 py-0.5 rounded">+ "${k}": ${cv}</div>`;
-            if (hasPrev && !hasCurr) return `<div class="diff-line-del px-2 py-0.5 rounded">- "${k}": ${pv}</div>`;
-            if (pv !== cv) return `<div class="diff-line-mod px-2 py-0.5 rounded">~ "${k}": <span class="opacity-60 line-through">${pv}</span> → <strong>${cv}</strong></div>`;
-            return `<div class="diff-line-same px-2 py-0.5">  "${k}": ${cv}</div>`;
+            const pv = diffValue(prevObj[k]);
+            const cv = diffValue(currObj[k]);
+            if (!hasPrev && hasCurr) return `<div class="diff-line-add px-2 py-0.5 rounded">+ ${diffValue(k)}: ${cv}</div>`;
+            if (hasPrev && !hasCurr) return `<div class="diff-line-del px-2 py-0.5 rounded">- ${diffValue(k)}: ${pv}</div>`;
+            if (pv !== cv) return `<div class="diff-line-mod px-2 py-0.5 rounded">~ ${diffValue(k)}: <span class="opacity-60 line-through">${pv}</span> → <strong>${cv}</strong></div>`;
+            return `<div class="diff-line-same px-2 py-0.5">  ${diffValue(k)}: ${cv}</div>`;
           }).join('');
         }
 
@@ -3203,6 +3217,7 @@ async def orchestrate_audit(overview: str) -> str:
           inspectSubtitle.textContent = `正在查看：${cp.id}（${cp.label}）· 站点：${cp.node}`;
           editorEl.value = JSON.stringify(cp.state, null, 2);
           editorEl.readOnly = !isEditableNow;
+          btnApprove.disabled = !isEditableNow;
 
           if (isEditableNow) {
             editBadge.textContent = '暂停中 · 可直接改稿';
@@ -3233,7 +3248,7 @@ async def orchestrate_audit(overview: str) -> str:
         function syncButtons() {
           const isPaused = currentStatus === 'PAUSED' || currentStatus === 'RETRY_PAUSED';
           btnRun.disabled = currentStatus === 'RUNNING' || isPaused || currentStatus === 'DONE';
-          btnApprove.disabled = !isPaused;
+          btnApprove.disabled = !isPaused || editorEl.readOnly;
           btnRollback.disabled = !(isPaused || currentStatus === 'DONE');
           btnCrash.disabled = checkpoints.length <= 1 || currentStatus === 'RUNNING';
 
@@ -3278,6 +3293,12 @@ async def orchestrate_audit(overview: str) -> str:
           if (editorEl.readOnly) return;
           try {
             const parsed = JSON.parse(editorEl.value);
+            if (!parsed || parsed.thread_id !== checkpoints[0].state.thread_id ||
+                typeof parsed.draft_sql !== 'string' || !parsed.draft_sql.trim() ||
+                !Number.isSafeInteger(parsed.estimated_rows) || parsed.estimated_rows < 0 ||
+                parsed.human_approved !== false || parsed.tx_id !== null || 'idempotency_key' in parsed) {
+              throw new Error('请保留原工单和审批状态，填写 SQL 和预计行数（非负整数）');
+            }
             checkpoints[checkpoints.length - 1].state = parsed;
             const prev = checkpoints.length > 1 ? checkpoints[checkpoints.length - 2].state : null;
             diffEl.innerHTML = computeDiffHTML(prev, parsed);
@@ -3285,7 +3306,7 @@ async def orchestrate_audit(overview: str) -> str:
             jsonValidBadge.className = 'px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#ECFDF5] text-[#0F766E] border border-[#A7F3D0]';
             btnApprove.disabled = false;
           } catch (e) {
-            jsonValidBadge.textContent = 'JSON 格式有误';
+            jsonValidBadge.textContent = e instanceof SyntaxError ? 'JSON 格式有误' : e.message;
             jsonValidBadge.className = 'px-2 py-0.5 rounded text-[11px] ch5-mono bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]';
             btnApprove.disabled = true;
           }
@@ -3351,18 +3372,21 @@ async def orchestrate_audit(overview: str) -> str:
 
         btnApprove.addEventListener('click', () => {
           if (!(currentStatus === 'PAUSED' || currentStatus === 'RETRY_PAUSED')) return;
-          let latestState;
-          try { latestState = JSON.parse(editorEl.value); } catch (e) { return; }
+          if (editorEl.readOnly || btnApprove.disabled || inspectingIndex !== checkpoints.length - 1) return;
+          const latestState = deepClone(checkpoints[inspectingIndex].state);
           currentStatus = 'RUNNING';
           syncButtons();
+          // Persist the operation ID with the approval, before the write starts.
+          const approval = checkpoints[checkpoints.length - 1];
+          latestState.idempotency_key = `idem_${approval.state.thread_id}_${approval.id}`;
           latestState.human_approved = true;
-          checkpoints[checkpoints.length - 1].state = deepClone(latestState);
+          approval.state = deepClone(latestState);
+          inspectCheckpoint(inspectingIndex);
           appendLog('人工已批准，携带最新存档恢复执行 [执行写入]...', 'teal');
 
           activeTimers.push(setTimeout(() => {
             const s4 = deepClone(latestState);
             s4.tx_id = `pg_tx_${Math.floor(100000 + Math.random() * 899999)}`;
-            s4.idempotency_key = `idem_${s4.thread_id}_${checkpoints.length}`;
             pushCheckpoint(nextCpId(), 'execute', '执行事务', s4);
             updateGraphVisuals(['sm-edge-gate-exec', 'sm-edge-exec-verify']);
             appendLog(`站点 [执行写入] 已携带幂等键 ${s4.idempotency_key} 提交事务。`, 'blue');
@@ -3384,6 +3408,7 @@ async def orchestrate_audit(overview: str) -> str:
                 sRev.risk_level = 'LOW_SCOPED';
                 sRev.human_approved = false;
                 sRev.tx_id = null;
+                delete sRev.idempotency_key;
                 currentStatus = 'RETRY_PAUSED';
                 pushCheckpoint(nextCpId(), 'approval_gate', '重写待复审', sRev);
                 updateGraphVisuals(['sm-edge-verify-fail', 'sm-edge-draft-gate']);

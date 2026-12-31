@@ -394,7 +394,7 @@
       </p>
 
       <h1 class="serif-heading mt-3 text-3xl sm:text-[42px] font-bold leading-[1.24] text-[#1C1917]">
-        向深处走：掀开大模型的发动机盖
+        <span class="title-phrase">向深处走：</span><span class="title-phrase">掀开大模型的发动机盖</span>
       </h1>
 
       <p class="mt-6 text-[17.5px] leading-[1.9] text-[#3F3B36]">
@@ -505,7 +505,7 @@
               先给每个词发一张“数字身份证”和一只“座位时钟”
             </h3>
             <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3">
-              计算机不认识英文字母，所以这 11 个 <span class="term" data-term="token">Token</span> 进门第一件事，就是被查表翻译成一串表示含义的数字坐标（<span class="term" data-term="embedding">词向量 Embedding</span>）——也就是右侧透镜中 11 根发光的晶体柱。
+              这里把每个英文词画成一根柱子，真实分词器还可能把它拆成几块。<span class="term" data-term="token">Token</span> 进门第一件事，就是被查表翻译成一串表示含义的数字坐标（<span class="term" data-term="embedding">词向量 Embedding</span>）——也就是右侧透镜中 11 根发光的晶体柱。
             </p>
             <p class="text-[15.5px] leading-[1.82] text-[#3F3B36] mb-3">
               但还有个麻烦：如果不标清楚谁坐前排、谁坐后排，“狗咬人”和“人咬狗”在注意力眼里是一模一样的！所以现代大模型会给每根柱子底座装上一只 <span class="term" data-term="rope">RoPE 旋转位置编码</span> 时钟——仔细看右侧每根柱子底部的亮环指针：0 号位指 12 点，1 号位顺时针转一格，2 号位转两格……
@@ -623,7 +623,7 @@
             <ul class="space-y-2.5 text-[15px] leading-[1.78] text-[#3F3B36] mb-3">
               <li>
                 <strong class="text-[#C2410C]">① 防偷看激光墙（Causal Mask）：</strong>
-                写作文时你不可能偷看还没写出来的下文。舞台上升起的红色屏障禁止 7 号位 <code class="mono">"it"</code> 偷看右边的 8–10 号位（权重强行归零）；真正消歧是在读到最后 10 号位时反向回看完成的。也因为每个词只看左边，历史算好的名片与内容包才能存进 <span class="term" data-term="kv_cache">KV Cache</span> 反复省算力！
+                写作文时你不可能偷看还没写出来的下文。舞台上升起的红色屏障禁止 7 号位 <code class="mono">"it"</code> 偷看右边的 8–10 号位。现在再把句尾从 tired 换成 wide，留意 7 号位的分数。这两句话读到 it 为止一模一样，所以它递出的寻人启事、收到的名片也一模一样。变的是 <strong>10 号位回头看</strong>的那条光弧。也因为每个词只看左边，历史算好的名片与内容包才能存进 <span class="term" data-term="kv_cache">KV Cache</span> 反复省算力！
               </li>
               <li>
                 <strong class="text-[#6D28D9]">② 多头并行分工（Multi-Head）：</strong>
@@ -631,7 +631,7 @@
               </li>
               <li>
                 <strong class="text-[#0F766E]">③ 专科医生会诊（<span class="term" data-term="moe">Sparse MoE</span>）：</strong>
-                看舞台后排的 8 位专家巨柱（E1–E8）！传统稠密模型（Dense）每吐一个字都要叫全院医生一起出诊；而稀疏专家模型通过中央分诊台（Router），每次只唤醒最对口的 <strong>2 位专家（仅 25% 算力）</strong>，其余 6 位休眠——既省钱又博学！
+                看舞台后排的 8 位专家巨柱（E1–E8）！传统稠密模型（Dense）每吐一个字都要叫全院医生一起出诊；而稀疏专家模型通过中央分诊台（Router），让句尾这个词只去找最对口的 <strong>2 位专家</strong>，其余 6 位休息。2/8 算的是选中专家的比例，注意力、分诊和通信还得另外花算力。
               </li>
             </ul>
 
@@ -693,11 +693,11 @@
                 <!-- Left: Live Attention Weights & Explanation -->
                 <div class="md:col-span-6 space-y-2">
                   <div class="text-[12px] font-semibold text-[#57534E]">
-                    焦点词 <code class="mono text-[#B45309] bg-[#FEF3C7] px-1 rounded">"it"</code> 当前最关注的 3 个词：
+                    焦点词 <code class="mono text-[#B45309] bg-[#FEF3C7] px-1 rounded">"it"</code> 当前最关注的 3 个词（权重示意）：
                   </div>
                   <div id="hud-top-weights" class="flex items-center gap-1.5 flex-wrap mono text-[11.5px] tnum"></div>
                   <div id="hud-causal-note" class="text-[12px] leading-relaxed text-[#57534E]">
-                    鼠标可在上方透镜内自由拖拽旋转视角，或调动右侧实验旋钮。
+                    这里把整句话摊开，7 号位的 it 也能看见句尾。
                   </div>
                 </div>
                 <!-- Right: Light Archival Tweakpane -->
@@ -1112,7 +1112,7 @@
           </div>
           <h3 class="serif-heading text-[18px] font-bold text-[#1C1917]">MHA（传统多头注意力）</h3>
           <p class="mt-2 text-[14.5px] leading-[1.78] text-[#3F3B36]">
-            <strong class="text-[#92400E]">生活类比：64 位审稿人每人单独复印一整份厚档案。</strong>每个注意力头都私藏自己完整的一套 Key 和 Value。表达力最全，但 128K 长文档单条对话的 KV Cache 就能吃掉 250+ GB 显存，单张 H100 根本装不下。
+            <strong class="text-[#92400E]">生活类比：64 位审稿人每人单独复印一整份厚档案。</strong>每个注意力头都私藏自己完整的一套 Key 和 Value。表达力最全，但 按图 7.4 的 64 层、FP16 配置，一条 128K 长对话的 KV Cache 就能吃掉 256 GiB 显存，单张 H100 根本装不下。
           </p>
         </div>
 
@@ -1134,7 +1134,7 @@
           </div>
           <h3 class="serif-heading text-[18px] font-bold text-[#1C1917]"><span class="term" data-term="mla_attention" data-tip="MLA（多头潜在注意力）：先把多头 Key/Value 联合压缩进一条极窄的低秩潜在向量存入显存，推理时再用矩阵融合技巧还原，KV 显存直降 90% 以上。">MLA（多头潜在注意力）</span></h3>
           <p class="mt-2 text-[14.5px] leading-[1.78] text-[#3F3B36]">
-            <strong class="text-[#92400E]">生活类比：不存整箱纸质档案，而是拍成一张极薄的微缩胶片存档，用时当场投影放大。</strong>把 K 和 V 联合压缩进一条极窄的“潜在向量（Latent Vector）”放进显存，推理时用矩阵吸收技巧动态还原——显存相比 MHA 狂降 28 倍，精度甚至反超 GQA！
+            <strong class="text-[#92400E]">生活类比：不存整箱纸质档案，而是拍成一张极薄的微缩胶片存档，用时当场投影放大。</strong>把 K 和 V 联合压缩进一条极窄的“潜在向量（Latent Vector）”放进显存，推理时用矩阵吸收技巧动态还原——按图里的参数，同样长的一份档案，KV 只占传统 MHA 的约 1/28。
           </p>
         </div>
 
@@ -1152,7 +1152,7 @@
 
       <!-- Guided Try-This Strip for Lab 7.4 -->
       <div class="try-this mb-5 max-w-4xl">
-        <strong>动手试一试：</strong>① 在下方<strong>实验 7.4</strong> 里先点击<strong>「128K 代码库」</strong>，再点<strong>「1M 整部资料库」</strong>，亲眼看红色虚线（单卡 80GB H100 显存上限）如何瞬间把传统 MHA 挡在门外；② 再把右侧<strong>「并发请求数」</strong>拉到 <strong>16 路</strong> 并把 KV 精度切到 <strong>FP8</strong>，你会瞬间明白为什么 MLA 与混合线性架构是云端长上下文 API 降价 90% 的真正幕后功臣！
+        <strong>动手试一试：</strong>① 在下方<strong>实验 7.4</strong> 里先点击<strong>「128K 代码库」</strong>，再点<strong>「1M 整部资料库」</strong>，亲眼看红色虚线（按 80 GiB 模拟的显存上限）如何瞬间把传统 MHA 挡在门外；② 再把右侧<strong>「并发请求数」</strong>拉到 <strong>16 路</strong> 并把 KV 精度切到 <strong>FP8</strong>，同一份档案，每个数字从 2 字节减到 1 字节，缓存体积就减半了。
       </div>
 
       <!-- NEW Interactive Lab 7.4 (D3.js Horizontal Bar Chart + Light Tweakpane) -->
@@ -1174,14 +1174,15 @@
             <div class="flex items-start justify-between gap-2 mb-3">
               <div>
                 <div class="mono text-[11px] font-semibold text-[#1D4ED8]">图 7.4 · 64 层旗舰级模型 KV Cache 总显存占用（对数平滑轴）</div>
-                <h3 class="text-[15px] font-bold text-[#1C1917] mt-0.5">四种架构对比 80GB 单卡 H100 显存红线</h3>
+                <h3 class="text-[15px] font-bold text-[#1C1917] mt-0.5">四种架构共用一把尺子，单卡给 KV 留出 64 GiB</h3>
               </div>
               <span id="kv-scenario-pill" class="mono text-[11px] px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] whitespace-nowrap">128K × 4 并发 · FP16</span>
             </div>
             <svg id="d3-kv-arch-svg" viewBox="0 0 640 285" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#57534E]">
-              <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[#0F766E] align-middle mr-1"></span>单卡 H100 轻松装下（≤ 64GB KV 预算）</span>
-              <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[#C2410C] align-middle mr-1"></span>超过 80GB 显存红线（触发 OOM 需多卡切分）</span>
+              <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[#0F766E] align-middle mr-1"></span>64 GiB 以内（KV 预算）</span>
+              <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[#B45309] align-middle mr-1"></span>超出 KV 预算</span>
+              <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[#C2410C] align-middle mr-1"></span>超过 80 GiB（整卡容量）</span>
             </div>
           </div>
 
@@ -1201,22 +1202,22 @@
         <div class="mt-6 pt-5 border-t border-[#E6E0D5] grid grid-cols-2 lg:grid-cols-4 gap-5">
           <div>
             <div class="text-[12px] text-[#78716C]">传统 MHA 总 KV 显存</div>
-            <div class="mt-1 text-[20px] font-bold mono tnum text-[#C2410C]" id="kv-metric-mha">1,024 GB</div>
-            <div class="mt-0.5 text-[12px] text-[#78716C]" id="kv-metric-mha-sub">单卡 80GB 爆仓 12.8×</div>
+            <div class="mt-1 text-[20px] font-bold mono tnum text-[#C2410C]" id="kv-metric-mha">1.0 TiB</div>
+            <div class="mt-0.5 text-[12px] text-[#78716C]" id="kv-metric-mha-sub">占 16 份 KV 预算</div>
           </div>
           <div class="lg:border-l lg:border-[#E6E0D5] lg:pl-5">
-            <div class="text-[12px] text-[#78716C]">GQA (8组) KV 显存</div>
-            <div class="mt-1 text-[20px] font-bold mono tnum text-[#B45309]" id="kv-metric-gqa">128.0 GB</div>
-            <div class="mt-0.5 text-[12px] text-[#78716C]">较 MHA 节省 8.0×</div>
+            <div class="text-[12px] text-[#78716C]">GQA（8 个 KV 头）显存</div>
+            <div class="mt-1 text-[20px] font-bold mono tnum text-[#B45309]" id="kv-metric-gqa">128 GiB</div>
+            <div class="mt-0.5 text-[12px] text-[#78716C]">占用 MHA 的 1/8</div>
           </div>
           <div class="lg:border-l lg:border-[#E6E0D5] lg:pl-5">
             <div class="text-[12px] text-[#78716C]">DeepSeek MLA KV 显存</div>
-            <div class="mt-1 text-[20px] font-bold mono tnum text-[#1D4ED8]" id="kv-metric-mla">36.0 GB</div>
-            <div class="mt-0.5 text-[12px] text-[#78716C]" id="kv-metric-mla-sub">较 MHA 狂省 28.4× · 单卡可装 ✓</div>
+            <div class="mt-1 text-[20px] font-bold mono tnum text-[#1D4ED8]" id="kv-metric-mla">36.0 GiB</div>
+            <div class="mt-0.5 text-[12px] text-[#78716C]" id="kv-metric-mla-sub">约为 MHA 的 1/28.4</div>
           </div>
           <div class="lg:border-l lg:border-[#E6E0D5] lg:pl-5">
             <div class="text-[12px] text-[#78716C]">混合线性 / SSM 显存</div>
-            <div class="mt-1 text-[20px] font-bold mono tnum text-[#0F766E]" id="kv-metric-hybrid">16.9 GB</div>
+            <div class="mt-1 text-[20px] font-bold mono tnum text-[#0F766E]" id="kv-metric-hybrid">16.9 GiB</div>
             <div class="mt-0.5 text-[12px] text-[#78716C]" id="kv-metric-hybrid-sub">7:1 线性层几乎不吃 KV 显存</div>
           </div>
         </div>
@@ -1230,6 +1231,9 @@
             <div class="my-2">
               $$\text{MHA: } 2 \cdot L \cdot n_q \cdot d_h \cdot b \quad \xrightarrow{\text{GQA-8}} \quad 2 \cdot L \cdot \frac{n_q}{8} \cdot d_h \cdot b \quad \xrightarrow{\text{MLA}} \quad L \cdot (d_c + d_R) \cdot b$$
             </div>
+            <p class="text-[13.5px] text-[#57534E]">
+              图里的 128K 就是 131,072 个 Token。用 FP16 存传统 MHA 的一份 K 和一份 V，每个 Token 占 <strong>2 × 64 × 64 × 128 × 2 = 2,097,152 字节</strong>，正好 2 MiB。一条对话占 256 GiB，四条同时跑又不共享缓存，就占 1 TiB。
+            </p>
             <p class="text-[13.5px] text-[#57534E]">
               在 DeepSeek-V2/V3 的 MLA 设计中，每层只需缓存 $d_c = 512$ 维压缩潜在向量 + $d_R = 64$ 维解耦 RoPE 向量（共 $576$ 维），对比 MHA 的 $2 \times 64 \times 128 = 16{,}384$ 维，单 Token KV 体积压缩了 <strong>$16384 / 576 \approx 28.4$ 倍</strong>！更精妙的是，解压矩阵 $W^{UK}$ 在推理时可以直接吸收进 Query 投影矩阵 $W^{UQ}$ 里，连额外解压计算都省了。
             </p>
@@ -1993,7 +1997,12 @@
       }
 
       if (state.causalMask) {
-        w[8] = 0; w[9] = 0; w[10] = 0;
+        // The two sentences have exactly the same prefix through "it". Removing
+        // future columns alone would still leak the ending via the earlier scores.
+        if (state.head === 'Coreference' || state.head === 'Multi-Head') {
+          return [0.04, 0.31, 0.04, 0.10, 0.03, 0.29, 0.11, 0.08, 0, 0, 0];
+        }
+        w.fill(0, FOCUS_IDX + 1);
         const sum = w.reduce((a, b) => a + b, 0) || 1;
         for (let i = 0; i <= FOCUS_IDX; i++) w[i] /= sum;
       }
@@ -2491,12 +2500,12 @@
         const causalNote = document.getElementById('hud-causal-note');
         if (causalNote) {
           if (state.causalMask) {
-            causalNote.innerHTML = `<span class="text-[#C2410C] font-medium">防偷看墙已开启：pos 7 ("it") 无法偷看未来词，消歧由 pos 10 ("${state.ending}") 反向回看完成。</span>`;
+            causalNote.innerHTML = `<span class="text-[#C2410C] font-medium">防偷看墙已开启。7 号位 it 的分数保持不变，10 号位 ${state.ending} 可以回头看 ${state.ending === 'tired' ? 'animal' : 'street'}。</span>`;
           } else if (state.showMoE) {
             const activeExp = state.ending === 'tired' ? 'E2 + E6' : 'E3 + E6';
-            causalNote.innerHTML = `<span class="text-[#0F766E] font-medium">Sparse MoE 唤醒专家：${activeExp}（仅动用 2/8 = 25% 算力）。</span>`;
+            causalNote.innerHTML = `<span class="text-[#0F766E] font-medium">Sparse MoE 唤醒专家：${activeExp}（本轮选中 2/8 位专家）。</span>`;
           } else {
-            causalNote.textContent = '鼠标可在上方透镜内拖拽旋转视角，或拨动右侧实验旋钮。';
+            causalNote.textContent = '这里把整句话摊开，7 号位的 it 也能看见句尾。';
           }
         }
 
@@ -2525,8 +2534,8 @@
       const stepTitles = [
         '步骤 01 · 词向量柱阵与 RoPE 时钟',
         '步骤 02 · Q / K / V 寻人启事与扫描',
-        '步骤 03 · 缩放点积：锁定 "animal" (62%)',
-        '步骤 04 · 动态跃迁："wide" 甩向 "street"',
+        '步骤 03 · 缩放点积与注意力权重',
+        '步骤 04 · 动态跃迁：tired ⇄ wide',
         '步骤 05 · 防偷看墙 + 多头 + MoE (2/8)',
       ];
 
@@ -2611,7 +2620,6 @@
 
       const clock = new THREE.Clock();
       function animate() {
-        requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
         const t = clock.getElapsedTime();
         const smooth = 1 - Math.exp(-6.2 * dt);
@@ -2631,8 +2639,8 @@
         const showArcsFactor = state.step === 0 ? 0.12 : (state.step === 1 ? 0.35 : 1.0);
         for (let i = 0; i < 11; i++) displayWeights[i] += (targetWeights[i] - displayWeights[i]) * smooth;
 
-        const headColorHex = state.head === 'Syntax' ? 0xa78bfa : (state.head === 'Local' ? 0x34d399 : (state.ending === 'wide' ? 0xa78bfa : 0x38bdf8));
-        const headColorStr = state.head === 'Syntax' ? '#A78BFA' : (state.head === 'Local' ? '#34D399' : (state.ending === 'wide' ? '#C084FC' : '#38BDF8'));
+        const headColorHex = state.head === 'Syntax' ? 0xa78bfa : (state.head === 'Local' ? 0x34d399 : (!state.causalMask && state.ending === 'wide' ? 0xa78bfa : 0x38bdf8));
+        const headColorStr = state.head === 'Syntax' ? '#A78BFA' : (state.head === 'Local' ? '#34D399' : (!state.causalMask && state.ending === 'wide' ? '#C084FC' : '#38BDF8'));
 
         for (let i = 0; i < 11; i++) {
           const p = pillars[i];
@@ -2728,7 +2736,7 @@
         }
         renderer.render(scene, camera);
       }
-      animate();
+      window.AI_COURSE.animateWhenVisible(renderer.domElement, animate);
     }
 
     initThreeAttentionStage();
@@ -3711,7 +3719,6 @@
 
       let lastTs = performance.now();
       function loop(now) {
-        requestAnimationFrame(loop);
         const dt = Math.min((now - lastTs) / 1000, 0.05);
         lastTs = now;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3720,7 +3727,7 @@
         if (activeTab === 'posttrain') drawPostTraining(dt, now / 1000);
         else drawPagedAttention(dt, now / 1000);
       }
-      requestAnimationFrame(loop);
+      window.AI_COURSE.animateWhenVisible(canvas, loop);
     }
 
     function initTimelineFilters() {
@@ -3770,7 +3777,7 @@
       const y = d3.scaleBand().domain(archKeys).range([0, H]).padding(0.32);
 
       const xTicks = [0, 10, 40, 80, 320, 1280, 4096];
-      const fmtTick = (d) => (d === 0 ? '0' : (d >= 1024 ? `${(d / 1024).toFixed(0)}TB` : `${d}GB`));
+      const fmtTick = (d) => d >= 1024 ? `${d / 1024} TiB` : String(d);
 
       g.append('g').attr('class', 'd3-grid').attr('transform', `translate(0,${H})`)
         .call(d3.axisBottom(x).tickValues(xTicks).tickSize(-H).tickFormat(''));
@@ -3780,10 +3787,12 @@
         .call(d3.axisLeft(y).tickSize(0).tickPadding(10).tickFormat((k) => archNames[k]));
 
       g.append('text').attr('x', W / 2).attr('y', H + 33).attr('text-anchor', 'middle')
-        .attr('fill', '#57534E').attr('font-size', '11px').text('总 KV Cache 显存占用（GB · 平滑对数刻度）');
+        .attr('fill', '#57534E').attr('font-size', '11px').text('总 KV Cache 显存占用（GiB · 平滑对数刻度）');
 
       // 80 GB Single H100 Redline
-      const redX = x(80);
+      const capacity = 80;
+      const kvBudget = 64;
+      const redX = x(capacity);
       g.append('rect').attr('x', redX).attr('y', 0).attr('width', W - redX).attr('height', H)
         .attr('fill', 'rgba(254, 226, 226, 0.28)');
       g.append('line').attr('x1', redX).attr('x2', redX).attr('y1', -6).attr('y2', H)
@@ -3791,7 +3800,7 @@
       g.append('text').attr('x', redX).attr('y', -10).attr('text-anchor', 'middle')
         .attr('fill', '#B91C1C').attr('font-size', '10.5px').attr('font-weight', '700')
         .attr('font-family', 'Noto Sans SC, sans-serif')
-        .text('80 GB 单卡 H100 红线');
+        .text('80 GiB 整卡容量');
 
       // Bars & Value Labels
       const bars = g.selectAll('.kv-bar')
@@ -3819,11 +3828,11 @@
         .attr('stroke-width', 5.5)
         .attr('stroke-linejoin', 'round');
 
-      function fmtGB(gb) {
-        if (gb >= 1024) return `${(gb / 1024).toFixed(1)} TB`;
-        if (gb >= 100) return `${Math.round(gb)} GB`;
-        if (gb >= 10) return `${gb.toFixed(1)} GB`;
-        return `${gb.toFixed(2)} GB`;
+      function fmtGiB(gb) {
+        if (gb >= 1024) return `${(gb / 1024).toFixed(1)} TiB`;
+        if (gb >= 100) return `${Math.round(gb)} GiB`;
+        if (gb >= 10) return `${gb.toFixed(1)} GiB`;
+        return `${gb.toFixed(2)} GiB`;
       }
 
       function fmtCtx(len) {
@@ -3831,78 +3840,49 @@
         return `${Math.round(len / 1024)}K`;
       }
 
-      function computeKvGB(ctxLen, conc, prec) {
+      function computeKvGiB(ctxLen, conc, prec) {
         const bytes = prec === 'FP8' ? 1 : 2;
         const L = 64, nq = 64, dh = 128;
-        const GB = 1024 * 1024 * 1024;
-        const mha = (2 * L * nq * dh * bytes * ctxLen * conc) / GB;
+        const GiB = 1024 ** 3;
+        const mha = (2 * L * nq * dh * bytes * ctxLen * conc) / GiB;
         const gqa = mha / 8; // 8 KV heads
-        const mla = (L * (512 + 64) * bytes * ctxLen * conc) / GB; // DeepSeek MLA latent + decoupled RoPE
+        const mla = (L * (512 + 64) * bytes * ctxLen * conc) / GiB; // DeepSeek MLA latent + decoupled RoPE
         // Hybrid 7:1 Linear/SSM + Full GQA (only 8 of 64 layers keep GQA KV + 56 layers fixed ~4MB/layer SSM state)
-        const hybrid = (gqa / 8) + ((56 * 4 * 1024 * 1024 * (bytes / 2)) * conc) / GB;
+        const hybrid = (gqa / 8) + ((56 * 4 * 1024 * 1024 * (bytes / 2)) * conc) / GiB;
         return { MHA: mha, GQA: gqa, MLA: mla, Hybrid: hybrid };
       }
 
-      function updateKvChart() {
-        const res = computeKvGB(state.contextLen, state.concurrency, state.precision);
+      function budgetColor(value) {
+        return value > capacity ? '#C2410C' : value > kvBudget ? '#B45309' : '#0F766E';
+      }
 
+      function updateKvChart() {
+        const res = computeKvGiB(state.contextLen, state.concurrency, state.precision);
         bars.transition().duration(300)
           .attr('width', (k) => Math.max(4, x(Math.min(MAX_AXIS, res[k]))))
-          .attr('fill', (k) => {
-            const v = res[k];
-            if (v > 80) return '#C2410C';
-            if (v > 64) return '#B45309';
-            return k === 'MLA' ? '#1D4ED8' : '#0F766E';
-          });
+          .attr('fill', (k) => budgetColor(res[k]));
 
         labels.transition().duration(300)
-          .attr('x', (k) => Math.min(W, x(Math.min(MAX_AXIS, res[k]))) + 8)
-          .attr('fill', (k) => (res[k] > 80 ? '#991B1B' : (res[k] > 64 ? '#92400E' : '#0F766E')))
-          .text((k) => {
-            const v = res[k];
-            if (v > 80) {
-              const cards = Math.ceil(v / 64);
-              return `${fmtGB(v)} · 爆仓 (约需 ${cards} 卡)`;
-            }
-            return `${fmtGB(v)} · 单卡可装 ✓`;
-          });
+          .attr('x', (k) => x(Math.min(MAX_AXIS, res[k])) + 8)
+          .attr('fill', (k) => budgetColor(res[k]))
+          .text((k) => `${fmtGiB(res[k])} · ${res[k] > kvBudget ? '超预算' : '预算内'}`);
 
-        // Update pill & telemetry tiles
         const ctxStr = fmtCtx(state.contextLen);
-        const pill = document.getElementById('kv-scenario-pill');
-        if (pill) pill.textContent = `${ctxStr} × ${state.concurrency} 并发 · ${state.precision}`;
-
-        document.getElementById('kv-metric-mha').textContent = fmtGB(res.MHA);
-        document.getElementById('kv-metric-mha-sub').textContent = res.MHA > 80
-          ? `超单卡 H100 上限 ${(res.MHA / 80).toFixed(1)}×`
-          : `当前短文场景尚可装下`;
-        document.getElementById('kv-metric-gqa').textContent = fmtGB(res.GQA);
-        document.getElementById('kv-metric-mla').textContent = fmtGB(res.MLA);
-        document.getElementById('kv-metric-mla-sub').textContent = res.MLA <= 80
-          ? `较 MHA 狂省 28.4× · 单卡轻松装下 ✓`
-          : `较 MHA 狂省 28.4× · 需约 ${Math.ceil(res.MLA / 64)} 卡切分`;
-        document.getElementById('kv-metric-hybrid').textContent = fmtGB(res.Hybrid);
-        document.getElementById('kv-metric-hybrid-sub').textContent = res.Hybrid <= 80
-          ? `7:1 线性层极省显存 · 单卡可装 ✓`
-          : `超高并发下仅需约 ${Math.ceil(res.Hybrid / 64)} 卡`;
-
-        // Dynamic engineering insight
-        const box = document.getElementById('lab4-insight-box');
-        if (box) {
-          if (res.MHA > 80 && res.GQA > 80 && res.MLA <= 80) {
-            box.className = 'rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4 text-[13.5px] leading-[1.72] text-[#1E3A8A]';
-            box.innerHTML = `<strong>MLA 黄金分水岭出现：</strong>在 ${ctxStr} × ${state.concurrency} 并发下，传统 MHA（${fmtGB(res.MHA)}）甚至常规 GQA（${fmtGB(res.GQA)}）均已撑爆单卡 80GB 显存，而 <strong>DeepSeek MLA（${fmtGB(res.MLA)}）</strong> 依然稳稳装在单卡内！`;
-          } else if (res.MLA > 80 && res.Hybrid <= 80) {
-            box.className = 'rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-4 text-[13.5px] leading-[1.72] text-[#115E59]';
-            box.innerHTML = `<strong>百万级/高并发极限：</strong>连 MLA 也突破单卡红线（${fmtGB(res.MLA)}），唯有 <strong>混合线性 / SSM（${fmtGB(res.Hybrid)}）</strong> 凭借固定大小的滚动状态稳稳守住单卡显存！`;
-          } else if (res.Hybrid > 80) {
-            box.className = 'rounded-xl border border-[#FECACA] bg-[#FEE2E2]/65 p-4 text-[13.5px] leading-[1.72] text-[#7F1D1D]';
-            box.innerHTML = `<strong>超大规模集群场景：</strong>${ctxStr} × ${state.concurrency} 并发已进入多机多卡推理区间（MHA 需 ${Math.ceil(res.MHA / 64)} 卡，而 MLA 仅需 ${Math.ceil(res.MLA / 64)} 卡），架构压缩直接决定了机房 CAPEX 成本！`;
-          } else {
-            box.className = 'rounded-xl border border-[#E6E0D5] bg-[#F3EFE7] p-4 text-[13.5px] leading-[1.72] text-[#3F3B36]';
-            box.innerHTML = `<strong>中短上下文参考：</strong>当长度拉长到 128K–1M 或并发拉高时，传统 MHA 与现代 MLA / 混合架构之间的数十倍显存鸿沟就会立刻显现。试着调高上方参数！`;
-          }
+        document.getElementById('kv-scenario-pill').textContent = `${ctxStr} × ${state.concurrency} 并发 · ${state.precision}`;
+        for (const key of archKeys) {
+          const metric = document.getElementById('kv-metric-' + key.toLowerCase());
+          metric.textContent = fmtGiB(res[key]);
+          metric.style.color = budgetColor(res[key]);
         }
+        document.getElementById('kv-metric-mha-sub').textContent =
+          `每个 Token 存 ${state.precision === 'FP8' ? 1 : 2} MiB`;
+        document.getElementById('kv-metric-hybrid-sub').textContent = '8 层 GQA + 56 层固定状态';
+
+        const inside = archKeys.filter(key => res[key] <= kvBudget);
+        const box = document.getElementById('lab4-insight-box');
+        box.textContent = `按图里的假设，每张卡有 ${capacity} GiB，留 ${capacity - kvBudget} GiB 给权重和其他开销，余下 ${kvBudget} GiB 才能放缓存。` +
+          (inside.length ? `这次落在预算里的是 ${inside.join('、')}。` : '这次四种方案都超了预算。') +
+          '实际能跑几路并发，还得看模型权重和运行时到底占了多少显存。';
       }
 
       let lab4Pane = null;

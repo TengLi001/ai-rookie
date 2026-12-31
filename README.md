@@ -66,7 +66,7 @@
     </td>
     <td width="50%" valign="top">
       <img src="docs/screenshots/07-llm-1m-kvcache.png" alt="1M 上下文 KV Cache 显存架构对比实验室" width="100%" />
-      <p align="center"><b>第 07 章 · 1M 上下文 KV Cache 显存透视镜</b><br /><sub>对比传统 MHA、GQA、DeepSeek MLA 与混合线性/SSM 在 80GB H100 红线下的显存实测差异</sub></p>
+      <p align="center"><b>第 07 章 · 1M 上下文 KV Cache 显存透视镜</b><br /><sub>调节上下文长度、并发量与精度，估算 MHA、GQA、MLA 与混合架构各要占多少 KV 显存</sub></p>
     </td>
   </tr>
   <tr>
@@ -98,10 +98,10 @@
 
 ## 四大体验设计
 
-- **144 词条互动术语系统**：文中所有带虚线下划线的技术术语均支持悬停预览、点击钉住卡片（含分类徽标、通俗释义、生活类比、直达精讲章节链接）；顶栏常驻极简 **「词典」** 抽屉支持中英文实时检索，并内置安全的正文首现自动标注器。
+- **144 词条互动术语系统**：文中所有带虚线下划线的技术术语均支持悬停预览、点击钉住卡片（含分类徽标、通俗释义、生活类比、直达精讲章节链接）；按 `/` 或点顶栏 **「术语词典」** 就能用中英文检索，并内置安全的正文首现自动标注器。
 - **低单屏负载 + 分层深潜**：每章先立生活类比与因果脉络，把复杂数学推导与底层硬件细节收进可折叠的 **「进阶深潜」** 抽屉，顺滑建立直觉的同时保留完整工程深度。
 - **逐行白话注释的通用工程代码**：所有代码示例均采用 OpenAI Python SDK 标准写法，并附带「30 秒架构导读 + 逐行中文注释」。
-- **可选的「实操实验台」（Live AI Lab）**：启动内置零依赖 Python 代理后端后，每章右下角都会激活贴合本章内容的真实 API 实验抽屉（如第 1 章实测真实 SSE / TTFT / 原始报文、第 4 章真实跑通 Native Function Calling ReAct 闭环、第 6 章真实跑 LLM-as-a-Judge 评分等）。
+- **可选的「实操实验台」（Live AI Lab）**：启动内置零依赖 Python 代理后端后，顶栏的「实操实验台」会随章节切换实验（如第 1 章实测真实 SSE / TTFT / 原始报文、第 4 章真实跑通 Native Function Calling ReAct 闭环、第 6 章真实跑 LLM-as-a-Judge 评分等）。
 
 ---
 
@@ -111,21 +111,23 @@
 
 ### 方式一：零配置直接学习（无需 API Key）
 
-全部 8 章正文、30+ 可视化交互实验室、144 词条词典、自测题与学习进度同步均可**完全离线 / 免 Key 使用**：
+全部 8 章正文、30+ 可视化交互实验室、144 词条词典、自测题与本地阅读进度均可**完全离线 / 免 Key 使用**：
 
 ```bash
 git clone https://github.com/TengLi001/ai-rookie.git
 cd ai-rookie
-python3 -m http.server 8000
+./start.sh
 ```
 
-在浏览器打开 `http://127.0.0.1:8000` 即可开始学习。
+在浏览器打开 `http://127.0.0.1:8787` 即可开始学习。也可以直接运行 `python3 server.py --port 8787`。内置服务会拦截对本地密钥文件的访问。
+
+读到一半关掉页面，下次用同一浏览器回到同一地址的首页，点「继续阅读」就能回到上次读到的小节。读完一章，可以自己点「标为已学」。阅读进度、自测结果和查过的词条只保存在当前浏览器里。
 
 ---
 
 ### 方式二：本地启用「实操实验台」（配置自己的 API Key）
 
-如果你想在页面右下角使用真实大模型做每章配套实验，只需提供你自己的 OpenAI API Key（**密钥仅在服务端读取，绝不会下发到浏览器前端**）：
+如果你想在顶栏「实操实验台」里调用真实大模型，请在服务端配置 OpenAI API Key（**密钥仅在服务端读取，绝不会下发到浏览器前端**）：
 
 #### 1. 配置 API Key（任选一种方式）
 
@@ -140,9 +142,9 @@ printf 'sk-your-openai-api-key' > openai-api-key
 > **接入其他 OpenAI 兼容服务（DeepSeek / 通义千问 / Kimi / OpenRouter / vLLM）**：
 > 编辑 `server.py` 顶部的 `OPENAI_CHAT_URL` 与 `MODELS_CONFIG`（替换为对应服务商的接口地址与模型 ID 即可，前端无需改动）。
 
-#### 2. 配置实验台解锁口令（可选）
+#### 2. 设置自己的实验台解锁口令
 
-如果打算部署给朋友或团队共享使用，可以通过环境变量为「实操实验台」设置解锁口令（多个口令用英文逗号分隔）：
+实验台默认需要口令。自己部署时，先在启动服务的终端里设置 `LAB_PASSWORDS`（多个口令用英文逗号分隔）。多人共享时请使用独立口令，并把下面的示例值换成自己的随机值。
 
 ```bash
 export LAB_PASSWORDS="your-passcode-1,your-passcode-2"
@@ -157,7 +159,7 @@ export LAB_SESSION_SECRET="replace-with-a-random-32-byte-secret"
 python3 server.py --port 8787
 ```
 
-浏览器访问 `http://127.0.0.1:8787`，点开右下角 **「实操实验台」** 输入你设置的口令即可体验真实流式调用与 Tool Calling 闭环实验。
+浏览器访问 `http://127.0.0.1:8787`，点开顶栏 **「实操实验台」** 输入你设置的口令即可体验真实流式调用与 Tool Calling 闭环实验。
 
 ---
 
@@ -200,9 +202,12 @@ gcloud run deploy ai-rookie \
 ai-rookie/
 ├── index.html                           # 暖白典藏首页门户、图 0.1 五层解剖与 4 词热身
 ├── assets/
+│   ├── cover.js / portal.css            # 首页封面图和目录排版
+│   ├── mark.svg / plates/               # 站点图标和八章插图
+│   ├── vendor/                          # 随书附带的前端库、字体、样式和许可
 │   ├── styles.css                       # 科学出版物排版体系、浅色 Tweakpane 与弹窗样式
 │   ├── scrolly-core.js                  # ScrollTrigger 控制器、144 词条词典与自动标注器
-│   └── live-lab.js                      # 右下角实操实验台抽屉与口令解锁 UI
+│   └── live-lab.js                      # 实操实验台抽屉与口令解锁 UI
 ├── chapters/
 │   ├── 01-llm-engine.html               # 第 01 章：无状态推理引擎、采样与投机解码
 │   ├── 02-prompt-context.html           # 第 02 章：上下文工程、注意力衰减与 Harness

@@ -522,7 +522,7 @@
       </div>
 
       <h1 class="font-editorial text-3xl sm:text-[2.65rem] font-bold tracking-tight text-[#1C1917] leading-[1.24] mb-6">
-        向量空间与开卷考试：企业级 RAG 是如何炼成的？
+        <span class="title-phrase">向量空间与开卷考试：</span><span class="title-phrase">企业级 RAG 是如何炼成的？</span>
       </h1>
 
       <div class="editorial-prose mb-7">
@@ -1167,6 +1167,7 @@
               <p id="doc-xray-reason" class="text-xs text-[#57534E] leading-relaxed mb-3">
                 点击或悬停左侧任意文档条，查看它在每一关的得分真相。
               </p>
+              <p id="doc-xray-math" class="text-xs font-mono text-[#6D28D9] mb-3"></p>
               <div id="doc-xray-ctx-box" class="hidden mb-3 p-2.5 rounded bg-[#F0FDFA] border border-[#99F6E4] text-[11px] text-[#115E59] leading-snug">
                 <span class="font-mono font-semibold block mb-0.5">入库背景前缀（Contextual）</span>
                 <span id="doc-xray-ctx-text"></span>
@@ -1195,7 +1196,7 @@
       </figure>
 
       <figcaption class="sci-caption">
-        <strong>实验 3.4 说明：</strong>8 份候选文档中，只有青绿色圆点标记的 <strong>D1、D2、D3</strong> 是真正回答问题的有效依据，其余 5 份是真实企业里最常见的词法/语义陷阱。点击任意一行可追踪它的三关轨迹。
+        <strong>实验 3.4 说明：</strong>8 份候选文档中，只有青绿色圆点标记的 <strong>D1、D2、D3</strong> 是真正回答问题的有效依据，其余 5 份是真实企业里最常见的词法/语义陷阱。点击任意一行可追踪它的三关轨迹。这里一共 3 份有效资料，又恰好只取前 3 份，所以找全率和查准率数值相同。假如只取前 2 份，两份都对，查准率就是 100%，找全率却只有 2/3。
       </figcaption>
 
       <div class="try-this mt-5">
@@ -1215,7 +1216,7 @@
             $$\text{RRF}(d) = \sum_{m \in \{\text{BM25},\,\text{Dense}\}} \frac{1}{k + r_m(d)} \quad (k_{\text{经典值}} = 60)$$
           </div>
           <p>
-            为什么 $k=60$ 如此经典？如果 $k=1$，第 1 名得分 $\frac{1}{2}=0.50$，第 4 名仅 $\frac{1}{5}=0.20$，某一路的偶然第 1 名会直接碾压两路都排第 2、3 名的稳健文档；设为 60 后，单路极值被温和压平，两路共识文档优势凸显，且彻底免去分数归一化的调参噩梦。
+            拿刚才的 ERR_4092 算一遍。没加背景前缀时，D1 在字面榜排第 1，向量榜排第 6。D2 分别排第 4 和第 2。把 $k$ 设为 1，D1 拿到 $1/2 + 1/7 \approx 0.643$ 分，超过 D2 的 $1/5 + 1/3 \approx 0.533$ 分。把 $k$ 调到 60，D1 得 0.0315 分，D2 得 0.0318 分，名次倒了过来。<strong>常数越大，单拿一张第一名的优势就越小。</strong>
           </p>
           <p>
             <strong>2. 为什么不能直接用 Cross-Encoder 搜索全库？</strong>
@@ -2851,12 +2852,10 @@ async def enterprise_rag_answer(
         }
       }
 
-      let rafId = 0;
       const clock = new THREE.Clock();
       let elapsedT = 0;
 
       function animate() {
-        rafId = requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.08);
         elapsedT += dt;
         const t = elapsedT;
@@ -2916,7 +2915,7 @@ async def enterprise_rag_answer(
         renderer.render(scene, camera);
       }
 
-      animate();
+      const stopRendering = window.AI_COURSE.animateWhenVisible(canvas, animate);
 
       if (window.AI_COURSE && typeof window.AI_COURSE.createScrollyController === 'function') {
         window.AI_COURSE.createScrollyController({
@@ -2929,7 +2928,7 @@ async def enterprise_rag_answer(
       }
 
       window.addEventListener('beforeunload', () => {
-        cancelAnimationFrame(rafId);
+        stopRendering();
         resizeObserver.disconnect();
         window.removeEventListener('resize', handleResize);
         controls.dispose();
@@ -3264,21 +3263,21 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
           fullTitle: 'D1 · 支付回调幂等超时 (ERR_4092) 排查与补偿 SOP', relevant: true, tag: '真命 #1 精确手册',
           bm25: 0.96, dense: 0.65, ctxBm25Boost: 0.02, ctxDenseBoost: 0.16, rerank: 0.97, ctxRerankBoost: 0.01,
           ctxPrefix: '摘自《支付核心链路故障手册》第 4 章，针对错误码 ERR_4092 回调幂等超时的排查与安全补偿步骤。',
-          reason: '精确命中 ERR_4092 与排查步骤，BM25 查字典稳居第 1！但纯向量因错误码语义稀疏仅排第 6；经合并排位与精排复试后直冲榜首。',
+          reason: '查字典能直接对上 ERR_4092。只看向量、没加背景前缀时，排查手册却落到了第 6 名。给它补上“支付回调幂等超时”这几个字，语义就清楚多了。',
         },
         {
           id: 'D2', shortTitle: 'D2 · 分布式锁续期导致回调超时复盘', compactTitle: 'D2 · 锁续期超时复盘',
           fullTitle: 'D2 · 分布式锁续期失败导致支付回调超时故障复盘', relevant: true, tag: '真命 #2 根因复盘',
           bm25: 0.62, dense: 0.85, ctxBm25Boost: 0.05, ctxDenseBoost: 0.06, rerank: 0.93, ctxRerankBoost: 0.02,
           ctxPrefix: '支付网关线上复盘，剖析 Redis 锁续期中断引发 ERR_4092 回调超时的真实根因与修复方案。',
-          reason: '原文没直接提 ERR_4092，但深度剖析了支付回调超时与锁续期故障，向量通道高分命中（#2），双路共识极高！',
+          reason: '原文没直接提 ERR_4092，但详细剖析了支付回调超时与锁续期故障。光查错误码容易漏掉这份复盘。',
         },
         {
           id: 'D3', shortTitle: 'D3 · idempotency_key 幂等状态机规范', compactTitle: 'D3 · 幂等状态机规范',
           fullTitle: 'D3 · 账单表 idempotency_key 幂等状态机与补偿队列规范', relevant: true, tag: '真命 #3 补偿前提',
           bm25: 0.45, dense: 0.73, ctxBm25Boost: 0.18, ctxDenseBoost: 0.15, rerank: 0.90, ctxRerankBoost: 0.03,
           ctxPrefix: '隶属支付幂等异常处置章节，定义 ERR_4092 超时场景下核验 PENDING 状态与触发补偿的前置条件。',
-          reason: '原文缺了错误码和场景背景，初筛只排第 5；一旦开启入库背景前缀（Contextual）或精排复试，立刻被识别并跃升进 Top-3！',
+          reason: '原文只有幂等状态机的规范。补上它在故障手册里所属的章节，才能把“先核验 PENDING 状态”和这次支付超时连起来。',
         },
         {
           id: 'D4', shortTitle: 'D4 · Q3 日志: 修复 ERR_4092 拼写错误', compactTitle: 'D4 · Q3拼写修复日志',
@@ -3423,6 +3422,12 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
         if (!doc) return;
         document.getElementById('doc-xray-title').textContent = doc.fullTitle;
         document.getElementById('doc-xray-reason').textContent = doc.reason;
+        const k = params.rrfK;
+        const weight = params.denseWeight;
+        const calculation = params.fusionMode === 'RRF'
+          ? `1/(${k} + ${doc.rankBM25}) + 1/(${k} + ${doc.rankDense})`
+          : `${(1 - weight).toFixed(2)} × ${doc.bm25Eff.toFixed(2)} + ${weight.toFixed(2)} × ${doc.denseEff.toFixed(2)}`;
+        document.getElementById('doc-xray-math').textContent = `${calculation} ≈ ${doc.fusionLabel}`;
         const badge = document.getElementById('doc-xray-badge');
         badge.textContent = doc.tag;
         badge.className = doc.relevant
@@ -3449,9 +3454,9 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
         const finalSorted = [...items].sort((a, b) => a.rankFinal - b.rankFinal);
         const top3 = finalSorted.slice(0, 3);
         const relHits = top3.filter((d) => d.relevant).length;
-        const totalRel = 3;
+        const totalRel = items.filter((d) => d.relevant).length;
         const recall3 = Math.round((relHits / totalRel) * 100);
-        const prec3 = Math.round((relHits / 3) * 100);
+        const prec3 = Math.round((relHits / top3.length) * 100);
         const firstRelRank = finalSorted.find((d) => d.relevant)?.rankFinal || 8;
         const mrr = 1 / firstRelRank;
 
@@ -3463,12 +3468,12 @@ redis-cli SETNX pay:lock:{order_id} 1 EX 45
         const recallEl = document.getElementById('kpi-recall');
         recallEl.textContent = `${recall3}%`;
         recallEl.style.color = recall3 === 100 ? '#0F766E' : recall3 >= 66 ? '#B45309' : '#DC2626';
-        document.getElementById('kpi-recall-sub').textContent = `(${relHits} / 3 命中)`;
+        document.getElementById('kpi-recall-sub').textContent = `(${relHits} / ${totalRel} 命中)`;
 
         const precEl = document.getElementById('kpi-precision');
         precEl.textContent = `${prec3}%`;
         precEl.style.color = prec3 === 100 ? '#1D4ED8' : prec3 >= 66 ? '#B45309' : '#DC2626';
-        document.getElementById('kpi-precision-sub').textContent = `${3 - relHits} 条噪声混入`;
+        document.getElementById('kpi-precision-sub').textContent = `${top3.length - relHits} 条噪声混入`;
 
         const mrrEl = document.getElementById('kpi-mrr');
         mrrEl.textContent = mrr.toFixed(2);

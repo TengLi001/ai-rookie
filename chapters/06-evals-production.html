@@ -339,7 +339,7 @@
     </p>
 
     <h1>
-      从 Demo 到上线：把聪明的 AI 变成靠谱的产品
+      <span class="title-phrase">从 Demo 到上线：</span><span class="title-phrase">把聪明的 AI 变成靠谱的产品</span>
     </h1>
 
     <div class="editorial-prose">
@@ -623,20 +623,20 @@
             <div class="tabular-mono text-xs font-semibold text-[#1D4ED8] mb-1.5">场景 A · 写代码 / 写文案助手</div>
             <h3 class="editorial-serif text-base font-bold text-[#1C1917] mb-2">只要 5 次里蒙对 1 次就行（pass@5）</h3>
             <p class="text-[15px] leading-relaxed text-[#3F3B36]">
-              你让 AI 生成 5 份代码，只要其中<strong>至少有 1 份</strong>能跑通，你直接复制能用的那份就行。5 次全都失败的概率只有 <span class="tabular-mono">0.2⁵ = 0.03%</span>，所以至少成功 1 次高达 <strong class="text-[#1D4ED8] tabular-mono">99.97%</strong>！
+              你让 AI 生成 5 份代码，给每一份都跑一遍单元测试。只要其中<strong>至少有 1 份</strong>通过，手里就有了可用的候选答案。5 次全都失败的概率只有 <span class="tabular-mono">0.2⁵ = 0.03%</span>，所以至少成功 1 次高达 <strong class="text-[#1D4ED8] tabular-mono">99.97%</strong>！
             </p>
           </div>
           <div class="rounded-xl bg-white border border-[#E6E0D5] p-5">
             <div class="tabular-mono text-xs font-semibold text-[#C2410C] mb-1.5">场景 B · 金融 / 售后自动 Agent</div>
-            <h3 class="editorial-serif text-base font-bold text-[#1C1917] mb-2">连续服务 5 位客户必须次次全对（pass^5）</h3>
+            <h3 class="editorial-serif text-base font-bold text-[#1C1917] mb-2">同一笔退款考 5 遍，必须次次全对（pass^5）</h3>
             <p class="text-[15px] leading-relaxed text-[#3F3B36]">
-              客户不会接受「前 4 个人退款对了、轮到你出错算你倒霉」。连续 5 次都做对的概率要连乘 5 遍：<span class="tabular-mono">0.8 × 0.8 × 0.8 × 0.8 × 0.8</span> = <strong class="text-[#C2410C] tabular-mono">32.8%</strong>！将近七成概率中途翻车。
+              把同一笔退款放进测试环境，每次都从退款前的存档重新跑。假设每次都独立，连续 5 次都做对的概率要连乘 5 遍。<span class="tabular-mono">0.8 × 0.8 × 0.8 × 0.8 × 0.8</span> = <strong class="text-[#C2410C] tabular-mono">32.8%</strong>！将近七成概率中途翻车。
             </p>
           </div>
         </div>
 
         <p class="editorial-prose mt-5">
-          这就是 AI 评估领域极重要的一对指标：<span class="term" data-term="pass_k">pass@k 与 pass^k</span>。下面这张实验图把这条「Demo 幻觉鸿沟」直接画在你眼前。
+          这里有个容易漏掉的前提。五份代码里有一份能用，还得有测试替你把它挑出来。如果闭着眼睛拿第一份，成功率依然只有 80%。这就是 AI 评估领域极重要的一对指标：<span class="term" data-term="pass_k">pass@k 与 pass^k</span>。下面这张实验图把这条「Demo 幻觉鸿沟」直接画在你眼前。
         </p>
       </div>
 
@@ -669,11 +669,11 @@
                 </div>
 
                 <p id="evals-dynamic-insight" class="text-[13.5px] leading-relaxed text-[#3F3B36]">
-                  在单次成功率 <strong class="tabular-mono">p = 0.80</strong>、连续考核 <strong class="tabular-mono">k = 5</strong> 次时，碰运气成功高达 <strong>99.97%</strong>，但次次靠谱跌至 <strong>32.77%</strong>，落差达 <strong class="text-[#B45309]">67.2%</strong>。
+                  在单次成功率 <strong class="tabular-mono">p = 0.80</strong>、连续考核 <strong class="tabular-mono">k = 5</strong> 次时，碰运气成功高达 <strong>99.97%</strong>，但次次靠谱跌至 <strong>32.77%</strong>，落差达 <strong class="text-[#B45309]">67.2 个百分点</strong>。
                 </p>
 
                 <div class="pt-2.5 border-t border-[#E6E0D5] text-xs text-[#57534E] leading-relaxed">
-                  想要连续 <span id="insight-req-k" class="tabular-mono font-semibold text-[#1C1917]">5</span> 次全对稳超 <strong>90%</strong>，单次成功率 <code>p</code> 必须先提升到 <strong id="insight-req-p" class="tabular-mono text-[#0F766E]">≥ 97.9%</strong>。
+                  想要连续 <span id="insight-req-k" class="tabular-mono font-semibold text-[#1C1917]">5</span> 次全对的概率达到 <strong>90%</strong>，单次成功率 <code>p</code> 在图里至少要调到 <strong id="insight-req-p" class="tabular-mono text-[#0F766E]">98%</strong>。
                 </div>
               </div>
             </div>
@@ -688,7 +688,7 @@
                   </h3>
                 </div>
                 <span class="tabular-mono text-xs px-2.5 py-1 rounded bg-[#FEF3C7] text-[#B45309] font-semibold">
-                  当前落差：<span id="pass-gap-badge">67.2%</span>
+                  当前落差：<span id="pass-gap-badge">67.2 个百分点</span>
                 </span>
               </div>
 
@@ -698,7 +698,7 @@
 
               <!-- Concrete Trial Strip -->
               <div class="mt-3 pt-3 border-t border-[#E6E0D5] flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
-                <span>直观感受：连续执行 <strong id="strip-k-val" class="tabular-mono text-[#1C1917]">5</strong> 次时的期望成败分布（点击图表任意 k 列也可直接切换）：</span>
+                <span>直观感受：连续执行 <strong id="strip-k-val" class="tabular-mono text-[#1C1917]">5</strong> 次，平均能做对 <strong id="strip-mean">4</strong> 次。右图把平均数四舍五入，只示意数量。</span>
                 <div id="trial-dots-strip" class="flex items-center gap-1.5"></div>
               </div>
             </div>
@@ -711,7 +711,7 @@
         </p>
 
         <div class="try-this mt-5 max-w-4xl">
-          <strong>动手试一试：</strong>先把「单次成功率 p」留在 <code>0.80</code>，把「连续轮次 k」从 <code>1</code> 慢慢拖到 <code>8</code>，看红线如何断崖式跌破 20%；再把 <code>p</code> 往右拉，亲眼看看单次准确率要有多变态（接近 98%），红线才能稳稳站在绿色 90% 合格线之上！
+          <strong>动手试一试：</strong>先把「单次成功率 p」留在 <code>0.80</code>，把「连续轮次 k」从 <code>1</code> 慢慢拖到 <code>8</code>，看红线如何断崖式跌破 20%；再把 <code>p</code> 往右拉，亲眼看看单次准确率要有多变态（8 次全对要调到 99%），红线才能稳稳站在绿色 90% 合格线之上！
         </div>
 
         <!-- Optional Deep Dive -->
@@ -730,7 +730,7 @@
               </div>
             </div>
             <p>
-              该对比由 Sierra 的 <strong>τ-bench</strong> 基准与 Anthropic 的 Agent 评估指南推广。工程上提升 <code>pass^k</code> 的秘诀往往不是盲目换更贵的模型，而是<strong>压缩不确定空间</strong>：用确定性状态机固定关键流程、把工具参数 Schema 写死、把温度设为 <code>0</code>，并在关键动作前加代码断言校验。
+              以 <strong>τ-bench</strong> 这类任务为例，假如手里有 200 道考题，就把每一道各自从头跑 5 遍。第一道做对 4 遍，第二道做对 5 遍，这两道放在 pass@5 里都算通过，放在 pass^5 里就只有第二道过关。把各道题的结果取平均，才是整张考卷的成绩。难题和容易题的通过率不同，直接拿全卷平均正确率求五次方，结果会走样。工程上提升 <code>pass^k</code> 的秘诀往往不是盲目换更贵的模型，而是<strong>压缩不确定空间</strong>：用确定性状态机固定关键流程、把工具参数 Schema 写死、把温度设为 <code>0</code>，并在关键动作前加代码断言校验。
             </p>
           </div>
         </details>
@@ -738,7 +738,7 @@
         <!-- Post-Lab Takeaway & Narrative Bridge to Section 2B -->
         <div class="max-w-3xl mx-auto mt-10 editorial-prose">
           <p>
-            实验 6.2A 揭示了一个反直觉却决定成败的规律：在自己电脑上「5 次里蒙对 1 次」的 Demo 体验（99.97%）极具迷惑性；真正要把 Agent 交给客户，必须通过反复回归测试把单次准确率打磨到 97% 以上，才能守住连续不出错的下限。<strong>但这立刻带来一个非常现实的执行难题</strong>：既然每次发版前都要重考几百道业务题、甚至高危题每道连考 5 遍，谁来批改这上千份开放式长回答？总不能每次都把业务专家拉来熬夜阅卷——接下来，我们就看看怎么请「AI 阅卷官」帮忙，并先治好它天生爱偏心的毛病。
+            实验 6.2A 揭示了一个反直觉却决定成败的规律：在自己电脑上「5 次里蒙对 1 次」的 Demo 体验（99.97%）极具迷惑性。在上面这个独立同分布的例子里，单次正确率 97% 时，连续 5 次全对的概率只有 85.87%。再往上提一个百分点，才刚刚越过 90% 这条线。<strong>但这立刻带来一个非常现实的执行难题</strong>：既然每次发版前都要重考几百道业务题、甚至高危题每道连考 5 遍，谁来批改这上千份开放式长回答？总不能每次都把业务专家拉来熬夜阅卷——接下来，我们就看看怎么请「AI 阅卷官」帮忙，并先治好它天生爱偏心的毛病。
           </p>
         </div>
       </div>
@@ -929,13 +929,13 @@
                 <div class="grid grid-cols-3 gap-2 text-center">
                   <div class="rounded-md bg-white border border-[#E6E0D5] py-2 px-1">
                     <div class="text-[10px] text-[#78716C]">P95 延迟</div>
-                    <div id="hud-p95" class="text-sm font-bold tabular-mono text-[#1D4ED8] mt-0.5">1.33s</div>
-                    <div id="hud-p95-delta" class="text-[10px] tabular-mono text-[#0F766E]">-2.87s</div>
+                    <div id="hud-p95" class="text-sm font-bold tabular-mono text-[#1D4ED8] mt-0.5">1.58s</div>
+                    <div id="hud-p95-delta" class="text-[10px] tabular-mono text-[#0F766E]">-2.62s</div>
                   </div>
                   <div class="rounded-md bg-white border border-[#E6E0D5] py-2 px-1">
                     <div class="text-[10px] text-[#78716C]">质量分</div>
                     <div id="hud-quality" class="text-sm font-bold tabular-mono text-[#1C1917] mt-0.5">92.8%</div>
-                    <div id="hud-quality-delta" class="text-[10px] tabular-mono text-[#B45309]">-1.7%</div>
+                    <div id="hud-quality-delta" class="text-[10px] tabular-mono text-[#B45309]">-1.7 个百分点</div>
                   </div>
                   <div class="rounded-md bg-white border border-[#E6E0D5] py-2 px-1">
                     <div class="text-[10px] text-[#78716C]">每10万次</div>
@@ -975,17 +975,20 @@
         </div>
 
         <p class="sci-caption">
-          <strong>实验 6.3 说明：</strong>横轴为每 10 万次请求的 API 费用（越左越省钱），纵轴为自动考卷质量分（越上越准确），气泡面积正比于 P95 延迟（越大越慢）。将鼠标悬停在任意圆点上可查看该架构的完整拆解。
+          <strong>实验 6.3 说明：</strong>横轴为每 10 万次请求的 API 费用（越左越省钱），纵轴为自动考卷质量分（越上越准确），气泡越大，P95 延迟越高。图里的前沿只比较成本和质量。两个点都在前沿上，还得看气泡大小，才能判断谁先满足你的延迟要求。
         </p>
 
         <div class="try-this mt-5 max-w-4xl">
-          <strong>动手试一试：</strong>先点击左侧按钮<strong>「对比：全用旗舰裸跑」</strong>，看青色圆点瞬间退回最右上角（慢且月烧 $84,000）；接着依次打开<strong>「Prompt 缓存」</strong>、<strong>「智能模型路由」</strong>，再把<strong>「语义缓存 %」</strong>推到 25%，亲眼见证架构一路向左上方「最优角」飞跃——质量仅微调 1.7%，月账单却暴省 $73,000+！
+          <strong>动手试一试：</strong>先点击左侧按钮<strong>「对比：全用旗舰裸跑」</strong>，看青色圆点瞬间退回最右上角（按每天 10 万次算，月费 84,000 美元）；接着依次打开<strong>「Prompt 缓存」</strong>、<strong>「智能模型路由」</strong>，再把<strong>「语义缓存 %」</strong>推到 25%，简单问题占比保持在 75%。青色圆点往左挪了一大截，质量分降了 1.7 个百分点，每月却能省下 73,110 美元！
         </div>
 
         <!-- Post-Lab Takeaway & Narrative Bridge to Section 4 (Trajectory & Flywheel) -->
         <div class="max-w-3xl mx-auto mt-10 editorial-prose">
           <p>
-            刚才在实验 6.3 里，你亲手把一套月烧 $84,000、P95 延迟 4.2 秒的朴素架构，打磨成了月费不到 $11,000、P95 仅 1.3 秒的帕累托最优组合。<strong>可一旦系统真的上线面向成千上万名陌生用户，你会立刻撞上两个离线测试里藏得很深的新现实</strong>：第一，两个 Agent 最终吐出了完全一样的正确答案，一个干脆利落只走 2 步，另一个却在后台乱撞 7 步、差点误调了未经授权的退款接口——只看最终文字根本发现不了这种隐患；第二，用户每天都在发明新问法，三个月前的静态考卷很快就会失效。
+            刚才医院分诊台那笔账，按人数摊开来算就行。等候时间却不能照着这么算。把看普通门诊、挂专家号和直接取药的病人合在一起，按等待时间从短到长排好，每 100 人里排第 95 位的那个人等了多久，才是整家医院的 <span class="term" data-term="p95">P95</span>。
+          </p>
+          <p>
+            实验 6.3 用三档耗时模拟每条队伍。每 100 次里有 80 次很快，15 次稍慢，5 次特别慢。合并三条队伍重新排过，推荐组合的 P95 从 4.20 秒降到 1.58 秒，月费降到了 10,890 美元。<strong>可一旦系统真的上线面向成千上万名陌生用户，你会立刻撞上两个离线测试里藏得很深的新现实</strong>：第一，两个 Agent 最终吐出了完全一样的正确答案，一个干脆利落只走 2 步，另一个却在后台乱撞 7 步、差点误调了未经授权的退款接口——只看最终文字根本发现不了这种隐患；第二，用户每天都在发明新问法，三个月前的静态考卷很快就会失效。
           </p>
         </div>
       </div>
@@ -2330,17 +2333,19 @@ def test_exchange_policy_pass_hat_k(agent, judge_client):
       document.getElementById('readout-k2').textContent = curK;
       document.getElementById('readout-pass-at').textContent = (cur.passAt * 100).toFixed(2) + '%';
       document.getElementById('readout-pass-hat').textContent = (cur.passHat * 100).toFixed(2) + '%';
-      document.getElementById('pass-gap-badge').textContent = gapPct + '%';
+      document.getElementById('pass-gap-badge').textContent = gapPct + ' 个百分点';
 
-      const reqP = Math.pow(0.90, 1 / curK) * 100;
+      // Round upwards to a reachable slider value. 97% does not clear 90% over 5 runs.
+      const reqP = Math.ceil(Math.pow(0.90, 1 / curK) * 100);
       document.getElementById('insight-req-k').textContent = curK;
-      document.getElementById('insight-req-p').textContent = `≥ ${reqP.toFixed(1)}%`;
+      document.getElementById('insight-req-p').textContent = `${reqP}%`;
       document.getElementById('evals-dynamic-insight').innerHTML =
         `在单次成功率 <strong class="tabular-mono">p = ${p.toFixed(2)}</strong>、连续考核 <strong class="tabular-mono">k = ${curK}</strong> 次时，` +
-        `碰运气至少对 1 次高达 <strong class="text-[#1D4ED8] tabular-mono">${(cur.passAt * 100).toFixed(1)}%</strong>，` +
-        `但连续次次全对跌至 <strong class="text-[#C2410C] tabular-mono">${(cur.passHat * 100).toFixed(1)}%</strong>，落差 <strong class="text-[#B45309]">${gapPct}%</strong>。`;
+        `至少对 1 次的概率是 <strong class="text-[#1D4ED8] tabular-mono">${(cur.passAt * 100).toFixed(2)}%</strong>，` +
+        `全部做对的概率是 <strong class="text-[#C2410C] tabular-mono">${(cur.passHat * 100).toFixed(2)}%</strong>，落差 <strong class="text-[#B45309]">${gapPct} 个百分点</strong>。`;
 
       document.getElementById('strip-k-val').textContent = curK;
+      document.getElementById('strip-mean').textContent = Number((curK * p).toFixed(2));
       const expectedPasses = Math.round(curK * p);
       document.getElementById('trial-dots-strip').innerHTML = d3.range(curK).map(i =>
         i < expectedPasses
@@ -2410,7 +2415,7 @@ def test_exchange_policy_pass_hat_k(agent, judge_client):
         g.append('text')
           .attr('x', lx).attr('y', midY + 4).attr('text-anchor', 'middle')
           .attr('fill', '#92400E').attr('font-family', 'JetBrains Mono, sans-serif').attr('font-size', '10.5px').attr('font-weight', '700')
-          .text(`落差 ${gapPct}%`);
+          .text(`相差 ${gapPct} 个百分点`);
       }
 
       g.append('circle').attr('cx', cx).attr('cy', yScale(cur.passAt)).attr('r', 5.5)
@@ -2710,13 +2715,30 @@ def test_exchange_policy_pass_hat_k(agent, judge_client):
       }
     ];
 
+    // A percentile of pooled requests cannot be averaged from route percentiles.
+    // Model a fast, typical and slow band on each route. No real traffic is sampled.
+    function pooledP95(routes) {
+      const buckets = [];
+      for (const [share, latency] of routes) {
+        if (!share) continue;
+        buckets.push([latency * 0.55, share * 0.80],
+                     [latency,        share * 0.15],
+                     [latency * 1.60, share * 0.05]);
+      }
+      let cumulative = 0;
+      for (const [seconds, fraction] of buckets.sort((a, b) => a[0] - b[0])) {
+        cumulative += fraction;
+        if (cumulative >= 0.95 - 1e-10) return seconds;
+      }
+    }
+
     function computeLiveStrategy() {
       const c = paretoParams.cacheHitRate / 100;
       const s = paretoParams.simpleShare / 100;
       const pc = paretoParams.promptCaching;
       const sr = paretoParams.semanticRouting;
 
-      let llmCost = 2800, baseQuality = 94.5, p95 = 4.20;
+      let llmCost = 2800, baseQuality = 94.5;
       const frontierLat = pc ? 2.45 : 4.20;
       const smallLat = pc ? 0.85 : 1.10;
 
@@ -2725,17 +2747,20 @@ def test_exchange_policy_pass_hat_k(agent, judge_client):
         const frontierCost = pc ? 2800 * 0.48 : 2800;
         llmCost = s * smallCost + (1 - s) * frontierCost + 35;
         baseQuality = 94.5 - (0.015 * paretoParams.simpleShare + Math.max(0, paretoParams.simpleShare - 70) * 0.09);
-        const tailPenalty = (1 - s) > 0.08 ? 0.32 : 0.05;
-        p95 = (1 - c) * (0.14 + (1 - s) * frontierLat + s * smallLat + tailPenalty) + c * 0.18;
       } else {
         llmCost = pc ? 2800 * 0.48 : 2800;
         baseQuality = 94.5;
-        p95 = (1 - c) * frontierLat + c * 0.18;
       }
 
       const cost100k = Math.round((1 - c) * llmCost + c * 18);
       const quality = +clamp(baseQuality - c * 0.6, 78.0, 94.5).toFixed(1);
-      const finalP95 = +clamp(p95, 0.42, 4.30).toFixed(2);
+      const smallShare = sr ? s : 0;
+      const routing = sr ? 0.14 : 0;
+      const finalP95 = +pooledP95([
+        [c, 0.18],
+        [(1 - c) * smallShare, smallLat + routing],
+        [(1 - c) * (1 - smallShare), frontierLat + routing]
+      ]).toFixed(2);
 
       return {
         id: 'live', cnName: '你的实时方案', cost100k, quality, p95: finalP95, color: '#0F766E', isLive: true,
@@ -2787,7 +2812,7 @@ def test_exchange_policy_pass_hat_k(agent, judge_client):
 
       document.getElementById('hud-quality').textContent = live.quality.toFixed(1) + '%';
       const qDelta = live.quality - 94.5;
-      document.getElementById('hud-quality-delta').textContent = (qDelta >= 0 ? '+' : '') + qDelta.toFixed(1) + '%';
+      document.getElementById('hud-quality-delta').textContent = (qDelta >= 0 ? '+' : '') + qDelta.toFixed(1) + ' 个百分点';
       document.getElementById('hud-cost-100k').textContent = '$' + live.cost100k.toLocaleString();
 
       const badgeEl = document.getElementById('pareto-status-badge');

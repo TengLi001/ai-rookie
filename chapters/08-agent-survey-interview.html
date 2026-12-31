@@ -467,7 +467,7 @@
       </p>
 
       <h1 class="font-editorial text-3xl sm:text-[2.65rem] font-bold text-[#1C1917] leading-[1.22] tracking-tight">
-        从论文地图到真实考场：AI Agent 演进全景与系统设计实战
+        <span class="title-phrase">从论文地图到真实考场：</span><span class="title-phrase">AI Agent 演进全景与系统设计实战</span>
       </h1>
 
       <p class="mt-6 text-[17px] sm:text-[18px] text-[#3F3B36] leading-[1.9] max-w-[700px]">
@@ -1080,11 +1080,11 @@
 
             <details class="deep-dive">
               <summary>
-                <span>💻 非科班 30 秒看懂：生产级「安全护栏 + 人工审批」核心代码长什么样？</span>
+                <span>💻 非科班 30 秒看懂：「安全护栏 + 人工审批」的核心代码长什么样？</span>
               </summary>
               <div class="deep-dive-body space-y-4">
                 <p class="text-sm text-[#3F3B36] leading-relaxed">
-                  <strong>30 秒白话导读：</strong>很多人误以为「让 AI 不乱退款」靠的是在提示词里苦口婆心写规矩。真正上线时，我们是在大模型<strong>外面</strong>包一层极短的确定性代码闸门：小额查账直接放行，超过金额红线或涉及敏感写操作时，代码强制把请求拦住，发给人工点击确认后才真正执行。
+                  <strong>30 秒白话导读：</strong>很多人误以为「让 AI 不乱退款」靠的是在提示词里苦口婆心写规矩。真正上线时，我们是在大模型<strong>外面</strong>包一层极短的确定性代码闸门：查账先核对订单是谁的，退款再核对金额，超过公司规定的限额就得等主管签字。
                 </p>
                 <div class="code-block ch8-code-panel code-annotated">
                   <div class="code-header">
@@ -1093,34 +1093,59 @@
 <pre><code><span class="c-kw">import</span> json
 <span class="c-kw">from</span> openai <span class="c-kw">import</span> OpenAI
 
-<span class="c-cmt"># 通用 OpenAI 兼容客户端（换任意兼容厂商只需改 base_url 和 api_key）</span>
-client = <span class="c-fn">OpenAI</span>(base_url=<span class="c-str">"https://api.openai.com/v1"</span>)
+client = <span class="c-fn">OpenAI</span>()
 
-<span class="c-cmt"># 定义一个「工具执行安检口」：大模型想调任何动作，都必须先过这关</span>
-<span class="c-kw">def</span> <span class="c-fn">safe_execute_tool</span>(tool_name: str, args: dict, user_role: str) -> dict:
-    <span class="c-cmt"># 第 1 关：权限核对（确定性代码，绝不靠大模型自己判断有没有权限）</span>
-    <span class="c-kw">if</span> tool_name == <span class="c-str">"refund_money"</span> <span class="c-kw">and</span> user_role != <span class="c-str">"verified_customer"</span>:
-        <span class="c-kw">return</span> {<span class="c-str">"status"</span>: <span class="c-str">"blocked"</span>, <span class="c-str">"reason"</span>: <span class="c-str">"未完成实名校验，禁止退款"</span>}
+<span class="c-cmt"># user 由登录系统提供，orders 和 payments 是公司的订单和支付服务</span>
+<span class="c-kw">def</span> <span class="c-fn">safe_execute_tool</span>(name: str, args: dict, user) -&gt; dict:
+    blocked = {<span class="c-str">"status"</span>: <span class="c-str">"blocked"</span>}
+    <span class="c-kw">if</span> name <span class="c-kw">not</span> <span class="c-kw">in</span> (<span class="c-str">"query_order"</span>, <span class="c-str">"refund_money"</span>) <span class="c-kw">or</span> <span class="c-kw">not</span> <span class="c-fn">isinstance</span>(args, dict):
+        <span class="c-kw">return</span> blocked
 
-    <span class="c-cmt"># 第 2 关：大额高危动作触发「人工放行闸门 (HITL)」</span>
-    <span class="c-kw">if</span> tool_name == <span class="c-str">"refund_money"</span> <span class="c-kw">and</span> args.get(<span class="c-str">"amount"</span>, <span class="c-num">0</span>) > <span class="c-num">500</span>:
-        ticket_id = <span class="c-fn">create_human_approval_ticket</span>(tool_name, args)  <span class="c-cmt"># 挂起等待主管点确认</span>
-        <span class="c-kw">return</span> {<span class="c-str">"status"</span>: <span class="c-str">"pending_human"</span>, <span class="c-str">"ticket_id"</span>: ticket_id}
+    <span class="c-cmt"># 第 1 关：只查本人名下的订单。查账到这里就可以交卷了</span>
+    order_id = args.<span class="c-fn">get</span>(<span class="c-str">"order_id"</span>)
+    <span class="c-kw">if</span> <span class="c-kw">not</span> <span class="c-fn">isinstance</span>(order_id, str) <span class="c-kw">or</span> <span class="c-kw">not</span> orders.<span class="c-fn">belongs_to</span>(order_id, user.id):
+        <span class="c-kw">return</span> blocked
+    <span class="c-kw">if</span> name == <span class="c-str">"query_order"</span>:
+        <span class="c-kw">return</span> orders.<span class="c-fn">summary</span>(order_id, user.id)
 
-    <span class="c-cmt"># 第 3 关：只读或限额内安全动作，在沙箱内执行并记录完整 Trace 审计日志</span>
-    result = <span class="c-fn">run_in_sandbox</span>(tool_name, args)
-    <span class="c-fn">log_audit_trace</span>(tool=tool_name, args=args, result=result)
-    <span class="c-kw">return</span> {<span class="c-str">"status"</span>: <span class="c-str">"ok"</span>, <span class="c-str">"data"</span>: result}
+    <span class="c-cmt"># 第 2 关：退款金额按分算，跟本人已经确认的那张退款单逐项核对</span>
+    cents = args.<span class="c-fn">get</span>(<span class="c-str">"amount_cents"</span>)
+    <span class="c-kw">if</span> <span class="c-kw">not</span> user.verified <span class="c-kw">or</span> <span class="c-fn">type</span>(cents) <span class="c-kw">is</span> <span class="c-kw">not</span> int <span class="c-kw">or</span> cents &lt;= <span class="c-num">0</span>:
+        <span class="c-kw">return</span> blocked
+    refund = orders.<span class="c-fn">confirmed_refund</span>(order_id, user.id)
+    <span class="c-kw">if</span> <span class="c-kw">not</span> refund <span class="c-kw">or</span> cents != refund.amount_cents:
+        <span class="c-kw">return</span> blocked
 
-<span class="c-cmt"># 当 gpt-6-luna 返回 tool_calls 时，统一先过安检口再把结果喂回模型</span>
-<span class="c-kw">def</span> <span class="c-fn">dispatch_model_step</span>(messages: list, tools: list, user_role: str):
-    resp = client.chat.completions.<span class="c-fn">create</span>(model=<span class="c-str">"gpt-6-luna"</span>, messages=messages, tools=tools)
+    <span class="c-cmt"># 第 3 关：超过 500 元，主管得在这张单子上签过字</span>
+    <span class="c-kw">if</span> cents &gt; <span class="c-num">50_000</span> <span class="c-kw">and</span> <span class="c-kw">not</span> refund.approved:
+        ticket = <span class="c-fn">create_human_approval_ticket</span>(refund.id)
+        <span class="c-kw">return</span> {<span class="c-str">"status"</span>: <span class="c-str">"pending_human"</span>, <span class="c-str">"ticket_id"</span>: ticket}
+
+    <span class="c-cmt"># 把核对过的单号交给支付服务。断网重试也沿用原单号</span>
+    <span class="c-kw">return</span> payments.<span class="c-fn">refund_once</span>(refund.id, idempotency_key=refund.id)
+
+<span class="c-kw">def</span> <span class="c-fn">dispatch_model_step</span>(messages: list, tools: list, user):
+    resp = client.chat.completions.<span class="c-fn">create</span>(
+        model=<span class="c-str">"gpt-6-luna"</span>, messages=messages, tools=tools, parallel_tool_calls=<span class="c-kw">False</span>
+    )
     msg = resp.choices[<span class="c-num">0</span>].message
-    <span class="c-kw">if</span> msg.tool_calls:
-        call = msg.tool_calls[<span class="c-num">0</span>]
-        <span class="c-kw">return</span> <span class="c-fn">safe_execute_tool</span>(call.function.name, json.<span class="c-fn">loads</span>(call.function.arguments), user_role)
-    <span class="c-kw">return</span> {<span class="c-str">"status"</span>: <span class="c-str">"reply"</span>, <span class="c-str">"content"</span>: msg.content}</code></pre>
+    <span class="c-kw">if</span> <span class="c-kw">not</span> msg.tool_calls:
+        <span class="c-kw">return</span> {<span class="c-str">"status"</span>: <span class="c-str">"reply"</span>, <span class="c-str">"content"</span>: msg.content}
+    <span class="c-kw">if</span> <span class="c-fn">len</span>(msg.tool_calls) != <span class="c-num">1</span>:
+        <span class="c-kw">return</span> {<span class="c-str">"status"</span>: <span class="c-str">"blocked"</span>}
+    fn = msg.tool_calls[<span class="c-num">0</span>].function
+    <span class="c-kw">try</span>:
+        args = json.<span class="c-fn">loads</span>(fn.arguments)
+    <span class="c-kw">except</span> (ValueError, TypeError):
+        <span class="c-kw">return</span> {<span class="c-str">"status"</span>: <span class="c-str">"blocked"</span>}
+    <span class="c-kw">return</span> <span class="c-fn">safe_execute_tool</span>(fn.name, args, user)</code></pre>
                 </div>
+                <p class="text-sm text-[#3F3B36] leading-relaxed">
+                  第 5 章那笔退款恰好是 500 元。按这里<strong>超过 500 元</strong>才需要主管签字的规定，核对无误的 50,000 分可以直接交给支付服务，多 1 分就得等主管批。要是申请单上漏填了金额，连第二关都过不了。
+                </p>
+                <p class="text-sm text-[#3F3B36] leading-relaxed">
+                  代码里的 <code>orders</code> 和 <code>payments</code> 是公司自己的接口。同一张退款单的订单、收款人和金额一经确认就固定下来。改了金额要重新开单、重新审批。支付服务在打款前还会核对可退余额和审批记录，按第 5 章讲的办法拿退款单号去重，并记下这笔账。
+                </p>
               </div>
             </details>
           </div>
@@ -1918,7 +1943,7 @@ client = <span class="c-fn">OpenAI</span>(base_url=<span class="c-str">"https://
         <p class="text-xs font-mono-num uppercase tracking-[0.14em] text-[#0F766E] font-bold">Course Complete · ai-rookie</p>
         <h3 class="font-editorial text-2xl font-bold text-[#1C1917]">恭喜你，亲手拆完了 AI Agent 的整座黑盒</h3>
         <p class="text-[15.5px] text-[#3F3B36] max-w-2xl mx-auto leading-relaxed">
-          点击下方「标为已学」点亮全站最后一章；如果你还开着本地实验台，不妨点开右下角<strong>「实操实验台」</strong>让 AI 扮演资深面试官给你做一轮真实追问演练。祝你用这套扎实的理解与作品集，拿到心仪的 Offer！
+          点击下方「标为已学」点亮全站最后一章；如果你还开着本地实验台，不妨点开顶栏的<strong>「实操实验台」</strong>让 AI 扮演资深面试官给你做一轮真实追问演练。祝你用这套扎实的理解与作品集，拿到心仪的 Offer！
         </p>
       </div>
     </section>
@@ -3681,7 +3706,7 @@ client = <span class="c-fn">OpenAI</span>(base_url=<span class="c-str">"https://
             { id: 'w4-1', title: '实现「生成 → 质检打分 → 定向修改」两步闭环', desc: '对比单次直出与质检重写后的产出质量差异。' },
             { id: 'w4-2', title: '接入全链路耗时与费用追踪看板（Trace）', desc: '一眼看清每一步花了几毫秒、多少字、几分钱。' },
             { id: 'w4-3', title: '写一份简短的 pass@k vs pass^k 评测复盘报告', desc: '展现你对线上稳定性和 AI 阅卷校准的专业工程意识。' },
-            { id: 'w4-4', title: '用 STAR-M 量化结构改写简历 + 模拟 3 场白板面', desc: '结合右下角「实操实验台」的 AI 面试官反复演练追问。' }
+            { id: 'w4-4', title: '用 STAR-M 量化结构改写简历 + 模拟 3 场白板面', desc: '结合顶栏「实操实验台」的 AI 面试官反复演练追问。' }
           ]
         }
       ];

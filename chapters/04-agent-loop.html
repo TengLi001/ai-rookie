@@ -343,8 +343,8 @@
         第 04 章 · Phase III · 智能体实战
       </p>
 
-      <h1 class="font-serif-editorial text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1917] leading-[1.24] mb-6">
-        赋予大脑双手：Function Calling、ReAct 闭环与 MCP 协议
+      <h1 class="font-serif-editorial text-3xl sm:text-[2.65rem] font-bold tracking-tight text-[#1C1917] leading-[1.24] mb-6">
+        <span class="title-phrase">赋予大脑双手：Function Calling、</span><span class="title-phrase">ReAct 闭环与 MCP 协议</span>
       </h1>
 
       <p class="text-[17px] sm:text-[18px] text-[#3F3B36] leading-[1.88] mb-5 max-w-3xl">
@@ -828,7 +828,7 @@
       </div>
 
       <p class="figure-caption">
-        <strong>实验 4.2 说明：</strong>因为 LLM 是无状态的，每多跑一轮，传菜员就必须把前面全部历史和工具结果再发一遍（这就是第 01 章讲的滚雪球账单）。因此，能<strong>一轮并行查两个工具</strong>就绝不拆成两轮，能<strong>用报错提示一步改对</strong>就绝不盲猜。
+        <strong>实验 4.2 说明：</strong>在这份全量重寄的实现里，每多跑一轮，传菜员就把前面的历史和工具结果再发一遍（这就是第 01 章讲的滚雪球账单）。因此，能<strong>一轮并行查两个工具</strong>就绝不拆成两轮，能<strong>用报错提示一步改对</strong>就绝不盲猜。
       </p>
 
       <!-- Post-Lab 1 Takeaway & Transition -> Lab 2A (MCP) -->
@@ -1346,7 +1346,7 @@ flagged = []
         <div class="max-w-3xl pt-4 border-t border-[#E6E0D5]">
           <p class="text-[16px] text-[#3F3B36] leading-[1.85]">
             <strong class="text-[#1C1917]">全部拼图已经齐备，现在来拆看真正的源代码：</strong>
-            从最朴素的“传菜员循环”、ReAct 纠错与并行，到 MCP 标准化总线、Skills 案板减负，再到 2025–2026 的 CodeAct、Computer Use 与安全三道硬防线——接下来我们把这一切浓缩成<strong>非科班 30 秒也能读懂的 40 行通用 OpenAI SDK 核心循环</strong>与 5 条防呆工具法则，最后用 5 道高频面试题检验你的真正掌握度。
+            从最朴素的“传菜员循环”、ReAct 纠错与并行，到 MCP 标准化总线、Skills 案板减负，再到 2025–2026 的 CodeAct、Computer Use 与安全三道硬防线——接下来我们把这一切浓缩成<strong>非科班 30 秒也能读懂的 通用 OpenAI SDK 核心循环</strong>与 5 条防呆工具法则，最后用 5 道高频面试题检验你的真正掌握度。
           </p>
         </div>
       </div>
@@ -1364,10 +1364,10 @@ flagged = []
             07 · 读懂真实代码
           </p>
           <h2 class="font-serif-editorial text-2xl sm:text-4xl font-bold text-[#1C1917] mb-3">
-            非科班 30 秒也能读懂：40 行生产级 Agent 核心循环
+            非科班 30 秒也能读懂：Agent 工具调用的核心循环
           </h2>
           <p class="text-[16.5px] text-[#3F3B36] leading-[1.85]">
-            前面所有的可视化、所有的 AI Agent 框架，剥掉华丽外壳，核心骨架其实就下面这 40 行 Python。哪怕你从来没写过代码，先记住这 4 个词，就能逐行看懂整台发动机：
+            前面所有的可视化、所有的 AI Agent 框架，剥掉华丽外壳，核心骨架其实就下面这段 Python。哪怕你从来没写过代码，先记住这 4 个词，就能逐行看懂整台发动机：
           </p>
         </div>
 
@@ -1383,7 +1383,7 @@ flagged = []
           </div>
           <div class="rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] p-3.5">
             <div class="font-mono font-bold text-[#0F766E] mb-1">try / except</div>
-            <p class="text-[#3F3B36] text-[13.5px] leading-relaxed"><strong>防崩溃护垫</strong>：万一工具报错，别让程序死机，把报错抄给主厨让它自愈。</p>
+            <p class="text-[#3F3B36] text-[13.5px] leading-relaxed"><strong>防崩溃护垫</strong>：万一工具报错，别让程序死机，把能帮主厨改正申请单的线索递回去。</p>
           </div>
           <div class="rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] p-3.5">
             <div class="font-mono font-bold text-[#B45309] mb-1">messages.append(...)</div>
@@ -1396,16 +1396,16 @@ flagged = []
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-semibold text-[#1C1917]">agent_runtime.py</span>
               <span class="text-[#78716C]">·</span>
-              <span class="text-[#57534E]">通用 OpenAI SDK 生产最小闭环（带人工门禁 + 报错自愈 + 死循环刹车）</span>
+              <span class="text-[#57534E]">通用 OpenAI SDK 工具调用闭环（带人工门禁 + 报错自愈 + 死循环刹车）</span>
             </div>
           </div>
           <pre class="ed-code-pre p-4 sm:p-6 overflow-x-auto text-xs sm:text-[13px] leading-[1.78] font-mono"><code><span class="py-kw">import</span> json
 <span class="py-kw">from</span> openai <span class="py-kw">import</span> OpenAI
 
-<span class="py-cmt"># 默认连接 OpenAI；仅修改 base_url 即可无缝对接 DeepSeek / Qwen / 本地 vLLM 等兼容服务</span>
+<span class="py-cmt"># 使用兼容服务时，按厂商文档配置 base_url、密钥和支持工具调用的模型名</span>
 client = OpenAI()
 
-<span class="py-kw">def</span> <span class="py-fn">run_agent</span>(user_goal: str, TOOLS: list, registry: dict, max_steps: int = <span class="py-num">8</span>) -> str:
+<span class="py-kw">def</span> <span class="py-fn">run_agent</span>(user_goal: str, TOOLS: list, registry: dict, ask_human, max_steps: int = <span class="py-num">8</span>) -> str:
     <span class="py-cmt"># 1. 建一本“卷宗”，前两页写上系统角色与用户的原始需求</span>
     messages = [
         {<span class="py-str">"role"</span>: <span class="py-str">"system"</span>, <span class="py-str">"content"</span>: <span class="py-str">"你是资深排障工程师。善用工具取证，证据充分后再直接给结论。"</span>},
@@ -1429,28 +1429,36 @@ client = OpenAI()
         <span class="py-kw">if</span> choice.finish_reason == <span class="py-str">"stop"</span>:
             <span class="py-kw">return</span> choice.message.content <span class="py-kw">or</span> <span class="py-str">""</span>
 
-        <span class="py-cmt"># 4. 若盖章 "tool_calls"，逐条处理工具申请单（天然支持单轮并行多工具）</span>
+        <span class="py-cmt"># 4. 一轮可能有好几张申请单，这里逐张处理，每一张都要附上回执</span>
         <span class="py-kw">if</span> choice.finish_reason == <span class="py-str">"tool_calls"</span>:
             <span class="py-kw">for</span> call <span class="py-kw">in</span> choice.message.tool_calls:
-                args = json.loads(call.function.arguments)
+                <span class="py-cmt"># 菜单由程序按当前用户的权限准备。连单子都没填对，也得给主厨回话</span>
+                tool_fn, meta = registry.get(call.function.name, (None, {}))
+                <span class="py-kw">try</span>:
+                    args = json.loads(call.function.arguments)
+                <span class="py-kw">except</span> (ValueError, TypeError):
+                    args = <span class="py-num">None</span>
                 sig = <span class="py-str">f"</span>{call.function.name}<span class="py-str">:</span>{json.dumps(args, sort_keys=<span class="py-num">True</span>)}<span class="py-str">"</span>
 
-                <span class="py-kw">if</span> sig <span class="py-kw">in</span> seen_calls:  <span class="py-cmt"># 防死循环：禁止用相同参数反复查</span>
+                <span class="py-kw">if</span> tool_fn <span class="py-kw">is None or not</span> isinstance(args, dict):
+                    result = {<span class="py-str">"ok"</span>: <span class="py-num">False</span>, <span class="py-str">"error"</span>: <span class="py-str">"请按工具菜单填写名称和 JSON 参数。"</span>}
+                <span class="py-kw">elif not</span> meta[<span class="py-str">"validate"</span>](args):
+                    result = {<span class="py-str">"ok"</span>: <span class="py-num">False</span>, <span class="py-str">"error"</span>: <span class="py-str">"请核对参数类型、取值范围和允许访问的资源。"</span>}
+                <span class="py-kw">elif</span> sig <span class="py-kw">in</span> seen_calls:  <span class="py-cmt"># 防死循环：禁止用相同参数反复查</span>
                     result = {<span class="py-str">"ok"</span>: <span class="py-num">False</span>, <span class="py-str">"error"</span>: <span class="py-str">"你刚查过相同参数，请换一种排查思路。"</span>}
                 <span class="py-kw">else</span>:
                     seen_calls.add(sig)
-                    tool_fn, meta = registry[call.function.name]
 
                     <span class="py-cmt"># 5. 人工安全闸门（HITL）：高危写操作必须等人类点同意</span>
-                    <span class="py-kw">if</span> meta.get(<span class="py-str">"requires_approval"</span>) <span class="py-kw">and not</span> ask_human(call.function.name, args):
+                    <span class="py-kw">if</span> meta.get(<span class="py-str">"requires_approval"</span>, <span class="py-num">True</span>) <span class="py-kw">and not</span> ask_human(call.function.name, args):
                         result = {<span class="py-str">"ok"</span>: <span class="py-num">False</span>, <span class="py-str">"error"</span>: <span class="py-str">"人类拒绝了该高危操作，请勿重试。"</span>}
                     <span class="py-kw">else</span>:
-                        <span class="py-cmt"># 6. 沙盒执行 + 防崩溃护垫：出错绝不死机，把报错当线索传回去！</span>
+                        <span class="py-cmt"># 6. 由后厨负责执行和隔离。只把处理过的结果递回去，别把内部报错原样寄出去</span>
                         <span class="py-kw">try</span>:
                             raw = tool_fn(**args)
-                            result = {<span class="py-str">"ok"</span>: <span class="py-num">True</span>, <span class="py-str">"data"</span>: truncate(<span class="py-fn">str</span>(raw), max_chars=<span class="py-num">8000</span>)}
-                        <span class="py-kw">except</span> Exception <span class="py-kw">as</span> e:
-                            result = {<span class="py-str">"ok"</span>: <span class="py-num">False</span>, <span class="py-str">"error"</span>: <span class="py-str">f"</span>{type(e).__name__}<span class="py-str">: </span>{e}<span class="py-str">。请修正参数重试。"</span>}
+                            result = {<span class="py-str">"ok"</span>: <span class="py-num">True</span>, <span class="py-str">"data"</span>: <span class="py-fn">str</span>(raw)[:<span class="py-num">8000</span>]}
+                        <span class="py-kw">except</span> Exception:
+                            result = {<span class="py-str">"ok"</span>: <span class="py-num">False</span>, <span class="py-str">"error"</span>: <span class="py-str">"工具没返回有效结果，请换一种方式取证。"</span>}
 
                 <span class="py-cmt"># 7. 把执行结果贴上对应的 call.id，以 role="tool" 装订进卷宗末尾！</span>
                 messages.append({
@@ -1459,10 +1467,15 @@ client = OpenAI()
                     <span class="py-str">"content"</span>: json.dumps(result, ensure_ascii=<span class="py-num">False</span>),
                 })
 
-    <span class="py-cmt"># 8. 保险丝触发：跑满 8 轮还没收敛，强制刹车保护钱包</span>
+        <span class="py-kw">else</span>:
+            <span class="py-kw">raise</span> RuntimeError(<span class="py-str">"回复不完整，停止执行并核对结束原因"</span>)
+
+    <span class="py-cmt"># 8. 保险丝触发：默认跑满 8 轮还没收敛，强制刹车保护钱包</span>
     <span class="py-kw">raise</span> RuntimeError(<span class="py-str">f"触发最大步数熔断：已超过 </span>{max_steps}<span class="py-str"> 轮"</span>)</code></pre>
           <div class="code-plain-guide">
-            <strong class="text-[#1C1917]">跨厂商协议说明：</strong>上面展示的是行业通用的 <strong>OpenAI Chat Completions</strong> 协议（一份代码改个 <code class="font-mono">base_url</code> 即可通吃 OpenAI、DeepSeek、Qwen 与本地 vLLM，也与右下角实时实验台的 <code class="font-mono">gpt-6-luna</code> 完全一致）；Anthropic / Claude 底层跑的是完全相同的循环逻辑，只是把字段名分别写作 <code class="font-mono">tool_use</code>、<code class="font-mono">tool_result</code> 与 <code class="font-mono">end_turn</code>。
+            <p><strong class="text-[#1C1917]">把回执和申请单对上。</strong>同一轮里，主厨可以一口气开两张单。哪怕一张查到了日志，另一张因为参数填错被打回，传菜员也得递回两张回执，各自贴好原来的 <code>tool_call_id</code>。否则下一轮，主厨就没法把结果和申请单一一对上。</p>
+            <p class="mt-2">这里的 <code>registry</code> 是给当前用户备好的工具菜单，每项存着执行函数和一份说明。说明里的 <code>validate</code> 负责核对参数和访问范围，合格才返回 True。<code>ask_human</code> 由应用接到审批界面。隔离、超时和结果脱敏要在工具端落实，光靠 <code>try / except</code> 只能接住报错。</p>
+            <p class="mt-2"><strong class="text-[#1C1917]">跨厂商协议说明。</strong>上面和顶栏「实操实验台」使用 OpenAI Chat Completions 协议。换到 Claude 的原生接口，同样有申请单和回执，分别叫 <code>tool_use</code> 和 <code>tool_result</code>，消息的装订格式也要跟着换。</p>
           </div>
         </div>
       </div>
@@ -2511,9 +2524,8 @@ client = OpenAI()
         const dt = Math.min(0.05, (now - lastTs) / 1000);
         lastTs = now;
         renderArch(dt);
-        requestAnimationFrame(tick);
       }
-      requestAnimationFrame(tick);
+      window.AI_COURSE.animateWhenVisible(canvas, tick);
     }
 
     /* ===================================================================== */
@@ -3323,9 +3335,8 @@ client = OpenAI()
         const dt = Math.min(0.05, (now - lastTs) / 1000);
         lastTs = now;
         renderReactCanvas(dt);
-        requestAnimationFrame(tick);
       }
-      requestAnimationFrame(tick);
+      window.AI_COURSE.animateWhenVisible(canvas, tick);
     }
 
     /* ===================================================================== */
@@ -3666,7 +3677,6 @@ client = OpenAI()
           leftPulseDots.forEach(d => d.attr('opacity', 0));
           rightPulseDots.forEach(d => d.attr('opacity', 0));
         }
-        requestAnimationFrame(animateMcpPulses);
       }
 
       function setMode(nextMode) {
@@ -3695,7 +3705,7 @@ client = OpenAI()
 
       updateServerInspector('github');
       setMode('pre');
-      requestAnimationFrame(animateMcpPulses);
+      window.AI_COURSE.animateWhenVisible(svgEl, animateMcpPulses);
     }
 
     /* ===================================================================== */

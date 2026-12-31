@@ -450,7 +450,7 @@
       </p>
 
       <h1 class="ch1-serif text-3xl sm:text-5xl font-bold text-[#1C1917] leading-[1.22] tracking-tight mb-7">
-        掀开黑盒：从 Claude 对话框到无状态推理引擎
+        <span class="title-phrase">掀开黑盒：从 Claude 对话框</span><span class="title-phrase">到无状态推理引擎</span>
       </h1>
 
       <div class="space-y-4 text-[17px] leading-[1.85] text-[#3F3B36] mb-8">
@@ -458,7 +458,7 @@
           你每天在 Claude 里聊上几十轮，它连你半小时前顺口提过的预算数字都记得清清楚楚。用久了，大脑会很自然地产生一种感觉：云端好像一直守着一位记性极好、随时接着上一句往下聊的同事。
         </p>
         <p>
-          但事实上，<strong class="text-[#1C1917] font-semibold">大语言模型服务器根本没有记性</strong>。它回答完最后一个字的那一毫秒，就把你忘得一干二净。之所以它看起来「记得住」，全靠对话框背后一套极其精巧、但规则非常简单直接的工程机制。
+          但单看一次推理，<strong class="text-[#1C1917] font-semibold">模型只能读到这一轮摆在它面前的东西</strong>。半小时前的预算数字，还得有人替它翻出来。之所以它看起来「记得住」，全靠对话框背后一套极其精巧、但规则非常简单直接的工程机制。
         </p>
       </div>
 
@@ -479,7 +479,7 @@
         </h2>
         <ol class="space-y-2.5 text-[15px] leading-[1.75] text-[#44403C] list-decimal pl-5">
           <li>
-            既然服务器没有记性，为什么 Claude 还能连续聊几十轮？为什么聊得越久，账单会像滚雪球一样越来越贵？
+            既然模型只看得到这一轮递来的资料，为什么 Claude 还能连续聊几十轮？为什么聊得越久，账单会像滚雪球一样越来越贵？
           </li>
           <li>
             大模型究竟是怎么一个字、一个字「挑」出下一个词的？调大或调小「温度」，底层转盘会发生什么变化？
@@ -501,7 +501,7 @@
           打破对话框的幻觉：一次提问背后的 5 层真相
         </h2>
         <p class="text-[17px] leading-[1.85] text-[#3F3B36] mb-3">
-          既然云端服务器在每一轮结束后都会彻底清空现场，那它到底是怎么制造出「它一直记得我」的流畅错觉的？如果不搞清这件事，你以后自己搭 AI 应用时，往往会在上线第一个月就被莫名暴涨的账单、卡死十秒的白屏和时不时出错的格式折磨得焦头烂额。
+          既然每一轮推理都得看眼前这份资料，那它到底是怎么制造出「它一直记得我」的流畅错觉的？如果不搞清这件事，你以后自己搭 AI 应用时，往往会在上线第一个月就被莫名暴涨的账单、卡死十秒的白屏和时不时出错的格式折磨得焦头烂额。
         </p>
         <p class="text-[17px] leading-[1.85] text-[#3F3B36] mb-5">
           下面我们把一段你最熟悉的 3 轮 Claude 对话放上解剖台。慢慢向下滚动左侧的 5 步拆解（或者直接点击任意一张卡片），右侧的图解会按「从表象到底层」的顺序，一层层掀开网线背后的真实过程。
@@ -509,7 +509,7 @@
 
         <div class="analogy-box rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] border-l-4 border-l-[#B45309] px-5 py-4 text-[15px] leading-[1.8] text-[#44403C]">
           <strong class="text-[#92400E]">先记住一个生活类比：失忆的天才顾问。</strong>
-          把云端大模型想象成一位坐在玻璃房里的绝顶聪明、但只有「瞬时记忆」的顾问。每次你推门问新问题，门口的前台助理（网页或你的程序）都必须把你们从第一句话到现在<strong>所有的聊天记录装进一只牛皮纸文件夹</strong>，整叠重新递给他，让他从头快速读完，才能接着往下答。
+          把云端大模型想象成一位坐在玻璃房里的绝顶聪明、但只有「瞬时记忆」的顾问。每次你推门问新问题，门口的前台助理（网页或你的程序）都会把<strong>这次用得上的聊天记录装进一只牛皮纸文件夹</strong>，重新递给他。最省事的做法，就是从第一句话开始，整叠原样重寄。
         </div>
       </div>
 
@@ -530,7 +530,7 @@
               在互联网世界里，你的浏览器叫<span class="term" data-term="client_server" data-tip="客户端就是你手机/电脑上的网页或 App；服务器是远在机房里干活的电脑。它们隔着网线一问一答。">客户端</span>，远方机房里的 AI 叫服务器。两者之间通过一套叫 <span class="term" data-term="http" data-tip="电脑之间在互联网上传信的通用邮寄规矩：一封信发出去（请求），等对方回一封信（响应）。">HTTP</span> 的邮寄规矩沟通，而服务器对外开放的收件窗口就叫 <span class="term" data-term="api" data-tip="应用程序接口：就像餐厅的点菜单和传菜窗口，你按规定格式写好单子递进去，后厨就会把结果端出来。">API</span>。
             </p>
             <p class="text-[15.5px] leading-[1.85] text-[#3F3B36]">
-              关键在于：这个收件窗口是彻底<span class="term" data-term="stateless" data-tip="无状态：服务器处理完这一次请求就彻底清空现场，不替你保存上一轮的任何记忆。">无状态（Stateless）</span>的。之所以第 3 轮 Claude 还记得前两轮的内容，是因为浏览器偷偷把前两轮的一问一答全部打包，连同你新写的 14 个字一起重新寄了过去。
+              图里演示的是一个<span class="term" data-term="stateless" data-tip="无状态调用中，每一次请求都要自带本次推理需要的上下文。应用仍然可以另存聊天记录。">无状态（Stateless）</span>的收件窗口。第 3 轮还能接着改表格，是因为程序把前两轮的一问一答，连同你刚写的这句话一起寄了过去。<strong>聊天记录可以存在服务器上。</strong>如果接口支持传一个会话编号，就由服务端的“前台助理”替你调出旧记录，装好文件夹再递给模型。
             </p>
           </article>
 
@@ -563,13 +563,13 @@
               为什么聊 20 轮，费用不是 20 倍而是滚雪球？
             </h3>
             <p class="text-[15.5px] leading-[1.85] text-[#3F3B36] mb-3">
-              既然每一轮都要重寄整叠旧聊天记录，我们就拿小学算数算一笔账。假设岗位说明书占 <strong>200 字</strong>，每聊一轮（一问一答）会新增 <strong>200 字</strong>：
+              沿用刚才整叠重寄的做法，我们拿小学算术算一笔账。假设岗位说明书占 <strong>200 字</strong>，每次新问 50 字，答复 150 字，合在一起，下一轮文件夹里的旧记录就多了 <strong>200 字</strong>。这里只算寄进去的字数。
             </p>
             <ul class="space-y-1.5 text-[15px] leading-[1.75] text-[#44403C] ch1-nums bg-[#FAF8F4] border border-[#E6E0D5] rounded-lg px-4 py-3 mb-3">
               <li>· 第 1 轮发送：200（规则）+ 50（新问）= <strong>250</strong></li>
               <li>· 第 2 轮发送：200 + 200（第 1 轮旧账）+ 50 = <strong>450</strong></li>
               <li>· 第 3 轮发送：200 + 400（前 2 轮旧账）+ 50 = <strong>650</strong></li>
-              <li>· 第 10 轮这一句发出去：单次就要重寄 <strong>2,050</strong>！十轮累计已经付了 <strong>11,500</strong> 的账单！</li>
+              <li>· 第 10 轮发送：200 + 1,800（前 9 轮旧账）+ 50 = <strong>2,050</strong>。十轮累计，光寄进去的就有 <strong>11,500 字</strong>！</li>
             </ul>
             <p class="text-[15.5px] leading-[1.85] text-[#3F3B36] mb-3">
               在右侧把「对话轮次」滑块从 1 拉到 20：你会亲眼看到柱子堆成一个越来越宽的<strong>三角形</strong>。聊天轮数翻一倍，三角形面积会暴涨到接近四倍——工程师把这种滚雪球效应叫做 <span class="term" data-term="big_o" data-tip="工程师用来描述增长速度的记号。O(N) 表示翻倍则成本翻倍；O(N²) 表示轮数翻一倍，总成本会暴涨到约四倍。">平方级增长 $O(N^2)$</span>。
@@ -577,9 +577,9 @@
             <details class="deep-dive mt-3">
               <summary>进阶深潜：展开看等差数列精确求和公式</summary>
               <div class="pt-3 text-sm leading-relaxed text-[#44403C]">
-                若固定 System Prompt 占 $S$，每轮净增 $\Delta$，进行 $N$ 轮对话的总输入计费为：
-                $$\text{Total}(N) = \sum_{k=1}^{N}\bigl(S + (k-1)\Delta\bigr) = NS + \frac{N(N-1)}{2}\Delta$$
-                当 $N$ 变大时，$\frac{1}{2}N^2\Delta$ 主导了绝大部分费用——这也是生产级 Agent 必须引入「摘要压缩」与「Prompt Caching」的数学根源。
+                把岗位说明书的长度记作 $S$，每次新问记作 $Q$，一问一答给下一轮添的旧记录记作 $\Delta$。第 $k$ 轮发出去的文件夹里，恰好就是图上那三摞纸。
+                $$\text{Total}(N) = \sum_{k=1}^{N}\bigl(S + (k-1)\Delta + Q\bigr) = N(S+Q) + \frac{N(N-1)}{2}\Delta$$
+                代回图里的数字，10 轮共寄了 $10\times(200+50)+45\times200=11{,}500$ 字。头一轮的问答被重寄了 9 遍，第二轮重寄了 8 遍，直到第九轮只重寄 1 遍，加起来正好 45 遍。聊到 20 轮，累计就到了 43,000 字。
               </div>
             </details>
           </article>
@@ -710,7 +710,7 @@
                     </div>
 
                     <div class="rounded-lg bg-[#F3EFE7] px-3 py-2 text-[11.5px] text-[#57534E] leading-relaxed">
-                      <strong class="text-[#1C1917]">结论：</strong>回答完本轮后，服务器立刻清空记忆。下一轮必须整叠重寄。
+                      <strong class="text-[#1C1917]">结论：</strong>图里用的是全量重寄。每一轮，程序都把旧记录和新话一起交给模型。
                     </div>
                   </div>
                 </div>
@@ -799,7 +799,7 @@
                 <!-- Clean White Paper HiDPI Canvas -->
                 <div class="flex-1 flex flex-col min-h-[210px]">
                   <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534E] mb-1.5">
-                    <span>每一根柱子 = 当轮发给服务器的总字数（阴影面积 = 累计账单）</span>
+                    <span>每一根柱子 = 当轮发给服务器的总字数</span>
                     <span class="flex items-center gap-3">
                       <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#6D28D9] inline-block"></i>固定规则</span>
                       <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#CBD5E1] inline-block"></i>重传旧记录</span>
@@ -814,15 +814,15 @@
                 <!-- 3 Quiet Tabular Readouts -->
                 <div class="grid grid-cols-3 gap-2.5">
                   <div class="rounded-lg bg-[#FAF8F4] border border-[#E6E0D5] px-3 py-2">
-                    <div class="text-[11px] text-[#78716C]">本轮单次重寄</div>
-                    <div id="v2-stat-turn" class="text-base font-bold ch1-mono text-[#1C1917]">1,250 Token</div>
+                    <div class="text-[11px] text-[#78716C]">本轮寄出字数</div>
+                    <div id="v2-stat-turn" class="text-base font-bold ch1-mono text-[#1C1917]">1,250 字</div>
                   </div>
                   <div class="rounded-lg bg-[#FAF8F4] border border-[#E6E0D5] px-3 py-2">
-                    <div class="text-[11px] text-[#78716C]">前 N 轮累计账单</div>
-                    <div id="v2-stat-cum" class="text-base font-bold ch1-mono text-[#B45309]">4,500 Token</div>
+                    <div class="text-[11px] text-[#78716C]">前 N 轮累计输入</div>
+                    <div id="v2-stat-cum" class="text-base font-bold ch1-mono text-[#B45309]">4,500 字</div>
                   </div>
                   <div class="rounded-lg bg-[#FAF8F4] border border-[#E6E0D5] px-3 py-2">
-                    <div class="text-[11px] text-[#78716C]">旧记录重复占比</div>
+                    <div class="text-[11px] text-[#78716C]">本轮重寄占比</div>
                     <div id="v2-stat-ratio" class="text-base font-bold ch1-mono text-[#C2410C]">96.0%</div>
                   </div>
                 </div>
@@ -1025,7 +1025,7 @@
             <!-- Quiet Figure Caption Footer -->
             <div class="px-4 py-2.5 bg-[#FAF8F4] border-t border-[#E6E0D5] ch1-figure-cap shrink-0">
               <strong id="stage-cap-prefix">图 1.1a · </strong>
-              <span id="stage-cap-text">界面上看起来像连续记忆，但服务端其实在每次回答完后立即「失忆」，靠客户端全量重寄聊天记录。</span>
+              <span id="stage-cap-text">界面上看起来像连续记忆。拆开第 3 轮的文件夹，前两轮的问答也在里面。</span>
             </div>
           </div>
         </div>
@@ -1034,7 +1034,7 @@
       <!-- Post-Section 1 Causal Takeaway & Transition to Lab 1 -->
       <div class="max-w-3xl mt-14 rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] px-6 py-5 text-[15.5px] leading-[1.85] text-[#3F3B36]">
         <strong class="text-[#1C1917]">小结与转折：</strong>
-        刚才的 5 层解剖解开了第一个黑盒——所谓「连续对话」，不过是客户端每轮把全部历史打包成 JSON 快递单、切成 Token 积木送进无状态服务器，再顺着流式管道把回复一个词一个词接回来。这时你心里一定会冒出第二个问题：<strong>既然模型每次都只能往外吐 1 块 Token 积木，它肚子里到底是怎么决定下一个词吐「这个」而不是「那个」的？为什么同样一句话问两遍，回答措辞还会变？</strong>
+        刚才的 5 层解剖解开了第一个黑盒——所谓「连续对话」，不过是客户端每轮把用得上的历史打包成 JSON 快递单、切成 Token 积木送进无状态服务器，再顺着流式管道把回复一个词一个词接回来。这时你心里一定会冒出第二个问题：<strong>既然模型每次都只能往外吐 1 块 Token 积木，它肚子里到底是怎么决定下一个词吐「这个」而不是「那个」的？为什么同样一句话问两遍，回答措辞还会变？</strong>
       </div>
     </section>
 
@@ -1781,7 +1781,7 @@ TICKET_SCHEMA = {
     ttft_ms, finish_reason, usage = <span class="syn-kw">None</span>, <span class="syn-kw">None</span>, <span class="syn-kw">None</span>
     chunks = []                            <span class="syn-cm"># 准备一个小篮子，按顺序接住流式吐出来的每个碎片</span>
 
-    <span class="syn-cm"># 牢记服务器无状态：必须把「岗位说明书」+「所有旧记录 history」+「本轮新话」整叠寄出</span>
+    <span class="syn-cm"># 这里演示全量重寄：把「岗位说明书」+「所有旧记录 history」+「本轮新话」整叠寄出</span>
     messages = [
         {<span class="syn-str">"role"</span>: <span class="syn-str">"system"</span>, <span class="syn-str">"content"</span>: STATIC_SYSTEM_PROMPT},
         *history,
@@ -1789,7 +1789,7 @@ TICKET_SCHEMA = {
     ]
 
     stream = client.chat.completions.<span class="syn-fn">create</span>(
-        model=<span class="syn-str">"gpt-6-luna"</span>,                <span class="syn-cm"># 与本课右下角「实操实验台」一致的轻量模型</span>
+        model=<span class="syn-str">"gpt-6-luna"</span>,                <span class="syn-cm"># 与本课顶栏「实操实验台」一致的轻量模型</span>
         max_completion_tokens=<span class="syn-num">512</span>,         <span class="syn-cm"># 给回复长度留足余量，防止半路截断</span>
         temperature=<span class="syn-num">0.0</span>,                   <span class="syn-cm"># 分类任务追求稳定，把温度旋钮拧到最低</span>
         messages=messages,
@@ -1944,13 +1944,13 @@ PROVIDERS = [
         <div class="interview-card">
           <button type="button" class="interview-trigger">
             <span class="interview-badge">高频 · 协议与成本</span>
-            <span class="interview-q">1. 为什么说 LLM API 是无状态的？多轮对话为什么会导致 $O(N^2)$ 成本膨胀，生产上怎么治理？</span>
+            <span class="interview-q">1. 调用无状态的 LLM 接口时，多轮对话为什么会导致 $O(N^2)$ 成本膨胀，生产上怎么治理？</span>
             <span class="interview-chevron">▾</span>
           </button>
           <div class="interview-body">
             <div class="space-y-3 text-[15px] leading-[1.8]">
               <p class="rounded-lg bg-[#F3EFE7] px-4 py-2.5 text-[#1C1917]">
-                <strong>一句话人话本质：</strong>服务器像失忆顾问，每轮聊完就清空现场；客户端被迫每轮重寄整叠聊天记录，导致总字数像三角形一样滚雪球。
+                <strong>一句话人话本质：</strong>每轮都把文件夹整叠重寄，前面的每一份问答就要反复付输入费，总字数像三角形一样滚雪球。
               </p>
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">考察意图与常见误区</h4>
@@ -1959,7 +1959,7 @@ PROVIDERS = [
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F766E] mb-1">高分工程回答</h4>
                 <p>
-                  <strong>① 成本算账：</strong>设系统提示占 $S$，每轮净增 $\Delta$，第 $N$ 轮累计输入计费为 $\sum_{k=1}^N (S+(k-1)\Delta) = NS + \frac{N(N-1)}{2}\Delta$，呈 $O(N^2)$ 增长。<br>
+                  <strong>① 成本算账：</strong>设系统提示占 $S$，每轮新问占 $Q$，一问一答净增 $\Delta$。全量重寄且不截断时，前 $N$ 轮累计输入量为 $N(S+Q) + \frac{N(N-1)}{2}\Delta$，呈 $O(N^2)$ 增长。<br>
                   <strong>② 四层治理手段：</strong>第一，开启 <strong>Prefix Prompt Caching</strong>（把静态规则与稳定历史前缀打断点，命中读取直降 90%）；第二，<strong>滑动窗口 + 滚动摘要</strong>（保留最近几轮原文，早期压缩为简明纪要）；第三，<strong>工具大结果外置</strong>（几万字查库结果落对象存储，消息里只留摘要与引用 ID）；第四，按任务难度做<strong>大小模型路由</strong>。
                 </p>
               </div>
@@ -2113,7 +2113,7 @@ PROVIDERS = [
             </button>
           </div>
           <div class="quiz-feedback">
-            <strong>解析：</strong>大模型 API 完全无状态！第 10 轮必须把岗位说明书（2,000）+ 前 9 轮所有一问一答（9 × 500 = 4,500）+ 本轮新话（约 15）全部打包重寄，单次高达 ~6,515 Token，且总计费随轮数呈 <span class="ch1-mono">O(N<sup>2</sup>)</span> 滚雪球增长。
+            <strong>解析：</strong>题里用的是全量重寄。第 10 轮要把岗位说明书（2,000）+ 前 9 轮所有一问一答（9 × 500 = 4,500）+ 本轮新话（约 15）全部打包重寄，单次高达 ~6,515 Token，且总计费随轮数呈 <span class="ch1-mono">O(N<sup>2</sup>)</span> 滚雪球增长。
           </div>
         </div>
 
@@ -2208,7 +2208,7 @@ PROVIDERS = [
       <div class="mt-14 rounded-xl bg-[#F3EFE7] border border-[#E6E0D5] border-l-4 border-l-[#1D4ED8] px-6 py-5 text-[15.5px] leading-[1.85] text-[#3F3B36]">
         <div class="text-xs font-bold ch1-mono text-[#1D4ED8] mb-1.5">本章收束 · 为什么马上需要第 02 章？</div>
         <p>
-          这一章我们彻底掀开了大模型单次推理的黑盒：因为服务器没有记性，我们每轮都必须把岗位说明书、参考资料和旧聊天记录装进文件夹重寄过去。可很快一个更隐蔽的新问题会找上门——<strong>当文件夹越塞越厚、混进各种杂乱日志时，哪怕还没超出字数上限，模型也会突然「顾头不顾尾」，把你最开头定下的硬规矩忘得一干二净。</strong>下一章《上下文工程》，我们就来亲手测出大模型的「中间注意力盲区」，学会如何像整理物理书桌一样管理它的记忆。
+          这一章我们彻底掀开了大模型单次推理的黑盒：用最朴素的全量方案时，我们每轮都把岗位说明书、参考资料和旧聊天记录装进文件夹重寄过去。可很快一个更隐蔽的新问题会找上门——<strong>当文件夹越塞越厚、混进各种杂乱日志时，哪怕还没超出字数上限，模型也会突然「顾头不顾尾」，把你最开头定下的硬规矩忘得一干二净。</strong>下一章《上下文工程》，我们就来亲手测出大模型的「中间注意力盲区」，学会如何像整理物理书桌一样管理它的记忆。
         </p>
       </div>
     </section>
@@ -2266,7 +2266,7 @@ PROVIDERS = [
       {
         num: '图 1.1a',
         title: '界面幻觉 vs 整叠文件夹重寄',
-        cap: '界面上看起来像连续记忆，但服务端其实在每次回答完后立即「失忆」，靠客户端全量重寄聊天记录。',
+        cap: '界面上看起来像连续记忆。拆开第 3 轮的文件夹，前两轮的问答也在里面。',
       },
       {
         num: '图 1.1b',
@@ -2361,9 +2361,9 @@ PROVIDERS = [
         }
       } else {
         histBubbles.forEach((b) => { b.style.boxShadow = '0 0 0 2px rgba(29, 78, 216, 0.25)'; });
-        if (titleEl) titleEl.textContent = '真实情况：整叠 6 层文件全部重寄！';
+        if (titleEl) titleEl.textContent = '真实情况：重寄 5 份旧资料，再加 1 句新话！';
         if (descEl) {
-          descEl.innerHTML = '服务器已经失忆了。浏览器被迫把 <strong>岗位说明书 + 第 1 轮 + 第 2 轮 + 第 3 轮新话</strong> 整叠重新打包寄过去！';
+          descEl.innerHTML = '这次程序把 <strong>岗位说明书 + 第 1 轮 + 第 2 轮 + 第 3 轮新话</strong> 整叠重新打包寄过去！';
         }
         if (stackEl) {
           stackEl.innerHTML = `
@@ -2410,7 +2410,7 @@ PROVIDERS = [
       },
       history: {
         title: 'messages (前半段) · 被迫重寄的旧聊天记录',
-        body: '方括号 <code>[ ]</code> 代表按时间顺序排好的一摞纸条。因为服务器已经失忆，你的程序必须把前面所有的 user（你）和 assistant（AI）记录一条不漏地装回来。',
+        body: '方括号 <code>[ ]</code> 代表按时间顺序排好的一摞纸条。在这份全量重寄的例子里，程序把前面所有的 user（你）和 assistant（AI）记录一条不漏地装回来。',
         tip: '<strong>工程真相：</strong>只要你手动改掉这里面某一条历史记录，模型就会立刻以为「我们刚才确实是这么聊的」。',
       },
       latest: {
@@ -2456,13 +2456,14 @@ PROVIDERS = [
       for (let k = 1; k <= currentSimTurn; k++) {
         cum += BASE_SYS + (k - 1) * TURN_DELTA + FRESH_NEW;
       }
-      const repeatPct = ((thisTurn - FRESH_NEW) / thisTurn) * 100;
+      // 第一次连岗位说明书也是新寄的，从第二轮起才算重寄。
+      const repeatPct = currentSimTurn === 1 ? 0 : ((thisTurn - FRESH_NEW) / thisTurn) * 100;
 
       const sTurn = document.getElementById('v2-stat-turn');
       const sCum = document.getElementById('v2-stat-cum');
       const sRatio = document.getElementById('v2-stat-ratio');
-      if (sTurn) sTurn.textContent = `${thisTurn.toLocaleString()} Token`;
-      if (sCum) sCum.textContent = `${cum.toLocaleString()} Token`;
+      if (sTurn) sTurn.textContent = `${thisTurn.toLocaleString()} 字`;
+      if (sCum) sCum.textContent = `${cum.toLocaleString()} 字`;
       if (sRatio) sRatio.textContent = `${repeatPct.toFixed(1)}%`;
 
       drawQuadraticChart(currentSimTurn);
@@ -2569,7 +2570,7 @@ PROVIDERS = [
       ctx.fillStyle = '#1D4ED8';
       ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(`阴影面积 = 前 ${highlightTurn} 轮累计付费总额`, pad.left + 8, pad.top + 10);
+      ctx.fillText(`阴影面积 = 前 ${highlightTurn} 轮累计输入字数`, pad.left + 8, pad.top + 10);
     }
 
     const v2Slider = document.getElementById('v2-turn-slider');
@@ -3489,7 +3490,6 @@ PROVIDERS = [
     }
 
     function drawKVPhysicsFrame(ts) {
-      requestAnimationFrame(drawKVPhysicsFrame);
       const canvas = document.getElementById('canvas-kv-physics');
       const setup = resizeHiDPICanvas(canvas);
       if (!setup || !kvSim.metrics) return;
@@ -4120,7 +4120,7 @@ PROVIDERS = [
 
       initLab2Tweakpane();
       computeKVMetrics();
-      requestAnimationFrame(drawKVPhysicsFrame);
+      window.AI_COURSE.animateWhenVisible(document.getElementById('canvas-kv-physics'), drawKVPhysicsFrame);
 
       // Initialize V3 Mini-Lab 1.4 (Speculative Decoding) at Round 2 so it renders rich on load
       resetSpeculative(true);
