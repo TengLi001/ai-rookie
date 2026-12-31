@@ -179,4 +179,52 @@
     fields.answer.classList.toggle('v-canceled', choice === 'changed');
     show({ message, answer, active: choice === 'now' ? '没有' : 'R44', note });
   });
+
+  experiment('test-versions', ({ figure, fields, show }) => {
+    const tests = [fields.share.checked, fields.replace.checked, fields.race.checked];
+    // Outcomes of the schedules described in the caption, not probabilities.
+    // The local-only version survives a server replacement in the same browser.
+    const cases = [
+      [false, true, false],
+      [true, false, false],
+      [true, true, false],
+      [true, true, true]
+    ];
+    let total = 0;
+    const matrix = figure.querySelector('.v-matrix');
+    if (!matrix?.tBodies.length) return;
+    Array.from(matrix.tBodies[0].rows).forEach((row, n) => {
+      const answers = cases[n].map((pass, i) => tests[i] ? pass : null);
+      const pass = !answers.includes(false);
+      if (pass) total++;
+      answers.concat(pass).forEach((answer, i) => {
+        const cell = row.cells[i + 1];
+        cell.textContent = answer === null ? '—' : answer ? '是' : '否';
+        cell.classList.toggle('v-no', answer === false);
+        cell.classList.toggle('v-omit', answer === null);
+      });
+    });
+    const note = tests[2]
+      ? '按图中的次序争一席，只有先取得写入机会再数人的一版通过。这一项还没检查越权取消和迟到的重发。'
+      : tests[0] && tests[1] ? '两种写到持久盘上的版本都通过了。要分出它们，还得请两个人来争最后一席。'
+      : tests[1] ? '换实例只淘汰了服务内存那一版。自己手机里的名字跟着原浏览器走，换掉服务也不会消失。'
+      : tests[0] ? '能互相看见，淘汰了最早那一版。服务重启和争一席都还没试。'
+      : '只验自己在原浏览器上刷新，四版全部通过。最早只存本机的版本也在其中。';
+    show({ passed: '加试后剩 ' + total + ' 版', note });
+  });
+
+  experiment('reply-order', ({ fields, show }) => {
+    const time = Number(fields.delay.value);
+    const discarded = fields.guard.checked && time > 110;
+    const stale = time > 320 && !discarded;
+    fields.bar.style.width = (time / 8) + '%';
+    fields.bar.classList.toggle('v-discard', discarded);
+    fields.last.classList.toggle('v-canceled', stale);
+    const note = stale
+      ? '第 320 毫秒，N33 画出五人。第 ' + time + ' 毫秒，N31 把旧的四人名单又画在了上面。库里仍然有五人。'
+      : discarded ? '第 110 毫秒开始报名，N31 随即作废。即使四人名单后来才到，也不能再改屏幕。最后显示五人。'
+      : time < 110 ? 'N31 在报名开始前就到了，四人名单没有过时。报名成功后的 N33 又画出五人。'
+      : 'N31 虽然迟到，仍赶在 N33 前面画了四人。这一次屏幕最后是五人，换一种到达顺序还可能出错。';
+    show({ first: time + ' ms', delayLabel: time + ' 毫秒', last: '屏幕上 ' + (stale ? 4 : 5) + ' 人', note });
+  });
 })();

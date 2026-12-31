@@ -128,6 +128,8 @@ function signUp() {
       <figcaption>图 2.1　文件改名后，网页里的引用还留在原地。下面是以初版为准、改动尚未暂存时 Git 看到的差别。</figcaption>
     </figure>
 
+    <aside>有的 AI 导出的压缩包里还有 <code>package.json</code>、<code>package-lock.json</code>、<code>src</code> 和 <code>dist</code>。前两份文件里可以查项目借用了哪些软件、约好哪些命令、锁定了哪些版本。安装时也可能自动执行脚本，先请 AI 核对项目和依赖在安装时会做些什么，再指给你看哪份是源文件，哪份是加工好的成品。要是每次都从 src 生成 dist，改在 dist 里的那几行，下回重新生成就会被盖掉。</aside>
+
     <h3 id="keep-the-first-copy">给这一版留个记号</h3>
     <p>接下来请 AI 用 <span data-term="Git">Git</span> 把能跑的初版记下来。已经有版本记录，就核对当前的提交编号。还没有，就让它初始化仓库，只选这三个文件做第一次提交，写一句「两部手机各存自己的名单」。以后拿这个编号，就能找回这三个文件当时的样子。</p>
     <p>每次改完，跟 AI 一起看 <code>git status --short</code>。图里的 <code>D</code> 表示原来那个文件没了，<code>??</code> 表示多了个 Git 还没跟踪的文件。再看 <code>git diff</code>，它会列出已跟踪文件里还没选进下一次提交的改动。新添的文件要另看，已经选进去的部分用 <code>git diff --staged</code> 看。光看一份空白的 diff，很容易以为它什么也没动。</p>
@@ -191,7 +193,7 @@ GET   /api/s/1            →  200  你、阿宁</code></pre>
   const game = await reply.json()
   return game.names
 }</code></pre>
-    <p><code>fetch</code> 按地址发出请求。前面的 <code>await</code> 请这段函数先等一等，等回信到了再往下做。<code>if</code> 是个条件，感叹号把意思反过来。回信的状态不在成功那一类，就在这里报错。顺利的话，才把回信里的文字读成程序能逐项取用的数据，拿出其中的名字。</p>
+    <p><code>fetch</code> 按地址发出请求。前面的 <code>await</code> 请这段函数先等一等，收到回信的状态码和开头那部分说明，就可以往下做了。<code>if</code> 是个条件，感叹号把意思反过来。回信的状态不在成功那一类，就在这里报错。顺利的话，再用一次 <code>await</code>，等回复的正文读完，把它变成程序能逐项取用的数据，拿出其中的名字。</p>
     <p>现在读名单要等回信，调用它的地方也得跟着等，原来直接拿到名字的那行要变成 <code>const names = await loadNames()</code>，放在能用 await 的函数里。再看提交的那一头，旧版把整张表存回去，新版只送出刚报的这一个人。否则两张先前打开的旧名单一前一后送到服务上，照样会互相覆盖。</p>
     <p>那行检查值得留着。刚才把文件改错名字，服务还认真回了一句 404。对 fetch 来说，这也算收到了回信。要是把取不到名单一律画成「还差 8 人」，本来只是暂时没看见，就变成了八个空位。宁可留着上次读到的名单，写清这次没能更新。</p>
     <p class="source">MDN 在<a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">使用 Fetch</a>里解释了收到错误状态和请求本身失败的差别。</p>
@@ -406,6 +408,105 @@ WHERE active = 1</code></pre>
     <p class="source">Amazon Builders’ Library 的<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">安全重试设计</a>也讨论了迟到的消息、同号不同内容和结果保留多久。</p>
     <p>到这里，你们试过的几种意外，光靠两个人拿手机轮流点，已经不容易再凑齐一遍了。下一次 AI 改动报名页，最好还能把它们原样请回来。</p>
   </section>
+
+  <section class="chapter" id="ch08" data-title="验收和发布">
+    <h2>这一次，可以把链接发出去了</h2>
+    <p>你问 AI 改完没有，它把几项测试结果列给你看。打开页面，通过。填名字，通过。刷新后名字还在，也通过。</p>
+    <p>这三项读起来都很眼熟。把最早那个只能在自己手机上用的版本找出来，它也能一项不落地通过。好在第二章把这版留在了 Git 里。你请 AI 另开一个目录把它取出来，用两个互相独立的浏览器，给旧版和现在这版各做一次同样的检查。</p>
+    <blockquote>甲先报，乙再打开，记下乙看到了谁。乙也报完，甲刷新，记下甲看到了谁。把跑的是哪一版、每一步实际看到了什么都留下来。</blockquote>
+    <p>旧版里，乙第一次打开就看不到甲。新版里，两个人先后看到了对方。这样的结果，才让你知道一旦有人把之前那个毛病改回来，这项检查真的会出声。</p>
+
+    <figure class="lab" id="test-versions">
+      <div class="lab-stage">
+        <div class="v-intent">四版都能通过「自己刷新」<b data-v-out="passed">加试后剩 2 版</b></div>
+        <table class="v-matrix">
+          <thead>
+            <tr>
+              <th scope="col">名单的存法</th>
+              <th scope="col"><label><input type="checkbox" data-v-out="share" checked>看彼此</label></th>
+              <th scope="col"><label><input type="checkbox" data-v-out="replace" checked>换实例</label></th>
+              <th scope="col"><label><input type="checkbox" data-v-out="race">争一席</label></th>
+              <th scope="col">通过</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">各人浏览器</th><td class="v-no">否</td><td>是</td><td>—</td><td class="v-no">否</td></tr>
+            <tr><th scope="row">服务内存<span>分开查写</span></th><td>是</td><td class="v-no">否</td><td>—</td><td class="v-no">否</td></tr>
+            <tr><th scope="row">持久盘<span>分开查写</span></th><td>是</td><td>是</td><td>—</td><td>是</td></tr>
+            <tr><th scope="row">持久盘<span>排队查写</span></th><td>是</td><td>是</td><td>—</td><td>是</td></tr>
+          </tbody>
+        </table>
+        <div class="v-note" data-v-out="note" aria-live="polite">两种写到持久盘上的版本都通过了。要分出它们，还得请两个人来争最后一席。</div>
+      </div>
+      <figcaption>图 8.1　每一行是一版，短横线表示这次不考。换实例后，仍用原浏览器看自己的名字。争一席时预先让两边都看见七人，检查是否恰好一人报成。</figcaption>
+    </figure>
+
+    <h3 id="make-the-bug-repeat">把上次出错的顺序也留下</h3>
+    <p>有的测试一句「同时点」还不够。甲先查完、写完，乙的请求才轮到处理，连那版会超员的程序也能交出一张八人名单。可以请 AI 在测试里把第六章的次序安排好。让甲数完先停，给乙办理的机会，记下它是也数到了七，还是卡在取得写入机会之前。然后放甲走完，再看乙的回信和库里最后的记录。</p>
+    <p>再试一次「报名成功，回信丢了」。特意等服务提交完，再让测试拦下回信。直接把手机断网，可能连请求都没送出去。重发、取消、重新报名、旧取消迟到，都要核对最后留下的报名号。还有两位同名球友，用错账号的那次应当一条也改不动。</p>
+    <p>请 AI 把这些检查写成能重复运行的<span data-term="自动化测试">自动化测试</span>，和代码一起交进 Git。交给你看的结果里，分开写清这次实际跑过的、因为缺条件没跑的。你还可以在自己的手机上多试一件它不一定想得到的事，从群聊里点开，登录以后，能不能回到原来那场球。</p>
+    <p class="source">自动开两个互相独立的浏览器环境，可以参看 <a href="https://playwright.dev/docs/browser-contexts">Playwright 的测试隔离说明</a>。两个普通标签页可能还共用着登录状态。</p>
+
+    <h3 id="publish-the-right-copy">谁来接周五晚上的报名</h3>
+    <p>第一次拿到的预览链接，有人替你把那三个网页文件放到了网上。现在你的电脑合上盖子，还得有别的机器替大家接请求、查资格、把名字存到那块盘上。把选好的程序和设置放到那里，让正式网址找到它，这一步叫<span data-term="部署">部署</span>。</p>
+    <p>这次你和 AI 一起把发布记录写短一点。记下验收过的代码提交编号、运行它需要的软件版本、启动命令、正式网址，以及服务打开的是哪一份库。放到网上后，从正在运行的程序里再读一次版本号。在自己电脑上看到的最新提交，和群里点开时用到的版本，有时会差上好几次。</p>
+    <p>试用和正式各用一份库，各自的登录设置和备份也要分开。服务自己用的密钥留在服务端。浏览器能下载的文件，球友自然也能读到。哪怕 AI 把一串秘密从代码挪到了设置文件，只要生成网页时又把它塞进了脚本，照样会送到手机上。</p>
+    <p>你们先在试用环境换过实例、取回过备份，再给正式环境开好单独的持久盘和备份。用群里要发的那条 HTTPS 链接验最后一遍，退出登录看不见名单，成员登录回到第一场，日期、球馆、上限八人都对。先备好暂停报名和改回接龙的办法，遇到对不上账的情况，就留住记录再查。</p>
+    <p>群里原来的接龙已经有四位。你先给这四位开通资格，请他们各自登录确认，名字和位置都核对好，再把其他球友加进来。把第一条预览链接停掉，接龙也停在这里，从这条新链接往下接。正式名单上已经有了四个人。</p>
+  </section>
+
+  <section class="chapter" id="ch09" data-title="消失又出现的名字">
+    <h2>刚闪了一下，名字又没了</h2>
+    <p>第五位朋友从群里点进来，碰上件怪事。她在报名页里点了一下刷新，等它更新的工夫，顺手报了名。自己的名字明明出现过，紧接着又没了。她把页面整个重新打开，这次又好端端排在第五。</p>
+    <p>这句「出现过」值得原样留给 AI。要是只剩一句「有人报不上」，很容易又从数据库存没存住、按钮能不能点开始改。你们手上还有两条线索。她看到名字是在报名之后，第一次点的是页内刷新，原来的四个人一直留在屏幕上。</p>
+
+    <h3 id="trace-three-requests">把三封回信按到达的时间排一遍</h3>
+    <p>先记下大概时间、场次和页面版本。服务每收到一次请求，给这一趟分一个<span data-term="请求编号">请求编号</span>，回信和运行日志里都带上。这样你们在试用环境重演时，就能把浏览器「网络」里的一行，和服务收到它、办完它的记录对起来。这里的编号每趟都换，就算是 K7 原样重发两次，也有两个请求编号。</p>
+    <p>让 AI 用四个假名字起步。第一次刷新时让服务读完名单，先送出状态和不许缓存这份回复的说明，暂时留住名单正文。还记得第三章接连写下的两个 <code>await</code> 吗？这时候第一个已经等到了，第二个还在等。接着报名，等成功之后的那次刷新画完，再把第一份回信放出来。第五个名字果然又消失了。</p>
+    <p>下图用重演时的一组示例时间，把三趟消息都放在同一只钟上。第一行 N31 最先发，服务读到四人。第二行 N32 报名成功。第三行 N33 是成功后自动取的新名单，里面已经有五人。</p>
+
+    <figure class="lab" id="reply-order">
+      <div class="lab-stage">
+        <div class="v-trace">
+          <div class="v-axis"><span>请求和内容</span><div><b>0</b><b>400</b><b>800</b></div><span>到达时间</span></div>
+          <div class="v-trace-row"><span><b>N31</b> 读到 4 人</span><div class="v-rail"><i data-v-out="bar" style="width:81.25%"></i></div><span class="v-ms" data-v-out="first">650 ms</span></div>
+          <div class="v-trace-row"><span><b>N32</b> 报名成功</span><div class="v-rail"><i></i></div><span class="v-ms">180 ms</span></div>
+          <div class="v-trace-row"><span><b>N33</b> 读到 5 人</span><div class="v-rail"><i></i></div><span class="v-ms">320 ms</span></div>
+        </div>
+        <div class="v-tools v-slider">
+          <label for="v-delay">第一份名单多久才到</label>
+          <input id="v-delay" data-v-out="delay" type="range" min="50" max="750" step="50" value="650">
+          <output for="v-delay" data-v-out="delayLabel">650 毫秒</output>
+        </div>
+        <div class="v-tools">
+          <label class="v-switch"><input type="checkbox" data-v-out="guard">报名开始就让上一次读取作废</label>
+        </div>
+        <div class="v-pair v-answers">
+          <div>N33 刚画完<strong>屏幕上 5 人</strong></div>
+          <div>全部收到以后<strong class="v-canceled" data-v-out="last">屏幕上 4 人</strong></div>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">第 320 毫秒，N33 画出五人。第 650 毫秒，N31 把旧的四人名单又画在了上面。库里仍然有五人。</div>
+      </div>
+      <figcaption>图 9.1　横条从发出请求画到页面收到完整回信，单位是毫秒。第一份名单始终在第五个人报名前就已读好，改变的是它回来有多晚。</figcaption>
+    </figure>
+
+    <p>三趟请求各自都办对了。浏览器收到一份名单就画一遍，旧的那封恰好最后到，于是又把旧的四人画了上去。难怪大家看储存下来的记录都说没问题，报错的那个人也没看错。</p>
+
+    <h3 id="retire-old-reads">改完，再让同一封信迟到</h3>
+    <p>你请 AI 只改接收名单的地方。给这张页面上的读取编个顺序号，每次出发前加一。回信到手，先拿出发时记下的号，跟页面上目前的号比一比。下面摘的是顺利收到回复时的几行。</p>
+    <pre><code>let version = 0
+
+async function refresh() {
+  const mine = ++version
+  const names = await loadNames()
+  if (mine === version) draw(names)
+}</code></pre>
+    <p>两个加号让 <code>version</code> 加一，再把加好的数交给 <code>mine</code> 留在这一次调用里。等回信的工夫，另一趟刷新又把 version 往前拨过，两个数就对不上了。末尾那行只在两个数相等时画名单。</p>
+    <p>这页还约好，开始报名或取消时先把号往前拨一格，让之前发出的读取立刻过期，办理中暂缓别的刷新，办完再取。切换账号、换场次也要让旧回复作废。连显示「刷新失败」之前也得比一下号，免得一封迟到的坏消息盖住刚刚成功的好消息。</p>
+    <p>这个号码管的是哪次读取还能改这张屏幕。要是最后发出的请求本身就拿到了网站早先存下的旧副本，号码再新也无济于事。这里每次从同一份库现查，个人名单的回复还明确要求浏览器和中间服务不要缓存。</p>
+    <p>有了复现的办法，就把这个次序留作<span data-term="回归测试">回归测试</span>。修正前等三封信到齐，屏幕是四，库里是五。修正后两边都是五。把这两组结果交给 AI 核对就够了，球友的姓名、登录凭据和整份运行日志都不必贴进对话框。</p>
+    <p>周六下午，八个人到了南馆。这场球打完，你把第 1 场关掉，原链接还可以看，不再收报名和取消。晚上再约下周，大家订到了东馆的大场，这次能来十个人。</p>
+  </section>
   <dl class="glossary">
     <dt>localStorage</dt><dd>浏览器按来源保存的一小块本地空间，可以拿名字存取文字。普通窗口关掉再开，内容通常还在。换设备、换浏览器配置或清除网站数据，未必找得到。</dd>
     <dt>同源</dt><dd>比较两个常见的网页地址，看协议、主机名和有效端口能否一一对上。路径和问号后面的参数不参与这次比较。</dd>
@@ -426,6 +527,10 @@ WHERE active = 1</code></pre>
     <dt>唯一约束</dt><dd>要求指定的一列或几列值不重复。这里只在有效报名中检查场次和账号这一对，保留过去的取消记录。</dd>
     <dt>操作号</dt><dd>用来认出同一次操作的标记。这里由页面第一次提交前生成，重送时沿用，真正再次报名时另取一个。</dd>
     <dt>幂等</dt><dd>同一个操作执行多次，预期效果和执行一次相同。这里把操作号和结果一起保留，让迟到的重发也不会重新占位。</dd>
+    <dt>自动化测试</dt><dd>把起始条件、操作和预期结果写成可反复执行的检查。每次换版都能再跑一遍，结果的意义取决于它真的检查了什么。</dd>
+    <dt>部署</dt><dd>把选好的程序连同需要的运行条件放到实际提供服务的地方。发布前后都要核实正在运行的版本、设置和它使用的数据。</dd>
+    <dt>请求编号</dt><dd>标记这一次来回的编号，方便把浏览器和服务里的记录对起来。同一操作重发时，操作号不变，每次请求仍有自己的编号。</dd>
+    <dt>回归测试</dt><dd>修改程序之后，把先前能触发问题的条件重新安排一遍，检查修好的问题有没有再次出现。</dd>
   </dl>
 </main>
 </body>

@@ -185,3 +185,59 @@
   .lab .v-journal li { grid-template-columns:19% 42% 39%; }
   .lab .v-answers strong { font-size:16px; }
 }
+
+/* Which versions would the selected tests actually disqualify? */
+.lab .v-matrix { margin-top:10px; width:100%; border-collapse:collapse; table-layout:fixed; text-align:center; font-size:15px; line-height:1.55; }
+.lab .v-matrix tr { border-bottom:1px solid var(--line); }
+.lab .v-matrix :is(th,td) { padding:14px 4px; font-weight:500; }
+.lab .v-matrix th:first-child { width:36%; text-align:left; padding-left:4%; }
+.lab .v-matrix label { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+.lab .v-matrix input { width:18px; height:18px; margin:0; accent-color:var(--blue); }
+.lab:not([data-v-live]) .v-matrix input { display:none; }
+.lab .v-matrix td { color:var(--v-good); }
+.lab .v-matrix td.v-no { color:var(--v-rust); }
+.lab .v-matrix td.v-omit { color:#8a867f; }
+.lab .v-matrix td:last-child { background:var(--v-sea); font-weight:650; }
+.lab .v-matrix td.v-no:last-child { background:var(--v-peach); }
+
+/* Relative request timings, all measured on the same clock. */
+.lab .v-trace { padding:4px 0; }
+.lab .v-trace-row,.lab .v-axis { display:grid; grid-template-columns:8.6em 1fr 5em; align-items:center; column-gap:18px; font-size:15px; }
+.lab .v-axis { color:var(--muted); padding-bottom:7px; }
+.lab .v-axis div { display:flex; justify-content:space-between; }
+.lab .v-axis b { font:400 13px/1.5 var(--mono); }
+.lab .v-trace-row>span:first-child b { margin-right:4px; font:600 15px/1.6 var(--mono); color:#344e72; }
+.lab .v-axis>span:last-child,.lab .v-ms { text-align:right; }
+.lab .v-ms { font:500 14px/1.6 var(--mono); color:var(--v-dark); }
+.lab .v-rail {
+  position:relative; height:44px; display:flex; align-items:center; border-inline:1px solid var(--line);
+  background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#ebe8e2 calc(25% - 1px) 25%);
+}
+.lab .v-rail i { display:block; background:currentColor; height:9px; border-radius:1px; position:relative; color:var(--v-rust); }
+.lab .v-rail i::after { content:''; height:15px; width:2px; position:absolute; right:0; top:-3px; background:currentColor; }
+.lab .v-rail i.v-discard { background:repeating-linear-gradient(90deg,#98918a 0 3px,transparent 3px 6px); color:#98918a; }
+.lab .v-trace-row:nth-child(3) i { margin-left:13.75%; width:8.75%; color:var(--blue); }
+.lab .v-trace-row:nth-child(4) i { margin-left:25%; width:15%; color:var(--teal); }
+.lab#reply-order .v-slider { margin-bottom:6px; }
+.lab#reply-order .v-answers { border-top:1px solid var(--line); }
+.lab#reply-order .v-answers strong.v-canceled { color:var(--v-rust); }
+@media (max-width:680px) {
+  .lab .v-matrix { font-size:14px; }
+  .lab .v-matrix :is(th,td) { padding:10px 2px; }
+  .lab .v-matrix th:first-child { width:32%; padding-left:1%; }
+  .lab .v-matrix label { flex-direction:column; }
+  .lab .v-trace-row,.lab .v-axis { grid-template-columns:5.3em 1fr 4em; column-gap:10px; font-size:14px; }
+  .lab .v-trace-row>span:first-child b { display:block; font-size:14px; }
+  .lab .v-ms,.lab .v-axis b { font-size:13px; }
+  .lab .v-rail { height:64px; }
+}
+@media (max-width:355px) {
+  .lab .v-matrix { font-size:13px; }
+  .lab .v-matrix th:first-child { width:31%; }
+}
+@media print { .lab .v-matrix input { display:none; } }
+.lab .v-matrix tbody th span::before { content:'，'; }
+@media (max-width:680px) {
+  .lab .v-matrix tbody th span { display:block; }
+  .lab .v-matrix tbody th span::before { content:none; }
+}
