@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 写好了我的第一个小工具 · ai-rookie</title>
+  <link rel="icon" href="../../assets/mark.svg">
+  <meta name="description" content="请 AI 给球友做张报名页。从两张对不上的截图，读到第二个周六换大场。沿着一条报名记录，读代码、找错、验收和交接。">
+  <link rel="stylesheet" href="../reader.css">
+  <link rel="stylesheet" href="labs.css">
+  <script defer src="../reader.js"></script>
+  <script defer src="labs.js"></script>
+</head>
+<body data-book="vibe">
+<main>
+  <header class="book-intro">
+    <h1>AI 写好了我的第一个小工具</h1>
+    <p>每个周六，你和朋友约着打羽毛球。群里凑够八个人就行。麻烦的是，有人临时来不了，在群里说了一声，底下又聊了几十条。等你看见，已经有两个朋友以为满了，另外约了球。</p>
+    <p>平时你常用 Claude、ChatGPT、Gemini 帮忙写东西。有天晚上，你顺手把这件事也讲给了 AI，想请它做张报名页。谁来谁填个名字，来不了可以自己取消，空出几个位置，点开就知道。</p>
+    <p>没过多久，你就拿到了一个可以发给朋友的预览链接。</p>
+  </header>
+
+  <section class="chapter" id="ch01" data-title="两张截图">
+    <h2>两张截图上都只有一个名字</h2>
+    <p>你把链接发到群里，请大家先帮忙试试，这周暂时还照旧接龙。你在手机上报了名，页面顶上写着「已报 1 人，还差 7 人」。退回群聊，再从刚才那条消息点进去，你的名字还在。</p>
+    <p>阿宁也报了。她发来一张截图，顶上也是「已报 1 人，还差 7 人」。往下一看，名单上只有阿宁。你把自己那边刷新了两遍，还是只有你。</p>
+    <p>要是请 AI 检查一下人数，它还真有点为难。单看哪张图，八减一都没算错。截图里最有用的线索是，<strong>你们各自填进去的名字，恰好都能在自己的手机上找回来。</strong></p>
+
+    <h3 id="where-names-go">沿着一个名字往回找</h3>
+    <p>既然页面是 AI 写的，可以请它在刚交给你的那份代码里指个地方。</p>
+    <blockquote>我和朋友点开群里同一条链接，刷新后各自只能看到自己。先别改。请把点「报名」时存名字、下次打开时取名字的两处原文找出来，告诉我在哪个文件里。</blockquote>
+    <p>在这一版里，两处都在一个叫 <code>app.js</code> 的文件里。</p>
+    <pre><code>localStorage.setItem(
+  "roster", JSON.stringify(names)
+)
+
+localStorage.getItem("roster")</code></pre>
+    <p>两处都有一个 <code>roster</code>，英文里是名单的意思。第一处把这一页收集到的名字排成一段文字，交给 <code>setItem</code>，存在叫 roster 的格子里。第二处用 <code>getItem</code>，拿着同一个格子名来取。取回来的文字还要还原成一串名字，页面才好一行行地画出来。</p>
+    <p>格子开在哪儿，写在两段代码的开头。<span data-term="localStorage">localStorage</span> 是浏览器留给网站的一小块地方。你们从同一个网址拿到了同一套存取办法。轮到存名字，程序在你的手机上运行就往你的浏览器里存，在阿宁的手机上运行就往她的浏览器里存。</p>
+
+    <figure class="lab" id="two-screens">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="两次报名分别在哪儿打开">
+          <button type="button" data-v-choice="phones" aria-pressed="true">两部手机</button>
+          <button type="button" data-v-choice="tabs" aria-pressed="false">同一浏览器的两个标签页</button>
+          <button type="button" data-v-choice="ports" aria-pressed="false">再换个端口</button>
+        </div>
+        <div class="v-pair">
+          <div class="v-browser">
+            <div class="v-address">try.example</div>
+            <div class="v-display"><span data-v-out="left">你的手机</span><strong data-v-out="listA">你</strong></div>
+          </div>
+          <div class="v-browser">
+            <div class="v-address" data-v-out="domain">try.example</div>
+            <div class="v-display"><span data-v-out="right">阿宁的手机</span><strong data-v-out="listB">阿宁</strong></div>
+          </div>
+        </div>
+        <svg class="v-wires" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
+          <path data-v-out="wire" d="M96 0V44M304 0V44"/>
+        </svg>
+        <div class="v-pair">
+          <div class="v-drawer" data-v-out="drawerA"><span>本地的 roster</span><b data-v-out="storeA">["你"]</b></div>
+          <div class="v-drawer" data-v-out="drawerB"><span>本地的 roster</span><b>["阿宁"]</b></div>
+        </div>
+        <div class="v-note" aria-live="polite" data-v-out="note">两人先后报名，各自刷新。打开的是同一个网址，手机里各存了一份名单。</div>
+      </div>
+      <figcaption>图 1.1　上面是刷新后的画面，下面是它们读到的内容。全书图解都用示例网址、昵称和记录，在本页模拟。</figcaption>
+    </figure>
+
+    <h3 id="two-tabs">回到电脑上，居然试不出这个毛病了</h3>
+    <p>在电脑上打开预览页，填一个名字。再开一个标签页，点开同一条链接，接着填第二个名字。回到第一张标签页，一刷新，两个人齐了。按这个办法验收，连第一版都能过。</p>
+    <p>在同一份浏览器用户配置里，像这样直接打开的两个普通页面，只要地址<span data-term="同源">同源</span>，通常就能用同一份 localStorage。拿 <code>https://try.example/</code> 来说，开头的协议、主机名和端口都得对上。同一个网站再放一张 <code>/test.html</code>，它也能读到原来的格子。保留路径，改用 <code>https://try.example:8443/</code>，换了端口，反倒读不到了。</p>
+    <p>这里特意等第一张填完才开第二张，最后还刷新了一下。另一页改了存储，浏览器可以通知这一页。收到通知之后要不要重画，得看页面有没有写这几行。要是两边早就各读了一份空名单，随后各自把手上那份存回去，连先填的名字也可能被盖掉。</p>
+    <p class="source">浏览器怎样划分<a href="https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy">同源</a>，以及<a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event">哪个窗口会收到存储变动通知</a>，可以对照 MDN 的说明。</p>
+    <p>单凭截图，还可能是服务只给每个人看自己的记录。有了这两段，还得请 AI 接着找一找，除了本地写的这一份，点报名时有没有把名字再送到别的地方。这一版从读到写只绕着浏览器里的 roster 转，连送出去那一步都没写。</p>
+    <p>跟 AI 说说自己想做的东西，等它做出个样子，边试边告诉它哪里要改。很多人头一回接触 Vibe Coding，就是这样一路聊下来的。最初你只说了「做张报名页」。现在多了一句话，往后每改一版都用得上。</p>
+    <p><strong>两部手机各报一个名字，两边重新打开，应该都能看见这两个人。</strong></p>
+  </section>
+
+  <section class="chapter" id="ch02" data-title="接过 AI 写的文件">
+    <h2>把报名页拿回自己电脑</h2>
+    <p>趁 AI 还没动手改，先把它说的那个 <code>app.js</code> 拿到自己手里。要是平时请 AI 改过文章，你很可能留过一份初稿。新稿读到一半，觉得有一段还是原来写得好，两个文档一对就知道了。做网页也用得上这个习惯。稍微麻烦一点的是，桌面上那张看起来完整的报名页，交到手里，可能是一整个文件夹。</p>
+    <p>有的工具能直接导出项目，有的已经在你电脑上建好了目录。请 AI 指明刚才预览的版本和对应的源文件。在网页上点「另存为」，只能存下浏览器收到的东西。以后给页面提供数据的程序在别处运行，光存网页拿不到那一半。</p>
+    <p>这版还很小。项目的 <code>web</code> 文件夹里有三个文件，看名字末尾的扩展名，就能猜出各自做什么。<code>index.html</code> 摆出输入框和按钮，<code>court.css</code> 管字号、颜色和间距，<code>app.js</code> 管你按下去以后发生的事。可以用编辑器打开整个项目，在里面搜「报名」。</p>
+
+    <h3 id="follow-the-click">从「报名」两个字读到存名字的地方</h3>
+    <pre><code>&lt;button id="join" type="button"&gt;报名&lt;/button&gt;
+&lt;script defer src="./app.js"&gt;&lt;/script&gt;</code></pre>
+    <p>在 <code>index.html</code> 里找到按钮，它有个给程序认的名字 <code>join</code>。下面的 <code>./app.js</code> 是个<span data-term="相对路径">相对路径</span>，在这张网页所在的目录里找 app.js 就行。打开那个文件，搜 <code>join</code>，能看到这几行。</p>
+    <pre><code>const button =
+  document.querySelector("#join")
+button.addEventListener("click", signUp)
+
+function signUp() {
+  const names = loadNames()
+  names.push(input.value.trim())
+  saveNames(names)
+  draw(names)
+}</code></pre>
+    <p>开头按刚才的名字找到按钮，接着约好，等点击这件事发生，就去做 <code>signUp</code>。再往下找，<code>function</code> 开头这一段叫作<span data-term="函数">函数</span>，名字正是 signUp。花括号里从上往下读，先取名单，把输入框里去掉首尾空格的名字添到末尾，存好，再画到页面上。这里摘了和名单有关的几行，找输入框、检查空名字的部分先略过。</p>
+    <p>括号里放的是交给下一步的东西。比如 <code>saveNames(names)</code> 把整份名单交给 saveNames。继续搜 <code>function saveNames</code>，里面正是上一章那句 <code>localStorage.setItem</code>。哪天 AI 说「已经改成大家共用」，你可以从按钮再走一次，看这一步现在交给谁了。</p>
+
+    <h3 id="local-run">在电脑上把它跑起来</h3>
+    <p>先请 AI 写清从哪个目录启动、会用到什么软件、它打算执行的命令会改动什么。这三个文件不用安装额外的网页组件。电脑上已有 Python 3 的话，在项目目录下打开终端，也就是可以打命令的窗口，让它做这件事就行。</p>
+    <pre><code>python3 -m http.server 8000 --bind 127.0.0.1 --directory web</code></pre>
+    <p>这条命令在本机开一个临时服务，只拿 <code>web</code> 目录来提供网页。浏览器打开 <code>http://127.0.0.1:8000/</code> 就能看到它。<code>127.0.0.1</code> 指向正在访问它的设备自己，8000 是服务等着接收请求的端口。把这条地址发给阿宁，她的手机会去找她的手机。其实刚才你的电脑就当了一回<span data-term="服务器">服务器</span>，这次只接本机的请求。回到终端同时按下 Ctrl 和 C，服务就停了。</p>
+
+    <figure class="lab" id="script-path">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="脚本文件名和网页引用">
+          <button type="button" data-v-choice="original" aria-pressed="false">拿到的文件</button>
+          <button type="button" data-v-choice="renamed" aria-pressed="true">只改文件名</button>
+          <button type="button" data-v-choice="linked" aria-pressed="false">网页也跟着改</button>
+        </div>
+        <div class="v-file-map">
+          <div class="v-tree" aria-label="文件目录">
+            <b>web/</b>
+            <span>index.html</span>
+            <span>court.css</span>
+            <span data-v-out="file">join.js</span>
+          </div>
+          <div class="v-path-flow">
+            <div>网页里写着 <b data-v-out="src">./app.js</b></div>
+            <div>浏览器来拿 <b data-v-out="get">GET /app.js</b></div>
+            <div>本机服务答复 <b data-v-out="status">404　找不到</b></div>
+          </div>
+        </div>
+        <div class="v-git"><span>git status --short</span><code data-v-out="diff"> D web/app.js
+?? web/join.js</code></div>
+        <div class="v-note" aria-live="polite" data-v-out="note">网页和样式都在。浏览器找的是旧文件名，给按钮安排点击动作的代码一直没有运行。</div>
+      </div>
+      <figcaption>图 2.1　文件改名后，网页里的引用还留在原地。下面是以初版为准、改动尚未暂存时 Git 看到的差别。</figcaption>
+    </figure>
+
+    <aside>有的 AI 导出的压缩包里还有 <code>package.json</code>、<code>package-lock.json</code>、<code>src</code> 和 <code>dist</code>。前一份文件里可以查项目依赖哪些软件、约好哪些命令。后一份是锁文件，记着解析出来的具体版本。安装时也可能自动执行脚本，先请 AI 核对项目和依赖在安装时会做些什么，再指给你看哪份是源文件，哪份是加工好的成品。要是每次都从 src 生成 dist，改在 dist 里的那几行，下回重新生成就会被盖掉。</aside>
+
+    <h3 id="keep-the-first-copy">给这一版留个记号</h3>
+    <p>接下来请 AI 用 <span data-term="Git">Git</span> 把能跑的初版记下来。已经有版本记录，就核对当前的提交编号。还没有，就让它初始化仓库，只选这三个文件做第一次提交，写一句「两部手机各存自己的名单」。以后拿这个编号，就能找回这三个文件当时的样子。</p>
+    <p>每次改完，跟 AI 一起看 <code>git status --short</code>。图里的 <code>D</code> 表示原来那个文件没了，<code>??</code> 表示多了个 Git 还没跟踪的文件。再看 <code>git diff</code>，它会列出已跟踪文件里还没选进下一次提交的改动。新添的文件要另看，已经选进去的部分用 <code>git diff --staged</code> 看。光看一份空白的 diff，很容易以为它什么也没动。</p>
+    <p class="source"><a href="https://git-scm.com/docs/git-diff">Git 的差异比较说明</a>列出了这两个命令各自在比哪两份内容。</p>
+    <p>这张页最初只有三个文件，往后会多出数据库和登录用的秘密。提交之前就约好这些另放，别交给 Git，也别放到浏览器能从 web 里拿走的地方。这样下次要把代码给别人看，才不会连球友的名单也带上。</p>
+    <p>现在你可以请 AI 保留原来的页面和按钮，只动取名单、存名字这条路。它交回来的文件夹里，会多出一个要一直开着的程序。</p>
+  </section>
+
+  <section class="chapter" id="ch03" data-title="共用一份名单">
+    <h2>终于在名单上看见了对方</h2>
+    <p>刚才启动的那个临时服务，浏览器来要 <code>app.js</code>，它找到文件交出去，工作就算做完了。等你往输入框里填名字，管报名的那几行代码已经在浏览器里运行。谁填了什么，提供文件的服务根本没听说过。</p>
+    <p>这次你和 AI 约好，再来两种消息，它也得会接。有人问这周六都有谁来，它交出第一场的名单。有人说自己也来，它就把这个人添上去，办完给个回信。</p>
+    <p>这些约定就是报名页和服务之间的<span data-term="接口">接口</span>。浏览器照着约定送出一条<span data-term="请求">请求</span>，服务办完送回一个<span data-term="响应">响应</span>。把来回的内容摆在一起，很像两行简短的收发记录。</p>
+    <pre><code>POST  /api/s/1/entries    →  201  已为阿宁建好一条报名
+GET   /api/s/1            →  200  你、阿宁</code></pre>
+    <p>最前面的词说要做什么。这里用 POST 递交报名，用 GET 取名单。中间是给程序的地址，两条里面的 <code>1</code> 都指第一场球。右边是回信，201 表示新记录建好了，200 表示这次读取成功。文字部分翻成了中文，实际传回来的可以是一份让程序读的表。</p>
+
+    <h3 id="one-service">把两个窗口接到同一个程序上</h3>
+    <p>先在电脑上试。让 AI 启动新版服务，它既能发网页，也能接刚才这两种消息。在同一台电脑上开两个独立的浏览器用户配置，或者直接用两款浏览器。各填一个假名字，分别当作你和阿宁。这样一来，哪怕它还沿用原来的 localStorage，两边也没法靠它碰巧互相看见。</p>
+    <p>你先报名。阿宁那边打开页面，读到你在，再报上自己。她那边已经有两个人，你这边却还停在一个人。等你刷新一下，也有两个人了。</p>
+
+    <figure class="lab" id="shared-roster">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="依次查看两边报名的过程">
+          <button type="button" data-v-choice="read" aria-pressed="false">阿宁打开页面</button>
+          <button type="button" data-v-choice="post" aria-pressed="false">阿宁报名</button>
+          <button type="button" data-v-choice="reply" aria-pressed="true">阿宁收到新名单</button>
+          <button type="button" data-v-choice="refresh" aria-pressed="false">你也刷新</button>
+        </div>
+        <div class="v-shared-list">
+          <span>同一个服务里记着</span>
+          <strong data-v-out="roster">你、阿宁</strong>
+        </div>
+        <div class="v-pair">
+          <div class="v-trip" data-v-out="tripA">上次读到 1 人</div>
+          <div class="v-trip v-on" data-v-out="tripB">↓ 收到 2 人</div>
+        </div>
+        <div class="v-pair">
+          <div class="v-browser">
+            <div class="v-address">你这边</div>
+            <div class="v-display"><strong data-v-out="listA">你</strong></div>
+          </div>
+          <div class="v-browser">
+            <div class="v-address">阿宁那边</div>
+            <div class="v-display"><strong data-v-out="listB">你、阿宁</strong></div>
+          </div>
+        </div>
+        <div class="v-note" aria-live="polite" data-v-out="note">阿宁收到成功回信，页面又取了一次名单。你这边从上次打开到现在，一直没再问过。</div>
+      </div>
+      <figcaption>图 3.1　这两个浏览器彼此独立。服务记着的内容相同，每张屏幕画的是自己上一次读到的内容。</figcaption>
+    </figure>
+
+    <p>这回两张画面也有过一阵子对不上。比起第一版，差别出在<strong>你下一次伸手去取，会拿到哪一份</strong>。至于一直开着的页面，想让它自己变，可以隔一会儿问一次，也可以让服务有变化就通知它。这周先做个简单的约定，每次打开页面、报完名、点刷新，都重新取一次。</p>
+
+    <h3 id="read-response">看看回信里究竟写了什么</h3>
+    <p>在电脑浏览器里打开开发者工具，选「网络」这一栏，再刷新报名页。这里能看到浏览器为了画出这一页出去取过哪些东西。在列表里找地址末尾是 <code>/api/s/1</code> 的那一行，点开它的响应，就能在没排过版的文字里认出那两个名字。</p>
+    <p>回到代码里，原先从本地格子取名字的地方换成了下面这样。</p>
+    <pre><code>async function loadNames() {
+  const reply = await fetch("/api/s/1")
+  if (!reply.ok) {
+    throw new Error("这次没取到名单")
+  }
+  const game = await reply.json()
+  return game.names
+}</code></pre>
+    <p><code>fetch</code> 按地址发出请求。前面的 <code>await</code> 请这段函数先等一等，收到回信的状态码和开头那部分说明，就可以往下做了。<code>if</code> 是个条件，感叹号把意思反过来。回信的状态不在成功那一类，就在这里报错。顺利的话，再用一次 <code>await</code>，等回复的正文读完，把它变成程序能逐项取用的数据，拿出其中的名字。</p>
+    <p>现在读名单要等回信，调用它的地方也得跟着等，原来直接拿到名字的那行要变成 <code>const names = await loadNames()</code>，放在能用 await 的函数里。再看提交的那一头，旧版把整张表存回去，新版只送出刚报的这一个人。否则两张先前打开的旧名单一前一后送到服务上，照样会互相覆盖。</p>
+    <p>那行检查值得留着。刚才把文件改错名字，服务还认真回了一句 404。对 fetch 来说，这也算收到了回信。要是把取不到名单一律画成「还差 8 人」，本来只是暂时没看见，就变成了八个空位。宁可留着上次读到的名单，写清这次没能更新。</p>
+    <p class="source">MDN 的<a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">请求示例</a>解释了收到错误状态和请求本身失败的差别。</p>
+    <p>现在两个窗口终于对上了。你请 AI 把标题里含糊的「这周六」换成具体日期。改完它顺手重启了服务。两个窗口再一刷新，又对得整整齐齐，这回一个人都没有。</p>
+  </section>
+
+  <section class="chapter" id="ch04" data-title="重启以后">
+    <h2>给页面换了个标题，名单空了</h2>
+    <p>上一次名字不见了，你查的是网页从哪里读。现在会看回信了，可以先省点力气。点开网络里刚刚那条 GET，看到状态是 200，回信里名单那一项写着 <code>[]</code>，一对空方括号。画面忠实地把一份空名单画了出来。</p>
+    <p>先把改标题和重启分开试。还用刚才两个假名字，填回来。这回一个字都不改，请 AI 只停掉提供报名的程序，再照原来的命令启动。两个名字又没了。那几行改标题的代码可以先放到一边了。</p>
+    <p>沿着接收 POST 的那段代码往下找，服务端文件里有一句 <code>const names = []</code>。每回程序启动，都会照着这行准备一份空名单。两个人的请求都交给这一个程序，当然能看见彼此。可这份名单始终留在它工作时用的<span data-term="内存">内存</span>里。程序一停，连同那份刚刚还在用的名单，一起结束了。</p>
+
+    <h3 id="one-database">把一场球和一次报名分开记</h3>
+    <p>总不能以后改个字就请八个人再报一遍。这次让 AI 把记录存进一个小型<span data-term="数据库">数据库</span>。你们暂时只在一台机器上跑服务，选 SQLite 就够用。它可以把几张互相关联的表保存在磁盘文件里，程序重新打开同一份文件，就能接着上次留下的内容工作。</p>
+    <p>趁现在记录还少，你把群消息里常连在一起的两件事分开了。一件是周六约在哪儿、几点开始，这一场还有没有开放报名。另一件是每个人什么时候报的名，后来有没有取消。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>场次号</th><th>日期</th><th>球馆</th><th>报名</th></tr></thead>
+        <tbody><tr><td>1</td><td>6 月 6 日</td><td>南馆</td><td>开放</td></tr></tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>报名号</th><th>属于哪一场</th><th>昵称</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>R41</td><td>1</td><td>你</td><td>有效</td></tr>
+          <tr><td>R42</td><td>1</td><td>阿宁</td><td>有效</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>只摘出跟这次查找有关的几列，日期和编号都是示例。给球友看的网页地址可以一直用 <code>/s/1</code>，服务拿着这个 1 找到上表的那场球，再从下表里找属于它、还有效的报名。以后临时挪到另一个馆，上表改一处就行。下周六再约球，另开第 2 场，群里的老链接还能找到今天这一场。</p>
+
+    <figure class="lab" id="restart-storage">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="同一条记录在不同存储位置的去留">
+          <button type="button" data-v-choice="before" aria-pressed="false">刚报完名</button>
+          <button type="button" data-v-choice="restart" aria-pressed="true">只重启程序</button>
+          <button type="button" data-v-choice="replace" aria-pressed="false">换实例，接回原盘</button>
+        </div>
+        <div class="v-host">
+          <span class="v-legend" data-v-out="label">原来的运行实例</span>
+          <div class="v-pair">
+            <div class="v-bay">
+              <span data-v-out="process">新程序的内存</span>
+              <b class="v-record v-lost" data-v-out="ram">没有 R42</b>
+            </div>
+            <div class="v-bay">
+              <span data-v-out="temporary">实例的临时盘</span>
+              <b class="v-record" data-v-out="temp">R42　阿宁</b>
+            </div>
+          </div>
+        </div>
+        <div class="v-cable" aria-hidden="true"></div>
+        <div class="v-volume"><span>单独保留的持久盘</span><b class="v-record">R42　阿宁</b></div>
+        <div class="v-note" aria-live="polite" data-v-out="note">只停程序，实例还在。两种磁盘都能找回 R42，这次试验还分不出它们。</div>
+      </div>
+      <figcaption>图 4.1　同一条报名的三种存法，分别推演。这里的托管环境会在替换实例时丢弃临时盘，另有一块可以重新接回的盘。</figcaption>
+    </figure>
+
+    <h3 id="check-the-path">把同一个文件找回来</h3>
+    <p>现在重启程序，两个名字都在。不过等你把程序放到网上，托管平台更新版本时，有可能把这套运行环境整个换掉。这样一份运行中的环境，平台常叫它<span data-term="实例">实例</span>。跟着旧实例一同丢弃的临时盘上，哪怕放的是货真价实的数据库文件，也带不到新实例去。</p>
+    <p>于是你请 AI 在试用环境里再演一遍。记下服务实际打开的数据库完整路径、它用的那块持久盘，以及最后一条报名号。换一套新的运行环境，接上原盘，照同样的路径把库打开，确认第一场的 R42 还是阿宁。这里让旧的服务先停下来，始终只有一台机器在用这块盘。要是托管平台每次启动都给一块全新的临时盘，也不提供能接回的持久盘，就得换个能保住记录的地方，或让程序去用单独托管的数据库。</p>
+    <p>有个小细节可以顺便改掉。SQLite 常用的打开方式，在找不到文件时会新建一个空库。要是从另一个目录启动，路径又只写了 <code>ball.db</code>，就可能在那儿新建一份空名单。第一次建库单独做。日常启动指定完整路径，要求文件已经存在，表和版本也对得上，否则停下来报错，别照常开门收报名。</p>
+    <p class="source">SQLite 的<a href="https://www.sqlite.org/uri.html">文件打开方式</a>里，<code>mode=rw</code> 要求文件存在，<code>mode=rwc</code> 则允许新建。</p>
+    <p>名字总算存牢了。接着试取消，阿宁发现群里还有一个人也叫阿宁。照第一版的写法，按名字从名单里划掉「阿宁」，两个人都会消失。</p>
+  </section>
+
+  <section class="chapter" id="ch05" data-title="同名的人怎么取消">
+    <h2>两个阿宁，只取消一个</h2>
+    <p>给其中一位改个备注，叫「阿宁 2」，球友当然能分清她们。可阿宁报名时用手机，周五想取消，恰好坐在电脑前。她在电脑上又打了一遍「阿宁」两个字。光凭这件事，服务能放心地把上次那个位置让给别人吗？</p>
+    <p>你们还是想沿用群里的昵称。约球时大家关心的是谁来，没必要为这场球再收一遍真实姓名和手机号。真正要认出来的，是<strong>今天来取消的这个账号，当初报了哪一次名。</strong></p>
+
+    <h3 id="who-signed-up">给报名加上一列</h3>
+    <p>先给两位阿宁各准备一个测试账号。登录这部分用现成的账号服务，报名页只接它已经核验过的登录结果。第一位阿宁登录以后，服务认出她的账号是 U17。她报第一场时，服务把 U17 记到 R42 这一行。另一位阿宁是 U32，报名号是 R43。为了看得清楚，这里把编号都写短了。</p>
+    <p>这两条是在隔离的试用库里，重新登录、重新报名得来的。之前的记录没有账号，哪怕昵称完全对得上，也别请 AI 按名字把它们分给新账号。</p>
+    <p>登录成功以后，网站和浏览器可以维持一段<span data-term="会话">会话</span>。比如浏览器下次发请求，会按约定带上网站发给它的会话凭据。服务查过凭据是否还有效，才知道这一趟是哪个账号来的。阿宁换到电脑，重新登录同一个账号，仍然是 U17。她把昵称改成「周五加班」，原来那条报名照样归她。</p>
+    <p>确认你是谁，叫<span data-term="身份验证">身份验证</span>。确认你能对这条报名做什么，叫<span data-term="授权">授权</span>。你们商量了一下，只有组织者确认过的本群成员能看名单。报名开放时，每个人可以报自己，也只能取消自己的那条。群聊本身和这个工具还没打通，谁进群、谁退群，得有人在工具里把资格更新好。</p>
+
+    <figure class="lab" id="same-name">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="谁提交取消 R42 的请求">
+          <button type="button" data-v-choice="other" aria-pressed="true">阿宁 · U32</button>
+          <button type="button" data-v-choice="owner" aria-pressed="false">阿宁 · U17</button>
+          <button type="button" data-v-choice="former" aria-pressed="false">U17 已退群</button>
+          <button type="button" data-v-choice="expired" aria-pressed="false">登录已过期</button>
+        </div>
+        <div class="v-intent">申请取消 <b>第 1 场 · R42</b></div>
+        <ol class="v-checks">
+          <li class="v-pass" data-v-out="step1"><span>登录还有效吗</span><strong data-v-out="identity">有效 · U32</strong></li>
+          <li class="v-pass" data-v-out="step2"><span>还是群成员吗</span><strong data-v-out="member">是</strong></li>
+          <li class="v-fail" data-v-out="step3"><span>报名归谁</span><strong data-v-out="owner">U17，和 U32 不同</strong></li>
+        </ol>
+        <div class="v-entries">
+          <div class="v-highlight"><b>R42</b><span>阿宁</span><span>U17</span><strong data-v-out="r42">有效</strong></div>
+          <div><b>R43</b><span>阿宁</span><span>U32</span><strong>有效</strong></div>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">改动 0 条。U32 也叫阿宁，能取消的是 R43。两条报名都还在。</div>
+      </div>
+      <figcaption>图 5.1　每次都从两条有效报名出发，向服务提交同一个目标。图中展开的是服务内部的核对过程，给申请人的回复用不着带上别人的账号。</figcaption>
+    </figure>
+
+    <h3 id="cancel-one-record">把「自己的」这三个字写到哪儿</h3>
+    <p>在网页上，只给自己的名字旁边放一个取消按钮，挺体贴的。就是有个时间差。早上打开的页面一直没关，下午退群以后，那颗按钮可能还在。于是你请 AI 把服务收到取消请求后，真正改动记录的几行也找出来。</p>
+    <pre><code>UPDATE entries SET active = 0
+WHERE id = :entry
+  AND event_id = :game
+  AND user_id = :me
+  AND active = 1</code></pre>
+    <p>这几行是写给数据库的指令。第一行说，把报名表里选中的记录标成不再有效。后面每多一个 <code>AND</code>，就多一道必须同时符合的条件。报名号要对，场次要对，账号要对，这条报名还得有效。这样找中的最多只有一条。原来的记录留下来，以后还能查出那次取消办过没有。</p>
+    <p>几个冒号后面是等程序填进去的值。最值得追问的是 <code>:me</code> 从哪儿来。报名号可以由页面告诉服务，账号得从服务核验过的会话里取。请求里即便另写了一个「我是谁」，也不能拿来替这一步做主。</p>
+    <p>上面只摘了最后改记录的部分。同一次办理中，服务还要先核对群成员资格和场次是否开放，再按条件修改，检查实际改了几条。没改到就别宣布取消成功，也别为了解释原因把另一位阿宁的资料发出去。查名单的地方同样要验资格，退出账号以后也要收起上一个人的名单。</p>
+    <p class="source">OWASP 的<a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">授权指南</a>专门谈到每次请求都要查权限，以及为什么不能单凭记录编号放行。</p>
+    <p>两位阿宁先后取消又报回来，互不影响。你们在试用库里又添了几个人，把人数凑到七。还剩最后一个位置，两个窗口上的「报名」按钮都亮着。</p>
+  </section>
+
+  <section class="chapter" id="ch06" data-title="第八个名额">
+    <h2>还差一人，两个人都报上了</h2>
+    <p>群里接龙时，一下冒出两个「8」，大家还可以往上翻，看哪条消息排在前头。报名页里，两个人各自收到一句「报名成功」，再刷新一下，明明白白列了九个人。这时候再去跟其中一位解释今天只能来八个人，已经晚了。</p>
+    <p>你请 AI 把检查人数的地方找出来。网页读到八个人，就把按钮变灰。服务收到报名，自己也会数一遍，够八个就不收。单独请第九个人来试，确实报不上去。</p>
+    <p>换个试法。准备两个不同的账号，都还没报过名。让 AI 在试用版里临时加个停顿，甲查到七人时先停在那里，把机会让给乙。乙也查到了七人。现在甲继续，往表里添了一行。轮到乙继续，它拿来做决定的，还是刚才那个七。</p>
+
+    <figure class="lab" id="last-place">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="两次报名怎样查人数、写记录">
+          <button type="button" data-v-choice="apart" aria-pressed="true">分开查和写</button>
+          <button type="button" data-v-choice="together" aria-pressed="false">先取得写入机会</button>
+          <label class="v-switch"><input type="checkbox" data-v-out="reverse">乙先到</label>
+        </div>
+        <div class="v-steps">
+          <div class="v-lane"><b>顺序</b><b>甲的请求</b><b>乙的请求</b></div>
+          <div class="v-lane"><span>1</span><span data-v-out="a1">读到 7 人</span><span class="v-empty" data-v-out="b1">—</span></div>
+          <div class="v-lane"><span>2</span><span class="v-empty" data-v-out="a2">—</span><span data-v-out="b2">读到 7 人</span></div>
+          <div class="v-lane"><span>3</span><span data-v-out="a3">写入，成为第 8 人</span><span class="v-empty" data-v-out="b3">—</span></div>
+          <div class="v-lane"><span>4</span><span class="v-empty" data-v-out="a4">—</span><span class="v-over" data-v-out="b4">写入，成为第 9 人</span></div>
+        </div>
+        <div class="v-spots" aria-hidden="true">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+          <span class="v-last" data-v-out="eighth">甲</span><span class="v-extra" data-v-out="ninth">乙</span>
+        </div>
+        <div class="v-tools v-slider">
+          <label for="v-race-step">停在第几步</label>
+          <input id="v-race-step" data-v-out="step" type="range" min="0" max="4" step="1" value="4">
+          <output for="v-race-step" data-v-out="count">第 4 步 · 9 人</output>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">乙写入时，甲已经报上了。两次写入一前一后，两次决定却都依据同一个 7。最后有 9 人。</div>
+      </div>
+      <figcaption>图 6.1　从七条有效报名开始。每行往下走一步，横着看同一刻的两次请求。先取得写入机会的一方先数人，另一方等到可以写入才重新数。</figcaption>
+    </figure>
+
+    <p>这就是<span data-term="并发">并发</span>带来的麻烦。两件事的办理时间有重叠，并不要求两次写入发生在同一瞬间。哪怕是一个只准轮流写的数据库，查人数时看见的七，和轮到自己写入时实际有几个人，中间照样能岔开。</p>
+
+    <h3 id="write-first">把排队的地方往前挪</h3>
+    <p>在这份 SQLite 数据库里，可以请 AI 把查人数和写报名放进同一个<span data-term="事务">事务</span>。把一件事要改的几处一起办理，成功时一并提交，办到一半出错就一起撤销。这里还要特意交代，<strong>在数人以前就取得写入的机会。</strong></p>
+    <p>落实到这一版，开头那句叫 <code>BEGIN IMMEDIATE</code>。甲取得写事务，再核对资格、场次和已有报名，数到七，写入，最后用 <code>COMMIT</code> 提交。提交成功才回「报名成功」。这段时间里，乙不能也取得同一份库的写事务。等轮到乙，它从头检查，数到的是八，回的就是「满员」。</p>
+    <p>乙也可能没等到。数据库忙，开头那句就可能失败。这时候连人数都没查过，不能跟乙说满了。可以短暂等一等，有限次地重新尝试，始终忙就告诉页面稍后再试。途中出错要清理尚未结束的事务，不能沿用上一次查到的数字。等网络回信这样费时的事，尽量别夹在占着写入机会的这几步里。</p>
+    <p>有时 AI 在改动说明里只写了「已加事务」。不妨让它拿图里的两条请求，标出各自在哪一行必须等，等完从哪一行接着做。换成别的数据库，可能允许两边同时开始写事务，光把这几个词搬过去就不管用了。</p>
+
+    <h3 id="one-active-entry">一个人也可能按两次</h3>
+    <p>再让同一个人开两个页面。他第一次报完，才有六个人。第二次再数，确实还有空位。你和球友得再定一条规矩，每个账号在同一场里，最多只能有一条有效报名。</p>
+    <pre><code>CREATE UNIQUE INDEX one_active
+ON entries(event_id, user_id)
+WHERE active = 1</code></pre>
+    <p>这是让数据库帮着守的一个<span data-term="唯一约束">唯一约束</span>。只拿有效记录里的「场次号、账号」这对值来比，已经有相同的一对，就不许再添。取消之后，旧记录还在，只是已经不再参加比较，这个人就可以重新报名。这里两列都要求有值，不能留空。</p>
+    <p>这条约束挡得住一个人占两个位置，九个不同的人却能有九对不同的值。所以所有能往名单里添人的入口，包括以后可能加的组织者补录，都要守住同一套查人数和写入的顺序。</p>
+    <p class="source">SQLite 文档分别说明了<a href="https://www.sqlite.org/lang_transaction.html">什么时候取得写事务</a>和<a href="https://www.sqlite.org/partialindex.html">只要求一部分记录唯一的办法</a>。</p>
+    <p>你把两个账号抢一席、一个账号点两次都试了一遍。临到收工，阿宁提起球馆门口的信号。要是她正好走到那里，按下报名，转了半天也没收到回话，还能再按一下吗？</p>
+  </section>
+
+  <section class="chapter" id="ch07" data-title="没收到回信">
+    <h2>那一下到底算不算</h2>
+    <p>阿宁手机上一直转圈，有两种完全不同的可能。第一种，消息没送到服务，等再久也不会多出一条报名。第二种，消息送到了，服务已经办好，回信没能送到阿宁手上。站在球馆门口看那只转圈的手机，实在分不清是哪一种。</p>
+    <p>好在刚才加过一条规矩，一个人不能同时占两个位置。再按一遍，哪怕第一次已经办成，也不会多占一席。看起来可以放心了。</p>
+    <p>把时间稍微拉长一点。还是用试报名的第 1 场和 U17，从阿宁第一次报上 R42 那里往后看。手机没收到成功回信，准备过会儿自动再发。阿宁回到电脑旁，看见自己已经在名单上。偏偏周六要加班，她在电脑上取消了 R42。过了一会儿，<strong>手机替她把最早那次报名又送到了一遍。</strong></p>
+    <p>这回数据库里确实没有她的有效报名。只靠上一章那条约束，手机就能把她刚取消掉的位置又占回来。</p>
+
+    <h3 id="one-intention">分清「再送一次」和「我又想来了」</h3>
+    <p>你请 AI 让页面在阿宁头一次点报名时，就给这件事取个<span data-term="操作号">操作号</span>，这里简写成 K7。先把这个号和待办的内容记好，再往外发。没收到答复，重送的还是 K7。服务在同一份数据库里留一笔，U17 的 K7 办的是第 1 场报名，办成的那条叫 R42。</p>
+    <p>后来取消是另一件事，叫 K8，指明取消 R42。手机上迟到的 K7 真来了，服务查到已经办过，给回原来那次的结果，名单一笔也不动。这种同一件事再送一遍，效果仍然只有一份的做法，叫<span data-term="幂等">幂等</span>。</p>
+    <p>等到周五，加班取消，阿宁自己又想来了。她和上回报的是同一场，用的也是同一个账号。这次得给她一个新号 K9。恰好还有位置，办好了，给她一条新的报名 R44。R43 还留给另一位阿宁。</p>
+
+    <figure class="lab" id="late-message">
+      <div class="lab-stage">
+        <div class="v-intent">第 1 场 · U17 <b>已经办好的三件事</b></div>
+        <ol class="v-journal">
+          <li><b>K7</b><span>报名</span><strong>建了 R42</strong></li>
+          <li><b>K8</b><span>取消 R42</span><strong>R42 失效</strong></li>
+          <li><b>K9</b><span>重新报名</span><strong>建了 R44</strong></li>
+        </ol>
+        <div class="v-tools" role="group" aria-label="在三件事办完以后再到达的请求">
+          <button type="button" data-v-choice="again" aria-pressed="true">重发 K7</button>
+          <button type="button" data-v-choice="cancel" aria-pressed="false">重发 K8</button>
+          <button type="button" data-v-choice="old" aria-pressed="false">另一页取消 R42</button>
+          <button type="button" data-v-choice="changed" aria-pressed="false">拿 K8 取消 R44</button>
+          <button type="button" data-v-choice="now" aria-pressed="false">现在取消 R44</button>
+        </div>
+        <div class="v-arrival"><span>接着又收到</span><b data-v-out="message">K7 · 报名</b></div>
+        <div class="v-pair v-answers">
+          <div>这次答复<strong data-v-out="answer">当时建了 R42</strong></div>
+          <div>现在的有效报名<strong data-v-out="active">R44</strong></div>
+        </div>
+        <div class="v-note" aria-live="polite" data-v-out="note">旧回执说的是 K7 办成时的事。现在查名单，R42 已经取消，阿宁占的位置叫 R44。</div>
+      </div>
+      <figcaption>图 7.1　把第四次来信换掉，前面三件事保持不变。操作号认出曾经办过的事，报名号认出这一次要改的记录。</figcaption>
+    </figure>
+
+    <p>还有一封容易漏掉的消息。阿宁之前在两个页面都点过取消。其中一个是 K8，早就办好了。另一个页面发出的那次有自己的新号，直到 R44 建好才第一次送到。服务查不到它的旧回执，照样得去办。幸好第五章那几行写的是「取消 R42」，能改动的记录为零。如果写成「取消 U17 现在的报名」，这一封就会把 R44 划掉。</p>
+
+    <h3 id="one-commit">两笔记录一起留下</h3>
+    <p>这一次看 AI 改的代码，可以让它指出两笔写入中间要是突然停电会怎样。一笔是名单，另一笔是操作号、原先要办的内容和办理结果。只留下前一笔，重发时认不出旧事。只留下后一笔，就会有人拿着成功回执却始终找不到报名。让它们在上一章那个写事务里一起提交，才好对账。</p>
+    <p>每封来信都先核验账号和当前权限。在写事务里按「账号、操作号」找旧结果，这一对也得唯一。找到就核对场次、动作和目标，内容换了要拒绝。没有旧结果，才按现在的名额和报名状态办理。这样连两封 K7 紧挨着到也有先后，后办的一封能查到前一封留下的回执。你们还约定，明确答过「满员」也记下来。后来有人退出，阿宁想补位，点的是一次新的报名。</p>
+    <p>服务里的这些记录，至少保留到场次已经关闭、约好的重试期也已过去。旧场关闭后不再接受新的改动。页面遇到超时，先显示「还没确认」，带原号有限次重试，再取一次当前名单。要是换了账号，别接着替上一个人发。连原号也找不回了，先查记录，请本人确认下一步。</p>
+    <p class="source">Amazon Builders’ Library 的<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">安全重试设计</a>也讨论了迟到的消息、同号不同内容和结果保留多久。</p>
+    <p>到这里，你们试过的几种意外，光靠两个人拿手机轮流点，已经不容易再凑齐一遍了。下一次 AI 改动报名页，最好还能把它们原样请回来。</p>
+  </section>
+
+  <section class="chapter" id="ch08" data-title="验收和发布">
+    <h2>这一次，可以把链接发出去了</h2>
+    <p>你问 AI 改完没有，它把几项测试结果列给你看。打开页面，通过。填名字，通过。刷新后名字还在，也通过。</p>
+    <p>这三项读起来都很眼熟。把最早那个只能在自己手机上用的版本找出来，它也能一项不落地通过。好在第二章把这版留在了 Git 里。你请 AI 另开一个目录把它取出来，用两个互相独立的浏览器，给旧版和现在这版各做一次同样的检查。</p>
+    <blockquote>甲先报，乙再打开，记下乙看到了谁。乙也报完，甲刷新，记下甲看到了谁。把跑的是哪一版、每一步实际看到了什么都留下来。</blockquote>
+    <p>旧版里，乙第一次打开就看不到甲。新版里，两个人先后看到了对方。这样的结果，才让你知道一旦有人把之前那个毛病改回来，这项检查真的会出声。</p>
+
+    <figure class="lab" id="test-versions">
+      <div class="lab-stage">
+        <div class="v-intent">四版都能通过「自己刷新」<b data-v-out="passed">通过的有 2 版</b></div>
+        <table class="v-matrix">
+          <thead>
+            <tr>
+              <th scope="col">名单的存法</th>
+              <th scope="col"><label><input type="checkbox" data-v-out="share" checked>看彼此</label></th>
+              <th scope="col"><label><input type="checkbox" data-v-out="replace" checked>换实例</label></th>
+              <th scope="col"><label><input type="checkbox" data-v-out="race">争一席</label></th>
+              <th scope="col">通过</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">各人浏览器</th><td class="v-no">否</td><td>是</td><td class="v-omit">—</td><td class="v-no">否</td></tr>
+            <tr><th scope="row">服务内存<span>分开查写</span></th><td>是</td><td class="v-no">否</td><td class="v-omit">—</td><td class="v-no">否</td></tr>
+            <tr><th scope="row">持久盘<span>分开查写</span></th><td>是</td><td>是</td><td class="v-omit">—</td><td>是</td></tr>
+            <tr><th scope="row">持久盘<span>排队查写</span></th><td>是</td><td>是</td><td class="v-omit">—</td><td>是</td></tr>
+          </tbody>
+        </table>
+        <div class="v-note" data-v-out="note" aria-live="polite">两种写到持久盘上的版本都通过了。要分出它们，还得请两个人来争最后一席。</div>
+      </div>
+      <figcaption>图 8.1　每一行是一版，短横线表示这次不查。换实例后，仍用原浏览器看自己的名字。争一席时预先让两边都看见七人，检查是否恰好一人报成。</figcaption>
+    </figure>
+
+    <h3 id="make-the-bug-repeat">把上次出错的顺序也留下</h3>
+    <p>有的测试一句「同时点」还不够。甲先查完、写完，乙的请求才轮到处理，连那版会超员的程序也能交出一张八人名单。可以请 AI 在测试里把第六章的次序安排好。让甲数完先停，给乙办理的机会，看看乙能不能也数到七，还是得先等甲交出写入机会。然后让甲办完，再看乙的回信和库里最后的记录。</p>
+    <p>再试一次「报名成功，回信丢了」。特意等服务提交完，再让测试拦下回信。直接把手机断网，可能连请求都没送出去。重发、取消、重新报名、旧取消迟到，都要核对最后留下的报名号。还有两位同名球友，用错账号的那次应当一条也改不动。</p>
+    <p>请 AI 把这些检查写成能重复运行的<span data-term="自动化测试">自动化测试</span>，和代码一起交进 Git。交给你看的结果里，分开写清这次实际跑过的、因为缺条件没跑的。你还可以在自己的手机上多试一件它不一定想得到的事，从群聊里点开，登录以后，能不能回到原来那场球。</p>
+    <p class="source">自动开两个互相独立的浏览器环境，可以参看 <a href="https://playwright.dev/docs/browser-contexts">Playwright 的测试隔离说明</a>。两个普通标签页可能还共用着登录状态。</p>
+
+    <h3 id="publish-the-right-copy">谁来接周五晚上的报名</h3>
+    <p>第一次拿到的预览链接，有人替你把那三个网页文件放到了网上。现在你的电脑合上盖子，还得有别的机器替大家接请求、查资格、把名字存到那块盘上。把选好的程序和设置放到那里，让正式网址找到它，这一步叫<span data-term="部署">部署</span>。</p>
+    <p>你和 AI 一起留一份简短的发布记录，写下验收过的代码提交编号、运行它需要的软件版本、启动命令、正式网址，以及服务打开的是哪一份库。放到网上后，从正在运行的程序里再读一次版本号。在自己电脑上看到的最新提交，和群里点开时用到的版本，有时会差上好几次。</p>
+    <p>试用和正式各用一份库，各自的登录设置和备份也要分开。服务自己用的密钥留在服务端。浏览器能下载的文件，球友自然也能读到。哪怕 AI 把一串秘密从代码挪到了设置文件，只要生成网页时又把它塞进了脚本，照样会送到手机上。</p>
+    <p>你们先在试用环境换过实例、取回过备份，再给正式环境开好单独的持久盘和备份。用群里要发的那条 HTTPS 链接验最后一遍，退出登录看不见名单，成员登录回到第一场，日期、球馆、上限八人都对。先备好暂停报名和改回接龙的办法，遇到对不上账的情况，就留住记录再查。</p>
+    <p>群里原来的接龙已经有四位。你先给这四位开通资格，请他们各自登录确认，名字和位置都核对好，再把其他球友加进来。把最初的预览页下线，群里接龙停在这里，以后从这条新链接往下接。正式名单上已经有了四个人。</p>
+  </section>
+
+  <section class="chapter" id="ch09" data-title="消失又出现的名字">
+    <h2>刚闪了一下，名字又没了</h2>
+    <p>第五位朋友从群里点进来，碰上件怪事。她在报名页里点了一下刷新，等它更新的工夫，顺手报了名。自己的名字明明出现过，紧接着又没了。她把页面整个重新打开，这次又好端端排在第五。</p>
+    <p>这句「出现过」值得原样留给 AI。要是只剩一句「有人报不上」，很容易又从数据库存没存住、按钮能不能点开始改。你们手上还有两条线索。她看到名字是在报名之后，第一次点的是页内刷新，原来的四个人一直留在屏幕上。</p>
+
+    <h3 id="trace-three-requests">把三封回信按到达的时间排一遍</h3>
+    <p>先记下大概时间、场次和页面版本。服务每收到一次请求，给这一趟分一个<span data-term="请求编号">请求编号</span>，回信和运行日志里都带上。这样你们在试用环境重演时，就能把浏览器「网络」里的一行，和服务收到它、办完它的记录对起来。这里的编号每趟都换，同一个 K7 发了两趟，就有两个请求编号。</p>
+    <p>让 AI 用四个假名字起步。第一次刷新时让服务读完名单，先送出状态码和一条说明，要求浏览器不要存下这份回复留着下次用。暂时扣住名单正文。第三章接连写下的两个 <code>await</code>，这时候第一个已经等到了，第二个还在等。接着报名，等成功之后的那次刷新画完，再把第一份回信放出来。第五个名字果然又消失了。</p>
+    <p>下图用重演时的一组示例时间，把三趟消息都放在同一只钟上。第一行 N31 最先发，服务读到四人。第二行 N32 报名成功。第三行 N33 是成功后自动取的新名单，里面已经有五人。</p>
+
+    <figure class="lab" id="reply-order">
+      <div class="lab-stage">
+        <div class="v-trace">
+          <div class="v-axis"><span>请求和内容</span><div><b>0</b><b>400</b><b>800</b></div><span>到达时间</span></div>
+          <div class="v-trace-row"><span><b>N31</b> 读到 4 人</span><div class="v-rail"><i data-v-out="bar" style="width:81.25%"></i></div><span class="v-ms" data-v-out="first">650 ms</span></div>
+          <div class="v-trace-row"><span><b>N32</b> 报名成功</span><div class="v-rail"><i></i></div><span class="v-ms">180 ms</span></div>
+          <div class="v-trace-row"><span><b>N33</b> 读到 5 人</span><div class="v-rail"><i></i></div><span class="v-ms">320 ms</span></div>
+        </div>
+        <div class="v-tools v-slider">
+          <label for="v-delay">第一份名单多久才到</label>
+          <input id="v-delay" data-v-out="delay" type="range" min="50" max="750" step="50" value="650">
+          <output for="v-delay" data-v-out="delayLabel">650 毫秒</output>
+        </div>
+        <div class="v-tools">
+          <label class="v-switch"><input type="checkbox" data-v-out="guard">报名开始就让上一次读取作废</label>
+        </div>
+        <div class="v-pair v-answers">
+          <div>N33 刚画完<strong>屏幕上 5 人</strong></div>
+          <div>全部收到以后<strong class="v-canceled" data-v-out="last">屏幕上 4 人</strong></div>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">第 320 毫秒，N33 画出五人。第 650 毫秒，N31 把旧的四人名单又画在了上面。库里仍然有五人。</div>
+      </div>
+      <figcaption>图 9.1　横条从发出请求画到页面收到完整回信，单位是毫秒。第一份名单始终在第五个人报名前就已读好，改变的是它回来有多晚。</figcaption>
+    </figure>
+
+    <p>三趟请求各自都办对了。浏览器收到一份名单就画一遍，恰巧最后到的是最早读出的四人名单。数据库里的记录一直好好的。球友看到自己的名字闪了一下，也确实没看错。</p>
+
+    <h3 id="retire-old-reads">改完，再让同一封信迟到</h3>
+    <p>你请 AI 只改接收名单的地方。给这张页面上的读取编个顺序号，每次出发前加一。回信到手，先拿出发时记下的号，跟页面上目前的号比一比。下面摘的是顺利收到回复时的几行。</p>
+    <pre><code>let version = 0
+
+async function refresh() {
+  const mine = ++version
+  const names = await loadNames()
+  if (mine === version) draw(names)
+}</code></pre>
+    <p>两个加号让 <code>version</code> 加一，再把加好的数交给 <code>mine</code> 留在这一次调用里。等回信的工夫，另一趟刷新又把 version 往前拨过，两个数就对不上了。末尾那行只在两个数相等时画名单。</p>
+    <p>这页还约好，开始报名或取消时先把号往前拨一格，让之前发出的读取立刻过期，办理中暂缓别的刷新，办完再取。切换账号、换场次也要让旧回复作废。连显示「刷新失败」之前也得比一下号，免得一封迟到的坏消息盖住刚刚成功的好消息。</p>
+    <p>这个号码管的是哪次读取还能改这张屏幕。要是最后发出的请求本身就拿到了网站早先存下的旧副本，号码再新也无济于事。这里每次从同一份库现查，个人名单的回复还明确要求浏览器和中间服务不要缓存。</p>
+    <p>有了复现的办法，就把这个次序留作<span data-term="回归测试">回归测试</span>。修正前等三封信到齐，屏幕是四，库里是五。修正后两边都是五。把这两组结果交给 AI 核对就够了，球友的姓名、登录凭据和整份运行日志都不必贴进对话框。</p>
+    <p>周六下午，八个人到了南馆。这场球打完，你把第 1 场关掉，原链接还可以看，不再收报名和取消。晚上再约下周，大家订到了东馆的大场，这次能来十个人。</p>
+  </section>
+
+  <section class="chapter" id="ch10" data-title="下周换大场">
+    <h2>把八改成十，上周怎么办</h2>
+    <p>周一，你把东馆的场地确认单翻出来。这一回跟 AI 说要改什么，一句话就够了。东馆比南馆多两个位置，报名上限从八人改成十人。</p>
+    <p>AI 把服务里的一行 <code>const limit = 8</code> 指给你看。写入前拿这个数和已报人数比，给网页的回信也带着这个数。只改一处，页面和服务就都知道可以来十个人了。</p>
+    <p>在试用环境把上周那场球也调出来，页面上赫然写着「南馆，已结束，8 / 10」。周六还满满当当，今天看上去，倒像有两个人没来。</p>
+    <p>于是给 AI 补一条很具体的验收办法。把群里两条链接并排打开。<code>/s/1</code> 仍是 6 月 6 日的南馆，八人满，不能再改。<code>/s/2</code> 是 6 月 13 日的东馆，已经报了八个人时，还得再收两人。以后再订南馆，还能开八人的场。</p>
+
+    <h3 id="give-games-capacity">把这个数放回那一场球里</h3>
+    <p>第四章分开的两张表，这次省了不少功夫。日期和球馆跟着场次走，容量也跟着场次走。第一场已经有自己的那一行，添上一列 <code>capacity</code> 存八。第二场另添一行，填十。上周每条报名依旧指向第一场，一个报名号都不用改。</p>
+    <p>在已经有人用的数据库里，怎样从原来的表走到新的表，要留下能按顺序重做的记录。这种变更常叫<span data-term="数据库迁移">数据库迁移</span>。你请 AI 先把备份恢复到隔离的副本上，在那里试一次给场次表加列。</p>
+    <pre><code>ALTER TABLE events
+ADD COLUMN capacity INTEGER NOT NULL DEFAULT 8
+CHECK (typeof(capacity) = 'integer' AND capacity &gt; 0)</code></pre>
+    <p>读起来最要紧的是 <code>DEFAULT 8</code>。原先那些行没有这一列，SQLite 再读它们时会给出八。以后新开一场忘了填，读到的也是八。所以开东馆这场，写入时明确填十，存好还要重新读出来对一下。最后一行要求存下来的是大于零的整数。</p>
+    <p>请 AI 在副本上把旧程序也开起来试。要是旧程序添加一场球时只按顺序给了几个值，没写明要填哪些列，忽然多一列，原来那条指令就可能执行不了。就连读取时习惯于把整行按固定位置拆开，也值得检查。旧程序能跟新表一起用，得试过才知道。</p>
+    <p class="source">SQLite 对<a href="https://www.sqlite.org/lang_altertable.html">加列和默认值的说明</a>里，还写了哪些约束会让加列时需要检查已有记录。</p>
+
+    <h3 id="rollback-target">两个版本都能启动，答案却不同</h3>
+    <p>请 AI 先做一个兼容版。它认得新加的容量，收人也按每场的容量判断，网页收到的回信格式还跟原来一样。换版时，同一台机器上可能有一阵子原版还在收尾，兼容版已经开始接请求。即使用的是同一份库，原版还记着那个固定的八。假如阿宁是第九个来报名的，不同的程序会给她不同的答案。</p>
+
+    <figure class="lab" id="mixed-versions">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="在演练副本上比较接请求的程序">
+          <button type="button" data-v-choice="mixed" aria-pressed="true">原版和兼容版</button>
+          <button type="button" data-v-choice="ready" aria-pressed="false">兼容版和新版</button>
+          <button type="button" data-v-choice="back" aria-pressed="false">退到兼容版</button>
+        </div>
+        <div class="v-intent">南馆 /s/1 已结束 · 8 人场<b>东馆 /s/2 开放 · 10 人场</b></div>
+        <div class="v-tools v-slider">
+          <label for="v-booked">东馆已有几人</label>
+          <input id="v-booked" data-v-out="joined" type="range" min="7" max="10" step="1" value="8">
+          <output for="v-booked" data-v-out="total">8 人已报</output>
+        </div>
+        <div class="v-worker">
+          <div><b data-v-out="versionA">原版 · 一律按 8 人</b><strong class="v-canceled" data-v-out="decisionA">答复已满</strong></div>
+          <div class="v-seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="v-closed"></i><i class="v-closed"></i></div>
+        </div>
+        <div class="v-worker">
+          <div><b data-v-out="versionB">兼容版 · 读到 10 人</b><strong data-v-out="decisionB">接收第 9 人</strong></div>
+          <div class="v-seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="v-open"></i><i class="v-open"></i></div>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">第 9 人能不能来，取决于请求落到哪一版。正式开放东馆以前，得先让所有还在接报名的程序都读得懂容量。</div>
+      </div>
+      <figcaption>图 10.1　两次试验各自从同一份东馆名单开始。实心格已经有人，空心格还能报，斜纹是原版没有算进去的两个位置。</figcaption>
+    </figure>
+
+    <p>你和 AI 把发版分成两趟。第一趟暂停写入，等已经接手的报名都办完，备好正式库的副本，加列，核对旧场，再换上兼容版。旧网页还能收到原来那些字段，认得回信里的上限。要是有个旧页面把八写死在自己那头，就得提示它刷新，服务依旧按场次把关。</p>
+    <p>等所有能接报名的程序都换好，才发第二版，给组织者添上开十人场的入口。验收时再补两步，第十一个人报不上，上周的链接也确实没法再添人或取消。</p>
+    <p>要是新入口出了问题，可以把程序退回已经认得容量的兼容版，东馆现有的十个位置仍能照常办理。这样的<span data-term="回滚">回滚</span>在副本上也要做一回，让第九个人真的报进去，再退程序，看这一条报名还在不在，第十个人还能不能报。直接退到写死八人的原版，哪怕页面能开，也接不住这份新名单。</p>
+    <p>周五晚上，东馆刚好报到八个人。你把原链接和新链接都留给下周接手约球的朋友。还有件事得一起做一遍，万一以后有人把名单弄丢了，两个人都知道去哪儿找。</p>
+  </section>
+
+  <section class="chapter" id="ch11" data-title="第二个周六">
+    <h2>第二个周六</h2>
+    <p>周五晚上八点，东馆的名单上有八个人。那时做完的一份备份里，也有八个人。第二天一早，你和朋友照着 AI 整理的步骤，把备份放到另外一个地方，拿匹配的程序打开。两张名单放在一起，顶上都是「8 / 10」。</p>
+    <p>往下看到最后一行，两张表上却是两个不同的名字。你们把报名号也调出来。备份里是 R78，正式名单上已经换成了 R79。</p>
+
+    <figure class="lab" id="restore-copy">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="用同一份备份对照不同时刻的原库">
+          <button type="button" data-v-choice="snapshot" aria-pressed="false">20:00 备份</button>
+          <button type="button" data-v-choice="leave" aria-pressed="false">20:07 取消</button>
+          <button type="button" data-v-choice="fill" aria-pressed="true">20:12 补位</button>
+        </div>
+        <div class="v-history" aria-hidden="true">
+          <div class="v-stamp"><b>20:00</b>存下副本</div>
+          <div class="v-stamp"><b>20:07</b>R78 退出</div>
+          <div class="v-stamp"><b>20:12</b>R79 报名</div>
+        </div>
+        <div class="v-ledgers">
+          <div><span>东馆</span><b>恢复出的副本</b><b data-v-out="live">20:12 的原库</b></div>
+          <div><span>R71 至 R77</span><span>7 条有效</span><span>7 条有效</span></div>
+          <div data-v-out="row78" class="v-mismatch"><span>R78</span><span>有效</span><span data-v-out="old">已取消</span></div>
+          <div data-v-out="row79" class="v-mismatch"><span>R79</span><span>还没有</span><span data-v-out="newer">有效</span></div>
+          <div><span>合计</span><b>8 人</b><b data-v-out="total">8 人</b></div>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">两边都是八个人。直接拿副本顶上去，R78 会被算回来，后来补位的 R79 反倒找不到了。</div>
+      </div>
+      <figcaption>图 11.1　副本保留的是晚上八点那一刻。演练时原库还在，可以逐条比对。多出来的一次取消和一次报名，刚好从总人数上抵消了。</figcaption>
+    </figure>
+
+    <p>备份没坏。晚上八点零七分，有位球友退出。八点十二分，另一位朋友补进来。昨天如果真把那块盘弄丢了，光靠八点的备份，根本看不出后来这两件事。要把名单补齐，还得知道<strong>这段时间里，我们答应过谁可以来，又替谁取消过。</strong></p>
+
+    <h3 id="practice-recovery">在别处把一场球找回来</h3>
+    <p>你们把刚才做过的事写进项目的交接说明。备份用 SQLite 提供的在线备份办法，从正在使用的库里取一份前后一致的副本。有些运行方式下，刚提交的记录可能还在主文件旁边的日志里，在文件夹里只挑 <code>ball.db</code> 复制一份，就可能漏掉它们。</p>
+    <p>副本放到原盘损坏也能取到的地方，限制谁能读，记好生成时间和对应的数据库版本。演练<span data-term="恢复">恢复</span>时，先对着新路径核实一遍，测试程序既不会连回原库，也不会真的给球友发通知。请 AI 帮忙整理检查步骤，可以给它表的结构和假数据，真实副本留在受控的地方。</p>
+    <p>打开副本，先查文件和表有没有损坏，再查报名引用的场次还在不在。两张表之间这层关联，可以在建表时用<span data-term="外键">外键</span>写明。SQLite 里常用的 <code>PRAGMA integrity_check</code> 不含外键检查，后者另有一句 <code>PRAGMA foreign_key_check</code>。哪怕两项都过了，也把两场球分别打开，核对容量、有效报名号、取消记录和操作回执。刚才那两份库，前两项检查就都能过。</p>
+    <p class="source">SQLite 的<a href="https://www.sqlite.org/backup.html">在线备份</a>、<a href="https://www.sqlite.org/wal.html">预写日志</a>和<a href="https://www.sqlite.org/pragma.html#pragma_integrity_check">完整性检查</a>说明了这几项操作各自能保住什么。</p>
+    <p>真遇到事故，先暂停新的报名和取消，留好还在的原件，圈出从最后一份可靠副本到停写这一段时间。有独立保留的变更记录，就按顺序在副本上核对、补回，连当时的操作号和结果也要一起核实。要是只剩一张报名成功的截图，它能帮着找回当时的报名号，没法证明后来没取消。拿不准的，先和本人确认，别急着把位置放出去。</p>
+    <p>这回只差十二分钟，就有两件要追。你们据此商量，报名最密的时候隔多久备一次，万一出事最多能接受逐个去问多少人。把从找到备份到能重新查名单实际花的时间也写下来。碰上开场前十分钟才出事，可能得由组织者先在群里接管。</p>
+
+    <h3 id="pass-it-on">轮到下周的人来试</h3>
+    <p>接班的朋友用自己的账号登录，在试用环境开一场球，照说明停一次报名，再独立找到试用库的备份、打开副本。你们在正式工具里交接组织权限，核对旧权限已经收回。交出去的还有正在用的版本号、两场球的链接、能退回哪一版、出事找谁。谁都不用把自己的密码发到群里。</p>
+    <p>至于球友的名字，大家约好保留多久，旧场次和备份到期一起安排清理。连同以后从旧副本恢复时，怎样把已经应当删掉的资料再清掉，也记在了说明里。</p>
+    <p>第二个周六，阿宁报上了第九个位置。出门前她从群里翻出上周那条链接，点开截了张图。南馆，八个人，已结束。她再点开今天那条，把东馆刚刚凑齐的十人名单也截了一张，两张一起发给了你。</p>
+    <p>这次两张截图上的人数还是不一样。你看了看日期，带上球拍，去了东馆。</p>
+  </section>
+  <dl class="glossary">
+    <dt>localStorage</dt><dd>浏览器按来源保存的一小块本地空间，可以拿名字存取文字。普通窗口关掉再开，内容通常还在。换设备、换浏览器配置或清除网站数据，未必找得到。</dd>
+    <dt>同源</dt><dd>比较两个常见的网页地址，看协议、主机名和有效端口能否一一对上。路径和问号后面的参数不参与这次比较。</dd>
+    <dt>相对路径</dt><dd>从一个约定的起点出发去找文件。这里网页里的 ./app.js 按这个页面的地址找到同一层的脚本。换了起点，结果也可能变。</dd>
+    <dt>函数</dt><dd>把几步动作收在一处，别的地方需要时可以调用。报名按钮被点击时就会调用 signUp。</dd>
+    <dt>服务器</dt><dd>接收请求、提供服务的程序，日常也常用来指运行它的机器。你自己的电脑可以临时给浏览器送网页，正式报名时要有球友也能访问的服务。</dd>
+    <dt>Git</dt><dd>记录文件版本的工具。一次提交给选中的内容留下可以指认的版本。电脑上有这个版本，还不表示别人打开链接就能用到。</dd>
+    <dt>接口</dt><dd>程序之间约好的办事方式。这里要讲清往哪个地址发、能提交什么、对方会返回什么，以及没办成时怎么说。</dd>
+    <dt>请求</dt><dd>浏览器发给服务的一次消息。请求网页、取名单、提交报名，都是各自独立的一趟。</dd>
+    <dt>响应</dt><dd>服务给一次请求的答复。除了正文，还有表明处理结果的状态码等信息。服务发出了响应，浏览器也可能没收到。</dd>
+    <dt>内存</dt><dd>运行中的程序临时存放工作内容的地方。这个服务若只把名字记在自己的内存里，停掉再开就找不回那份名单了。</dd>
+    <dt>数据库</dt><dd>按一定结构保存、查找和修改一组数据的地方。这本书用 SQLite 的磁盘数据库。SQLite 也能只在内存里工作，选哪种要看打开方式和实际路径。</dd>
+    <dt>实例</dt><dd>托管平台为程序启动的一份运行环境。换一个实例可以运行同一版程序，原实例的临时磁盘却未必跟过来。</dd>
+    <dt>会话</dt><dd>网站把前后几次访问联系起来的一种办法。登录后，服务能借助经过验证的会话凭据认出账号。凭据会过期，也可能被撤销。</dd>
+    <dt>身份验证</dt><dd>确认当前来访者以哪个身份办事。服务核验过的账号可以用来认人，页面里自己填的昵称不能。</dd>
+    <dt>授权</dt><dd>根据当前身份、要做的事和要动的那条记录，判断是否允许。这本书里两位阿宁都能登录，彼此不能取消对方的报名。</dd>
+    <dt>并发</dt><dd>几件事从开始到结束的时间互相重叠。即使每个小步骤都轮流执行，中间的状态也可能被另一件事改掉。</dd>
+    <dt>事务</dt><dd>数据库把一组操作作为一个整体提交或撤销。几组操作并发时能看到彼此哪些变化，还要看数据库和事务的具体设置。</dd>
+    <dt>唯一约束</dt><dd>要求指定的一列或几列值不重复。这里只在有效报名中检查场次和账号这一对，保留过去的取消记录。</dd>
+    <dt>操作号</dt><dd>用来认出同一次操作的标记。这里由页面第一次提交前生成，重送时沿用，真正再次报名时另取一个。</dd>
+    <dt>幂等</dt><dd>同一个操作执行多次，预期效果和执行一次相同。这里把操作号和结果一起保留，让迟到的重发也不会重新占位。</dd>
+    <dt>自动化测试</dt><dd>把起始条件、操作和预期结果写成可反复执行的检查。每次换版都能再跑一遍，结果的意义取决于它真的检查了什么。</dd>
+    <dt>部署</dt><dd>把选好的程序连同需要的运行条件放到实际提供服务的地方。发布前后都要核实正在运行的版本、设置和它使用的数据。</dd>
+    <dt>请求编号</dt><dd>标记这一次来回的编号，方便把浏览器和服务里的记录对起来。同一操作重发时，操作号不变，每次请求仍有自己的编号。</dd>
+    <dt>回归测试</dt><dd>修改程序之后，把先前能触发问题的条件重新安排一遍，检查修好的问题有没有再次出现。</dd>
+    <dt>数据库迁移</dt><dd>让已有数据库从一个版本走到下一个版本的有序变更，可能调整表的结构，也可能整理已有内容。这里给每场球补上了容量。</dd>
+    <dt>回滚</dt><dd>把一次变更退回到能继续工作的状态。这里退的是程序版本，目标版本还要能正确使用现在的数据库。</dd>
+    <dt>恢复</dt><dd>把保存的副本重新变成可以使用的数据。恢复到哪一个时刻、那以后发生的事能否补齐，要分别核实。</dd>
+    <dt>外键</dt><dd>把一张表里的值和另一张表里已有的记录关联起来的约束。例如一条报名所属的场次号，得能在场次表里找到。使用 SQLite 时，还要确认每个数据库连接都启用了外键约束。</dd>
+  </dl>
+</main>
+</body>
+</html>
