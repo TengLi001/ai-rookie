@@ -12,7 +12,7 @@
 | tweakpane 3.1.10 | dist/tweakpane.min.js | MIT |
 | tailwindcss 3.4.17 | utilities.css | MIT |
 | @fontsource-variable/inter 6.0.2、@fontsource-variable/jetbrains-mono 6.0.2、@fontsource-variable/source-serif-4 6.0.3 | Latin WOFF2，正体 wght、斜体 standard | OFL-1.1 |
-| @fontsource/noto-serif-sc 6.0.1 | 简体中文 800，按书名、章名与小节标题所用汉字取子集 | OFL-1.1 |
+| @fontsource/noto-serif-sc 6.0.1 | 简体中文 800，原书和系列读本的标题字分别取子集（`noto-serif-sc-headings.woff2`、`noto-serif-sc-books.woff2`） | OFL-1.1 |
 
 仅当引入尚未收录的 Tailwind 工具类时，才需在根目录刷新静态样式。动态拼接类名时，请在源文件中保留完整的候选类名。
 
