@@ -1789,7 +1789,6 @@
           '<img src="' + mark + '" alt="" width="34" height="34">ai-rookie' +
         '</a>' +
         '<span class="course-nav-crumb">' + escapeHtml(crumb) + '</span>' +
-        '<div class="course-lab-slot"></div>' +
         '<div class="course-nav-actions">' +
           '<button type="button" class="course-nav-btn" id="ai-course-glossary-trigger" aria-expanded="false" aria-controls="ai-glossary-drawer" aria-label="搜索术语词典" aria-keyshortcuts="/" title="搜索术语词典 (/)">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>' +

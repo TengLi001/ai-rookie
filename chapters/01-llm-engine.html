@@ -1798,7 +1798,7 @@ TICKET_SCHEMA = {
     ]
 
     stream = client.chat.completions.<span class="syn-fn">create</span>(
-        model=<span class="syn-str">"gpt-6-luna"</span>,                <span class="syn-cm"># 与本课顶栏「实操实验台」一致的轻量模型</span>
+        model=<span class="syn-str">"gpt-6-luna"</span>,                <span class="syn-cm"># 与本课右下角「实操实验台」一致的轻量模型</span>
         max_completion_tokens=<span class="syn-num">512</span>,         <span class="syn-cm"># 给回复长度留足余量，防止半路截断</span>
         temperature=<span class="syn-num">0.0</span>,                   <span class="syn-cm"># 分类任务追求稳定，把温度旋钮拧到最低</span>
         messages=messages,
