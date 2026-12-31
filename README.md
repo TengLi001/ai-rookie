@@ -24,17 +24,17 @@
 
 ## 系列书架
 
-有了 AI 帮忙，一张报名表、两套房的比价单、一封写给邻居的信，很快就能有个初稿。接下来还会发生不少事。三本新书各选了一件，从头写到尾。
+这三本书写给平时用 ChatGPT、Claude 或 Gemini 的人。都从日常用得上的事讲起，可以单独读，也不需要先读过原书。
 
-| 读本 | 一路读下去 | 写作提纲 |
+| 读本 | 主要内容 | 写作提纲 |
 | --- | --- | --- |
-| [AI 写好了我的第一个小工具](books/vibe/index.html) | 同一张羽毛球报名表，两个朋友各自只能看见自己的名字。第二周换了场地，上周的报名记录还得留着。 | [11 章](books/vibe/outline.md) |
-| [和 AI 一起做功课](books/decisions/index.html) | 每月少交 200 元，住半年却多花 400 元。搬进新家，比较两份宽带报价，还得翻出上月的手机账单。 | [8 章](books/decisions/outline.md) |
-| [让 AI 帮我改稿，话还是我说的](books/writing/index.html) | “周五先把能定的几项发你。”从回朋友的一句话，写到一封邀请邻居来缝补摊的信。 | [8 章](books/writing/outline.md) |
+| [用 AI 做第一个小工具](books/vibe/index.html) | 请 AI 做一张朋友们共用的羽毛球报名表。看懂网页保存名字的几行代码，检查报名人数、取消权限，学会查错和恢复数据。 | [11 章](books/vibe/outline.md) |
+| [和 AI 一起做功课](books/decisions/index.html) | 第一次租房和办宽带，怎样借助 AI 找到报价里没写的条件，核对引用的原文，算清费用和风险。 | [8 章](books/decisions/outline.md) |
+| [让 AI 帮我改稿](books/writing/index.html) | 用一段书介和一封工作邮件，逐句比较原稿和 AI 的改稿。讲清怎样斟酌措辞和语气、核对数字、保留自己的主张。 | [8 章](books/writing/outline.md) |
 
-启动 `./start.sh` 后从原书首页进入「系列书架」，也可直接打开 [书架文件](books/index.html)。三本书都能连续往下读，图可以随手调，按 `/` 可查本书的词。浏览器分别记住三本书的阅读位置。读书和用图无需密钥。
+[打开系列书架](books/index.html) 即可阅读。使用 `./start.sh` 时，也能从原书首页进入书架。每本书从头到尾都在同一页，按 `/` 可查词，浏览器允许存储时会分别记住三本书的阅读位置。正文、词典和插图都可以在本机使用，无需 API 密钥。
 
-[书架截图](docs/screenshots/09-series-books.png) · [开发进度和验收记录](docs/series-progress.md)
+[书架截图](docs/screenshots/09-series-books.png) · [分支、开发进度和验收记录](docs/series-progress.md)
 
 ---
 
