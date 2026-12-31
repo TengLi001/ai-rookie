@@ -172,6 +172,7 @@
   }
   const contents = panel('全书目录', 'rb-contents');
   const toc = create('ol', 'rb-list');
+  const printList = create('ol', 'rb-print-list');
   toc.append(create('li'));
   toc.firstElementChild.append(link('#cover', '从书首读起'));
   const entries = chapters.map((section, i) => {
@@ -179,6 +180,7 @@
     const anchor = link('#' + section.id, section.dataset.title);
     anchor.prepend(create('b', '', pad(i + 1)));
     row.append(anchor);
+    printList.append(row.cloneNode(true));
     const subsections = create('div');
     for (const h3 of section.querySelectorAll(':scope > h3')) subsections.append(link('#' + h3.id, h3.textContent));
     if (subsections.childElementCount) row.append(subsections);
@@ -186,6 +188,7 @@
     return { anchor, subsections };
   });
   contents.content.append(toc);
+  intro.append(printList);
   let current = -1;
   function showToc() {
     hideTip();
