@@ -56,8 +56,8 @@
         }
       });
       text('evidence-note', evidence.checked
-        ? '甲的 1,600 元是算出来的。乙的 0 元有房东的原话作依据。'
-        : '只有截图，甲、乙的中介费都还不知道。按月租算出的差额里还没包括这笔钱。');
+        ? '甲按半个月租金算出 1,600 元。乙的收费说明写明免收，金额为 0 元。'
+        : '两份房源介绍都没写中介费，按月租算出的差额只能用来比较房租。');
     }
     evidence.addEventListener('change', showSources);
     showSources();
@@ -84,10 +84,10 @@
     set(curves, 'point', width((1100 - diff) / 2000));
     const savedRent = money(months * (rentB - rentA));
     let note;
-    if (diff > 0) note = '乙少花 ' + money(diff) + '。甲在房租上省的 ' + savedRent + '抵不过 1,600 元的服务费。';
-    else if (diff < 0) note = '甲少花 ' + money(-diff) + '。房租省了 ' + savedRent + '，其中 1,600 元抵了服务费。';
-    else note = '两套都花了 27,200 元。甲在房租上省下的 1,600 元刚好抵完服务费。';
-    text('rent-note', '住 ' + months + ' 个月，' + note);
+    if (diff > 0) note = '乙少花 ' + money(diff) + '。';
+    else if (diff < 0) note = '甲少花 ' + money(-diff) + '。';
+    else note = '两套总费用相同，均为 27,200 元。';
+    text('rent-note', '租 ' + months + ' 个月，' + note + '甲比乙少交 ' + savedRent + '房租，另交 1,600 元中介费。');
   });
 
   const cashPlot = document.querySelector('#signing-cash .dc-cash-plot');
@@ -100,18 +100,18 @@
     balance('balance-a', available - signA);
     balance('balance-b', available - signB);
     let note;
-    if (available < signA) note = '两套目前都签不了，甲还差 ' + money(signA - available) + '。';
-    else if (available < signB) note = '够付甲，乙还差 ' + money(signB - available) + '。';
-    else note = '两套都付得起。乙要提前多拿出 5,600 元。';
-    text('cash-note', '按原来的付款方式，手头有 ' + money(available) + '，' + note);
+    if (available < signA) note = '付甲还差 ' + money(signA - available) + '，付乙还差 ' + money(signB - available) + '。';
+    else if (available < signB) note = '够付甲的各项费用，付乙还差 ' + money(signB - available) + '。';
+    else note = '两套房都付得起。乙签约时比甲多付 5,600 元。';
+    text('cash-note', '签约预算 ' + money(available) + '，' + note);
   });
 
   const clause = document.getElementById('deposit-clause');
   if (clause) {
     const notes = {
-      amount: '草稿写了 3,200 元。对照甲的房源，正好是一个月的租金。',
-      time: '“结清费用后”说了先后顺序。结清以后当天退，还是过几天退，这段草稿里还找不到。',
-      deduct: '这段只写了结清费用。哪些情形可能扣押金，还得翻一翻其余条款和附件。'
+      amount: '合同草稿写明押金为 3,200 元，与甲报价中一个月的租金相符。',
+      time: '草稿要求先结清费用，没写结清以后最迟几天退还押金。',
+      deduct: '这段草稿没有列出可以扣减押金的情形，需要另查合同的其他条款和附件。'
     };
     buttons(clause, 'clause', item => {
       for (const el of clause.querySelectorAll('[data-word]')) {
@@ -140,12 +140,13 @@
         else count += repeats;
       });
       const name = index ? '乙' : '甲';
-      text(index ? 'count-b' : 'count-a', count + ' 次赶上');
-      if (!late.length) reports.push(name + '五次都赶上');
-      else if (!count) reports.push(name + '五次都迟到，每次 ' + (30 - minutes) + ' 分钟');
-      else reports.push(name + '有 ' + (5 - count) + ' 次迟到，' + (late.length > 1 ? '分别差 ' : '差 ') + late.join(' 和 '));
+      text(index ? 'count-b' : 'count-a', count + ' 次准时');
+      if (!late.length) reports.push(name + '五次都准时');
+      else if (!count) reports.push(name + '五次都迟到，每次迟到 ' + (30 - minutes) + ' 分钟');
+      else if (late.length === 1) reports.push(name + '有一次迟到 ' + late[0]);
+      else reports.push(name + '有两次迟到，分别晚了 ' + late.join(' 和 '));
     });
-    text('days-note', clock + ' 出门，' + reports.join('。') + '。');
+    text('days-note', '按 ' + clock + ' 出门、8:30 打卡计算，' + reports.join('。') + '。');
   });
 
   const streak = document.querySelector('#commute-streak .dc-streak');
@@ -156,16 +157,17 @@
       set(row.querySelector('i'), 'chance', width(chance));
       row.querySelector('b').textContent = percent(chance);
     }
-    text('streak-note', '每天超时的机会若为 ' + odds + '%，连着五天都准时的机会是 ' + percent(chance) + '。');
+    const exact = Math.abs(chance * 1000 - Math.round(chance * 1000)) < 1e-9;
+    text('streak-note', '每天迟到的概率为 ' + odds + '%，连续五天都准时的概率' + (exact ? '为 ' : '约为 ') + percent(chance) + '。');
   });
 
   const filter = document.getElementById('preference-filter');
   if (filter) {
     // Illustrations written for the book. No text is sent to an AI service.
     const examples = {
-      like: ['乙有三次只用 20 分钟，五次里有三次都比甲快。', '这段评语略过了 40 和 50。按 35 分钟算，这两次都没赶上。'],
-      neutral: ['乙三次只用 20 分钟，另外两次用了 40 和 50 分钟。', '按 35 分钟算，五次里三次赶上，两次没赶上。'],
-      worry: ['乙有两次超过了 35 分钟，最慢的一次足足走了 50 分钟。', '这段评语略过了另外三次。那三次乙都比甲快 10 分钟。']
+      like: ['乙的五次通勤中，有三次只花 20 分钟，比甲快 10 分钟。', '评语省略了耗时 40 分钟和 50 分钟的两次记录，两次都超过了 35 分钟。'],
+      neutral: ['乙有三次用时 20 分钟，另两次分别用时 40 分钟和 50 分钟。', '这段评语列出了五次用时。按 35 分钟计算，三次准时，两次迟到。'],
+      worry: ['乙有一次用时 40 分钟，另一次花了 50 分钟，都超过了 35 分钟。', '评语省略了三次用时 20 分钟的记录。这三次乙都比甲快 10 分钟。']
     };
     buttons(filter, 'opinion', name => {
       text('review', examples[name][0]);
@@ -192,26 +194,26 @@
       const short = oddsLabel(steps);
       const long = oddsLabel(30 - steps);
       text('stay-terms', both
-        ? '手头一万元，甲付 8,000 元，乙付 6,800 元，两套都能签。'
-        : '手头一万元，甲付 8,000 元，乙付 13,600 元，只能签甲。');
-      text('short', '半年搬走 ' + short);
-      text('long', '住满一年 ' + long);
+        ? '签约时甲付 8,000 元，乙付 6,800 元，都在一万元预算内。'
+        : '签约时甲付 8,000 元，乙付 13,600 元。只有甲在一万元预算内。');
+      text('short', '租半年 ' + short);
+      text('long', '租一年 ' + long);
       term.querySelector('.dc-chances i').style.width = width(steps / 30);
-      text('pick-a', both ? '选甲 · 400 × ' + short : '选甲 · 唯一能签的房子');
-      text('pick-b', both ? '选乙 · 800 × ' + long : '乙超出预算');
+      text('pick-a', both ? '选甲 · 400 × ' + short : '选甲 · 预算内唯一选择');
+      text('pick-b', both ? '选乙 · 800 × ' + long : '乙需付 13,600 元');
       text('loss-a', money(lossA / 30));
-      text('loss-b', both ? money(lossB / 30) : '签不了');
+      text('loss-b', both ? money(lossB / 30) : '超预算');
       term.querySelector('.dc-regret.dc-b').classList.toggle('dc-unavailable', !both);
       set(term.querySelector('.dc-regret.dc-a i'), 'loss', width(lossA / 30 / 800));
       set(term.querySelector('.dc-regret.dc-b i'), 'loss', width(lossB / 30 / 800));
       const saving = Math.min(lossA, lossB);
-      const choice = lossA === lossB ? '两套的平均开销相同' : '今天选' + (lossA < lossB ? '甲' : '乙');
+      const choice = lossA === lossB ? '两套的平均费用相同' : (lossA < lossB ? '选甲' : '选乙') + '的平均费用较低';
       const extra = saving
-        ? '要是能在签约前确切知道住多久，平均还能省 ' + money(saving / 30) + '。'
-        : '住期已经确定，等更多关于住期的消息也省不下钱。';
+        ? '如果签约前能确定租期，平均还可省 ' + money(saving / 30) + '。'
+        : '这里的租期已经确定，额外信息不会改变选择。';
       text('choice-note', both
-        ? '只算这笔费用，' + choice + '。' + extra
-        : '只要乙仍然付不起，知道住期以后也只能选甲。仅在这两套之间比较，等消息能省 0 元。');
+        ? choice + '。' + extra
+        : '乙超出签约预算，只能选甲。即使提前知道租期，也无法改选乙，因此多省的金额为 0 元。');
     }
     range('probability', oddsLabel, drawTerm);
     monthly.addEventListener('change', () => drawTerm(get('probability').valueAsNumber));
@@ -234,10 +236,10 @@
       set(quote.querySelector('.dc-segments'), 'premium', width(extra / 400));
       text('revised-sign', money(2 * monthly));
       text('revised-total', money(6 * monthly));
-      let note;
-      if (diff > 0) note = '抵掉原先的 400 元优势，甲反而少花 ' + money(diff) + '。';
-      else note = '乙仍然少花 ' + money(-diff) + '。';
-      text('revised-note', extra ? '乙半年多付 ' + money(6 * extra) + '租金，' + note : '按原来的月租，乙半年少花 400 元。');
+      const result = (diff > 0 ? '甲' : '乙') + '少花 ' + money(Math.abs(diff)) + '。';
+      text('revised-note', extra
+        ? '乙半年租金比原价增加 ' + money(6 * extra) + '。按新报价，' + result
+        : '按原月租计算，' + result);
     });
   }
 
@@ -245,8 +247,8 @@
   const setup = get('setup');
   if (retain && setup) {
     function change(diff, duration) {
-      if (diff === 0) return '两种办法' + duration + '花得一样多';
-      return '合办' + duration + (diff > 0 ? '省 ' : '多花 ') + money(Math.abs(diff));
+      if (diff === 0) return '两种方案' + duration + '费用相同';
+      return duration + (diff > 0 ? '省 ' : '多花 ') + money(Math.abs(diff));
     }
     function drawBill() {
       const kept = retain.valueAsNumber;
@@ -259,7 +261,13 @@
       text('new-six', number.format(combined * 6));
       text('once', once);
       text('new-total', money(cost));
-      text('bill-note', change(regular - combined, '每月') + '。' + (once ? '算上一次性费用，' : '') + change(6 * regular - cost, '半年') + '。');
+      const monthlyDiff = regular - combined;
+      const totalDiff = 6 * regular - cost;
+      const prefix = monthlyDiff === 0 ? '' : '合办';
+      const connector = once ? '。计入一次性费用，' + (totalDiff === 0 ? '' : '合办') : '，';
+      text('bill-note', monthlyDiff === 0 && once === 0
+        ? '两种方案每月费用相同，半年总费用都是 714 元。'
+        : prefix + change(monthlyDiff, '每月') + connector + change(totalDiff, totalDiff === 0 ? '半年总' : '半年') + '。');
     }
     range('retain', money, drawBill);
     range('setup', money, drawBill);
