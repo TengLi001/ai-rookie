@@ -98,6 +98,7 @@
 .lab .w-opposite .w-visitor { transform:translate(164px,34px) rotate(180deg); }
 .lab .w-opposite .w-visitor text { transform:rotate(-180deg); }
 .lab .w-queue { color:#31558f; fill:#e9effb; }
+.lab .w-plan :is(.w-queue,.w-shadow) { transition-property:none; }
 .lab .w-plan:not(.w-waiting) .w-queue,.lab .w-opposite .w-shadow { visibility:hidden; }
 @media (prefers-reduced-motion:no-preference) {
   .lab .w-visitor,.lab .w-visitor text { transition:transform .33s ease-in-out; }
@@ -108,10 +109,12 @@
 .lab .w-meter { display:grid; row-gap:10px; margin:20px 0 5px; max-height:25rem; overflow:auto; }
 .lab .w-meter > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(70px,.9fr) 2.5em; align-items:center; gap:9px; line-height:1.55; }
 .lab .w-meter span { overflow-wrap:anywhere; }
+.lab .w-meter em { font-style:normal; font-weight:700; color:var(--wr-red); background:var(--wr-wash); }
+.lab .w-meter .w-period + div { border-top:1px dashed var(--line); padding-top:10px; }
 .lab .w-meter b { color:var(--muted); font:500 14px/1.5 var(--mono); text-align:right; }
 .lab .w-meter i { width:calc(100% * var(--n) / var(--longest, 16)); height:10px; background:linear-gradient(to right, var(--teal) 0 86%,transparent 86%); background-size:calc(100% / var(--n)) 100%; }
 .lab .w-meter .w-many i { background:var(--teal); }
-.lab .w-meter > div:last-child i { --teal:#af5029; }
+.lab .w-meter .w-period i { --teal:#af5029; }
 
 /* A few short strips in place of a whole first draft. */
 .lab .w-headline { margin:15px 0 8px; font:700 clamp(19px,2.1vw,23px)/1.6 var(--serif); }

@@ -162,6 +162,7 @@
         update();
       });
     });
+    update();
   });
 
   exercise('tally', (one, all) => {
@@ -230,9 +231,13 @@
       tail:'末句从“她”接起，顺着上句的人往下讲。前面那句“我钉第一颗”，就隔得远了一点。'
     };
     const buttons = all('[data-beat]');
+    const own = one('#own-rhythm');
+    let ownText = null;
     field.readOnly = false;
     function update() {
       const example = Object.keys(examples).find(key => examples[key] === field.value);
+      if (!example && field.value.trim()) ownText = field.value;
+      own.hidden = ownText === null || ownText === field.value;
       buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.beat === example)));
       const phrases = [];
       let text = '';
@@ -264,7 +269,11 @@
         bar.style.setProperty('--n', String(part.count));
         bar.setAttribute('aria-hidden', 'true');
         if (peak > 45) row.classList.add('w-many');
-        row.append(element('span', part.text), bar, element('b', String(part.count)));
+        const trailing = part.text.match(/[，、。！？；：…,.!?;:”“」』’）】》]+$/u)?.[0] || '';
+        const phrase = element('span', part.text.slice(0, part.text.length - trailing.length));
+        if (trailing) phrase.append(element('em', trailing));
+        if (/[。！？.!?]/u.test(trailing)) row.classList.add('w-period');
+        row.append(phrase, bar, element('b', String(part.count)));
         return row;
       });
       meter.replaceChildren(...rows);
@@ -278,6 +287,11 @@
       field.value = examples[button.dataset.beat];
       update();
     }));
+    own.addEventListener('click', () => {
+      field.value = ownText;
+      update();
+      field.focus({ preventScroll:true });
+    });
     field.addEventListener('input', update);
     update();
   });
@@ -360,21 +374,40 @@
     const a = one('#draft-a');
     const b = one('#draft-b');
     const proof = one('#proof-result');
+    const own = one('#own-drafts');
+    const final = '轮到你时，后头没人等，想自己钉一颗的话，我就陪你。';
+    let ownDrafts = null;
     function update() {
-      proof.replaceChildren(...collate(a.value.slice(0, a.maxLength), b.value.slice(0, b.maxLength)));
+      const left = a.value.slice(0, a.maxLength);
+      const right = b.value.slice(0, b.maxLength);
+      const sample = left === a.defaultValue && (right === b.defaultValue || right === final);
+      if (!sample && (left || right)) ownDrafts = [left, right];
+      own.hidden = !sample || !ownDrafts;
+      one('#draft-name').textContent = sample ? (right === final ? '审定稿' : 'AI 压缩稿') : '对照稿';
+      one('#match-status').textContent = left === right
+        ? (left ? '两份文字相同' : '在上面贴入两份稿子')
+        : left.replace(/\s/g,'') === right.replace(/\s/g,'') ? '只有空格或换行变了' : '';
+      proof.replaceChildren(...collate(left, right));
     }
     for (const field of [a, b]) {
       field.readOnly = false;
       field.addEventListener('input', update);
     }
     one('#try-final').addEventListener('click', () => {
-      b.value = '轮到你时，后头没人等，想自己钉一颗的话，我就陪你。';
+      a.value = a.defaultValue;
+      b.value = final;
       update();
     });
     one('#reset-drafts').addEventListener('click', () => {
       a.value = a.defaultValue;
       b.value = b.defaultValue;
       update();
+    });
+    own.addEventListener('click', () => {
+      if (!ownDrafts) return;
+      [a.value, b.value] = ownDrafts;
+      update();
+      b.focus({ preventScroll:true });
     });
     update();
   });
