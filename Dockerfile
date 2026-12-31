@@ -9,6 +9,7 @@ COPY server.py ./
 COPY index.html ./
 COPY assets/ ./assets/
 COPY chapters/ ./chapters/
+COPY books/ ./books/
 
 EXPOSE 8080
 
