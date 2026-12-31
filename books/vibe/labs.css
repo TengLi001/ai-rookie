@@ -277,3 +277,8 @@
 @media (max-width:355px) {
   .lab .v-ledgers>div { font-size:13px; }
 }
+
+/* Short code extracts remain readable inside the column on a phone.
+   A wrapped command still copies as one line. */
+body[data-book="vibe"] .chapter > pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+body[data-book="vibe"] .chapter [data-term] { white-space:nowrap; }
