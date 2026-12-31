@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 486" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>同一个球场，两张名单</title>
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="16" height="16"><circle cx="8" cy="8" r=".9" fill="#97aed4"/></pattern>
+    <radialGradient id="fade"><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="paper"><ellipse cx="310" cy="240" rx="326" ry="240" fill="url(#fade)"/></mask>
+    <linearGradient id="court" x2="1" y2="1"><stop stop-color="#80b0ff"/><stop offset=".51" stop-color="#3874f2"/><stop offset="1" stop-color="#2051ce"/></linearGradient>
+    <linearGradient id="cork"><stop stop-color="#ffb56f"/><stop offset=".5" stop-color="#ff873d"/><stop offset="1" stop-color="#ee541b"/></linearGradient>
+    <pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0H5" stroke="#153e9e" stroke-width="1.2"/></pattern>
+    <pattern id="hatch" width="5" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(23)"><path d="M0 0V6" stroke="#1649b2" stroke-width="1.5"/></pattern>
+    <filter id="blur" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="9"/></filter>
+    <g id="browser" stroke="#124298" stroke-width="1.4">
+      <rect width="148" height="117" rx="7" fill="#fffefa"/>
+      <path d="M7 0H141Q148 0 148 7V19H0V7Q0 0 7 0" fill="#ddeaff"/>
+      <g stroke-width="1"><circle cx="10" cy="9.5" r="2.3" fill="#ff713a"/><circle cx="18" cy="9.5" r="2.3" fill="white"/><circle cx="26" cy="9.5" r="2.3" fill="white"/></g>
+      <rect x="38" y="5" width="99" height="9" rx="3" stroke-width=".8" fill="#fff"/>
+      <path d="M13 33H64" stroke="#2057cf" stroke-width="4"/>
+      <text x="136" y="39" font-family="monospace" font-weight="bold" letter-spacing="0" text-anchor="end" fill="#194bb0" font-size="16" stroke="none">1 / 8</text>
+      <g stroke="#b9cdf3" stroke-width="1"><rect x="11" y="48" width="126" height="32" rx="4" fill="#eff5ff"/><path d="M11 89H136M11 103H136"/></g>
+      <path d="M46 69H81M21 96h15m7 0h42" stroke="#bcd1f8" stroke-width="2"/>
+      <path d="M119 63l4 4 7-9" stroke="#255ce0" stroke-width="2"/>
+    </g>
+    <g id="person" stroke="none">
+      <circle cx="28" cy="64" r="11" fill="currentColor"/>
+      <circle cx="28" cy="61" r="3.6" fill="white"/>
+      <path d="M21.5 70Q22 65 28 65T34.5 70Q28 76 21.5 70" fill="white"/>
+    </g>
+    <g id="post" stroke="#163f9a" stroke-width="1.2">
+      <ellipse rx="7.8" ry="3.6" fill="#b4cfff"/>
+      <path d="M-2.1 0V-43H2.1V0Q0 2-2.1 0" fill="#ff8133"/>
+      <ellipse cy="-43" rx="2.2" ry="1.2" fill="#fff1dc"/>
+    </g>
+  </defs>
+  <rect width="620" height="486" fill="url(#dots)" mask="url(#paper)" opacity=".68"/>
+  <g stroke="#80a4de" stroke-width=".95" stroke-dasharray="4 6">
+    <path d="M29 267 221 184 594 345M34 304 401 462 587 381M65 213V318M214 142V222M401 147V290M555 226V371"/>
+    <path d="M32 98 227 15M388 14 582 97"/>
+  </g>
+  <!-- An axonometric court. Both browser windows point to the same ground. -->
+  <path d="M218 228 558 373 403 439 63 294Z" fill="#315692" opacity=".23" filter="url(#blur)"/>
+  <g stroke="#153d97" stroke-width="1.35">
+    <path d="M63 273 403 419V435L63 289Z" fill="#194fbf"/>
+    <path d="M63 273 403 419V435L63 289Z" fill="url(#hatch)" stroke="none"/>
+    <path d="M403 419 557 353V369L403 435Z" fill="#0c348c"/>
+    <path d="M63 273 217 207 557 353 403 419Z" fill="#f1f7ff"/>
+  </g>
+  <g transform="matrix(1 .4294 -1 .4294 217 207)" stroke-linejoin="miter">
+    <rect x="5" y="5" width="330" height="144" fill="url(#court)" stroke="#1643af" stroke-width="1.3"/>
+    <g stroke="#fff" stroke-width="2">
+      <rect x="13" y="12" width="314" height="130"/>
+      <path d="M13 22H327M13 132H327M31 12V142M309 12V142M123 12V142M217 12V142M13 77H123M217 77H327"/>
+    </g>
+    <g fill="#14378f" opacity=".24"><path d="M174 12H189V142H174Z"/><ellipse cx="110" cy="46" rx="12" ry="10"/><ellipse cx="241" cy="102" rx="12" ry="10"/></g>
+    <g stroke="#8ab0ff" stroke-width="1.4"><circle cx="110" cy="46" r="16"/><circle cx="241" cy="102" r="16"/></g>
+    <g fill="#ff8b40" stroke="#a3320d" stroke-width="1.2"><circle cx="110" cy="46" r="6"/><circle cx="241" cy="102" r="6"/></g>
+  </g>
+  <path d="M67 280 399 422M408 423 553 361" stroke="#95baf5" stroke-width="1"/>
+  <g transform="translate(241 342) skewY(-23.25)">
+    <use href="#post" x="132"/>
+    <path d="M0-41Q66-36 132-41V-18Q66-13 0-18Z" fill="#f1f6ff" fill-opacity=".78" stroke="#1144ad"/>
+    <path d="M0-41Q66-36 132-41V-18Q66-13 0-18Z" fill="url(#mesh)"/>
+    <path d="M0-43Q66-38 132-43V-39Q66-34 0-39Z" fill="#fff" stroke="#153f92"/>
+    <use href="#post"/>
+  </g>
+  <path d="M195 158V222L281 259V273M443 155V240L356 277V350" stroke="#bf551e" stroke-dasharray="3 5" stroke-width="1.4"/>
+  <g transform="translate(77 113) skewY(-23.25)">
+    <rect x="-6" y="-5" width="148" height="117" rx="7" fill="#447fec" stroke="#124298" stroke-width="1.5"/>
+    <use href="#browser"/>
+    <use href="#person" color="#f6752a"/>
+    <path d="M46 60H86" stroke="#1d50b4" stroke-width="3.1"/>
+  </g>
+  <g transform="translate(393 49) skewY(23.25)">
+    <rect x="6" y="-5" width="148" height="117" rx="7" fill="#447fec" stroke="#124298" stroke-width="1.5"/>
+    <use href="#browser"/>
+    <use href="#person" color="#255ada"/>
+    <path d="M46 60H100" stroke="#1d50b4" stroke-width="3.1"/>
+  </g>
+  <!-- The cork, ribs and individual feather vanes -->
+  <path d="M172 244Q235 29 368 157T465 333" stroke="#d76d33" stroke-width="1.6" stroke-dasharray="4 6"/>
+  <g transform="translate(306 160) rotate(26)" stroke="#184292" stroke-width="1.4">
+    <path d="M-19 23-54-68Q-55-78-43-76Q-34-90-19-83Q-6-94 5-83Q17-91 26-80Q40-84 44-72Q55-74 54-65L20 23Z" fill="#d2e4ff"/>
+    <path d="M-19 23-54-66Q-46-70-35-62Q-27-68-15-61Q-3-66 8-59Q21-64 30-58Q43-63 54-65L20 23Z" fill="#fffcf6"/>
+    <path d="M-14 19-46-71M-8 18-30-72M0 19-8-70M6 19 10-69M12 19 30-69M16 19 47-69" stroke="#88a9dd" stroke-width="1.2"/>
+    <path d="M-12 19-35-62M-5 20-15-61M3 19 8-59M12 20 30-58M-45-43Q0-31 45-43M-36-21Q0-13 37-21M-26 5Q0 10 27 5" stroke-width="1.1"/>
+    <path d="M-22 18Q0 22 22 18L21 35C21 61-21 61-21 35Z" fill="url(#cork)" stroke="#ad3911"/>
+    <path d="M-23 15Q0 19 23 15V25Q0 30-23 25Z" fill="#1b53d3"/>
+    <path d="M-15 32Q-15 42-7 45" stroke="#ffd5ae" stroke-width="3"/>
+  </g>
+  <g stroke="#789ad1" stroke-width=".95">
+    <path d="M62 313 398 457M59 316l6-6M394 461l7-9M422 456 569 393M420 451l6 8M565 390l6 8"/>
+  </g>
+  <g font-family="monospace" font-size="11" fill="#3e65a4" letter-spacing="1">
+    <text transform="translate(188 391) rotate(23.2)">13.40 m</text>
+    <text transform="translate(480 448) rotate(-23.2)">6.10 m</text>
+  </g>
+</svg>
