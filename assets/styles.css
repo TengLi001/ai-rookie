@@ -367,8 +367,7 @@ kbd {
   position: relative;
 }
 
-.course-lab-slot { display: flex; flex-shrink: 0; }
-.course-nav-btn, .course-lab-slot .ll-trigger, .course-lab-slot .ll-trigger:hover {
+.course-nav-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -386,8 +385,8 @@ kbd {
   white-space: nowrap;
 }
 
-.course-lab-slot .ll-trigger:hover, .course-nav-btn:hover { color: var(--accent-cobalt); }
-.course-nav-btn svg, .nav-flask {
+.course-nav-btn:hover { color: var(--accent-cobalt); }
+.course-nav-btn svg {
   width: 19px;
   height: 19px;
   fill: none;
@@ -397,8 +396,7 @@ kbd {
   stroke-linejoin: round;
 }
 
-.course-lab-slot .ll-dot, .course-lab-slot .ll-trigger-model,
-.course-lab-slot .ll-trigger-sep, .course-nav-btn .nav-menu-icon { display: none; }
+.course-nav-btn .nav-menu-icon { display: none; }
 .course-nav-btn .nav-chevron { width: 15px; }
 .course-nav-btn[aria-expanded=true] .nav-chevron { transform: rotate(180deg); }
 .course-nav-btn [data-role="nav-progress-count"] { font-size: .85rem; color: #5e6169; }
@@ -541,8 +539,7 @@ main [data-glossary-target] {
 @media (max-width: 940px) {
   .course-navbar-inner { gap: 14px; }
   .course-nav-actions { gap: 10px; margin-left: 0; }
-  .course-nav-btn [data-role="nav-progress-count"], .nav-ring, .course-lab-slot .ll-trigger span { display: none !important; }
-  .course-lab-slot .ll-trigger { width: 40px; }
+  .course-nav-btn [data-role="nav-progress-count"], .nav-ring { display: none !important; }
 }
 
 @media (max-width: 740px) {
@@ -551,8 +548,7 @@ main [data-glossary-target] {
   .course-brand { font-size: 20px; gap: .4rem; }
   .course-brand img { width: 29px; height: 29px; }
   .course-nav-crumb { display: none; }
-  .course-lab-slot { margin-left: auto; }
-  .course-nav-actions { gap: 2px; }
+  .course-nav-actions { margin-left: auto; gap: 2px; }
   .course-nav-btn, #ai-course-glossary-trigger {
     padding: 0;
     width: 40px;
@@ -564,7 +560,7 @@ main [data-glossary-target] {
   .course-nav-btn span, .course-nav-btn .nav-chevron, .course-navbar .mastery-label { display: none; }
   .course-nav-btn .nav-menu-icon { display: inline-block; }
   .course-navbar .course-mastery-btn { width: 38px; padding: 0; justify-content: center; height: 38px; font-size: 20px; }
-  .course-nav-btn svg, .nav-flask { width: 21px; height: 21px; }
+  .course-nav-btn svg { width: 21px; height: 21px; }
   .course-drawer { max-height: calc(100dvh - var(--nav-height) - 20px); width: calc(100vw - 32px); }
 }
 
@@ -572,7 +568,7 @@ main [data-glossary-target] {
   .course-brand { font-size: 18px; }
   .course-nav-actions, .course-navbar-inner { gap: 0; }
   .course-navbar-inner { width: calc(100% - 24px); }
-  .course-nav-btn, #ai-course-glossary-trigger, .course-lab-slot .ll-trigger { width: 36px; }
+  .course-nav-btn, #ai-course-glossary-trigger { width: 36px; }
 }
 
 :focus-visible { outline: 2px solid var(--accent-cobalt); outline-offset: 4px; }

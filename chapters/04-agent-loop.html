@@ -1482,7 +1482,7 @@ client = OpenAI()
           <div class="code-plain-guide">
             <p><strong class="text-[#1C1917]">把回执和申请单对上。</strong>同一轮里，主厨可以一口气开两张单。哪怕一张查到了日志，另一张因为参数填错被打回，传菜员也得递回两张回执，各自贴好原来的 <code>tool_call_id</code>。否则下一轮，主厨就没法把结果和申请单一一对上。</p>
             <p class="mt-2">这里的 <code>registry</code> 是给当前用户备好的工具菜单，每项存着执行函数和一份说明。说明里的 <code>validate</code> 负责核对参数和访问范围，合格才返回 True。<code>ask_human</code> 由应用接到审批界面。隔离、超时和结果脱敏要在工具端落实，光靠 <code>try / except</code> 只能接住报错。</p>
-            <p class="mt-2"><strong class="text-[#1C1917]">跨厂商协议说明。</strong>上面和顶栏「实操实验台」使用 OpenAI Chat Completions 协议。换到 Claude 的原生接口，同样有申请单和回执，分别叫 <code>tool_use</code> 和 <code>tool_result</code>，消息的装订格式也要跟着换。</p>
+            <p class="mt-2"><strong class="text-[#1C1917]">跨厂商协议说明。</strong>上面和右下角「实操实验台」使用 OpenAI Chat Completions 协议。换到 Claude 的原生接口，同样有申请单和回执，分别叫 <code>tool_use</code> 和 <code>tool_result</code>，消息的装订格式也要跟着换。</p>
           </div>
         </div>
       </div>
