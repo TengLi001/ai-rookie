@@ -104,4 +104,79 @@
       note: notes[choice]
     });
   });
+
+  experiment('same-name', ({ choice, fields, show }) => {
+    const expired = choice === 'expired';
+    const former = choice === 'former';
+    const owns = choice === 'owner';
+    const notes = {
+      other: '改动 0 条。U32 也叫阿宁，能取消的是 R43。两条报名都还在。',
+      owner: '改动 1 条。U17 的 R42 已取消。同名的另一位球友 U32 仍有 R43。',
+      former: '改动 0 条。U17 仍能登录，但组织者已移除她的群成员资格。原报名如何处理，要另外核实。',
+      expired: '改动 0 条。先请申请人重新登录。旧页面上还留着名字，也没法据此认出账号。'
+    };
+    const checks = [!expired, expired ? null : !former, expired || former ? null : owns];
+    checks.forEach((result, i) => {
+      const step = fields['step' + (i + 1)];
+      step.classList.toggle('v-pass', result === true);
+      step.classList.toggle('v-fail', result === false);
+    });
+    fields.r42.classList.toggle('v-canceled', owns);
+    show({
+      identity: expired ? '已过期' : '有效 · ' + (choice === 'other' ? 'U32' : 'U17'),
+      member: expired ? '未继续' : (former ? '否' : '是'),
+      owner: (expired || former) ? '未继续' : owns ? 'U17，本人' : 'U17，和 U32 不同',
+      r42: owns ? '已取消' : '有效',
+      note: notes[choice]
+    });
+  });
+
+  experiment('last-place', ({ choice, fields, show }) => {
+    const swap = fields.reverse.checked;
+    const [first, second] = swap ? ['乙', '甲'] : ['甲', '乙'];
+    const together = choice === 'together';
+    const step = Number(fields.step.value);
+    const count = 7 + Number(step >= 3) + Number(step === 4 && !together);
+    const rows = together
+      ? [['取得写入，读到 7 人', '—'], ['—', '等候写入机会'], ['提交，成为第 8 人', '—'], ['—', '读到 8 人，已满']]
+      : [['读到 7 人', '—'], ['—', '读到 7 人'], ['写入，成为第 8 人', '—'], ['—', '写入，成为第 9 人']];
+    rows.forEach((row, i) => {
+      if (swap) row.reverse();
+      row.forEach((value, j) => {
+        const key = (j ? 'b' : 'a') + (i + 1);
+        fields[key].textContent = step > i ? value : '…';
+        fields[key].classList.toggle('v-over', count === 9 && i === 3 && value !== '—');
+        fields[key].classList.toggle('v-empty', step <= i || value === '—');
+      });
+    });
+    const captions = [
+      '已经有 7 人。两次报名还没开始，最后一个位置空着。',
+      first + (together ? '先取得写入机会，再查到 7 人。' : '读到 7 人，暂时停在写入之前。'),
+      together ? second + '在等。现在还没有轮到它数人。' : second + '也读到 7 人。两次检查都判断还有空位。',
+      first + '报上第 8 个位置。' + (together ? '下一位可以取得写入机会了。' : second + '手上那个 7 已经过时了。'),
+      together ? second + '取得写入机会，数到 8 人。这次没有继续添加。' + first + '拿到最后一个位置。'
+        : second + '写入时，' + first + '已经报上了。两次写入一前一后，两次决定却都依据同一个 7。最后有 9 人。'
+    ];
+    fields.ninth.hidden = count < 9;
+    fields.eighth.classList.toggle('v-free', count === 7);
+    show({
+      eighth: count === 7 ? '空' : first,
+      ninth: second,
+      count: '第 ' + step + ' 步 · ' + count + ' 人',
+      note: captions[step]
+    });
+  });
+
+  experiment('late-message', ({ choice, fields, show }) => {
+    const variants = {
+      again: ['K7 · 报名', '当时建了 R42', '旧回执说的是 K7 办成时的事。现在查名单，R42 已经取消，阿宁占的位置叫 R44。'],
+      cancel: ['K8 · 取消 R42', '当时取消了 R42', '操作号和内容都一样，直接取回取消 R42 的回执。没有再办一次取消。'],
+      old: ['K10 · 取消 R42', 'R42 已失效', '这封来信头一次到。它指名取消 R42，当前找不到有效的 R42，所以没有碰到 R44。'],
+      changed: ['K8 · 取消 R44', '同号内容不符', 'K8 曾经要取消的是 R42。操作号沿用，目标却变了。拒绝这次请求，保留原来的回执。'],
+      now: ['K11 · 取消 R44', '已取消 R44', '阿宁决定这回也不去了。用新的操作号，指明现在的 R44，才会交还这个位置。']
+    };
+    const [message, answer, note] = variants[choice];
+    fields.answer.classList.toggle('v-canceled', choice === 'changed');
+    show({ message, answer, active: choice === 'now' ? '没有' : 'R44', note });
+  });
 })();

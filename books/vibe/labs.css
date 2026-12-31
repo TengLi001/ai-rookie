@@ -108,3 +108,80 @@
   .lab .v-volume { max-width:78%; }
 }
 @media print { .lab .v-tools { display:none; } }
+
+/* Who is asking to cancel which entry? */
+.lab .v-intent,.lab .v-arrival { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 16px; padding:9px 4%; background:var(--v-grain); color:var(--muted); font-size:15px; }
+.lab .v-intent b,.lab .v-arrival b { font-weight:600; color:var(--ink); }
+.lab .v-checks {
+  list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:22px auto 26px; padding:0;
+}
+.lab .v-checks li { position:relative; display:grid; align-content:start; justify-items:center; gap:3px; color:var(--muted); padding-top:28px; text-align:center; font-size:15px; }
+.lab .v-checks li::before {
+  content:''; position:absolute; z-index:1; left:50%; transform:translateX(-50%); top:0; width:18px; height:18px; border-radius:50%; background:white; border:2px solid var(--line);
+}
+.lab .v-checks li:not(:last-child)::after { content:''; width:100%; height:2px; background:var(--line); position:absolute; left:50%; top:8px; }
+.lab .v-checks li.v-pass:not(:last-child)::after { background:var(--v-seam); }
+.lab .v-checks li.v-pass::before { box-shadow:inset 0 0 0 3px white; background:var(--teal); border-color:var(--teal); }
+.lab .v-checks li.v-fail::before { border-color:var(--v-rust); background:linear-gradient(135deg,#fff 42%,var(--v-rust) 43% 57%,#fff 58%); }
+.lab .v-checks strong { font-size:16px; font-weight:600; }
+.lab .v-checks .v-pass strong,.lab .v-entries strong { color:var(--v-good); }
+.lab .v-checks .v-fail strong,.lab .v-canceled { color:var(--v-rust); }
+.lab .v-entries>div { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; text-align:center; align-items:center; padding:9px 2%; border-bottom:1px solid var(--line); }
+.lab .v-entries>div>* { font-weight:500; }
+.lab .v-entries b { font-family:var(--mono); color:var(--v-dark); }
+.lab .v-entries .v-highlight { border-left:3px solid #7094d7; background:var(--v-faint); }
+
+/* A replayable two-lane schedule for the last place. */
+.lab .v-switch { display:flex; align-items:center; gap:8px; padding:7px 4px; cursor:pointer; }
+.lab .v-switch input { flex:none; margin:0; width:18px; height:18px; accent-color:var(--blue); }
+.lab .v-steps { text-align:center; font-size:15px; }
+.lab .v-lane { display:grid; grid-template-columns:12% 44% 44%; align-items:stretch; }
+.lab .v-lane>* { padding:9px 4px; border-bottom:1px solid var(--line); font-weight:500; display:grid; place-items:center; }
+.lab .v-lane b { background:var(--v-grain); font-weight:600; }
+.lab .v-lane>*:first-child { color:var(--muted); font-variant-numeric:tabular-nums; }
+.lab .v-lane>span:not(:first-child) { color:var(--v-dark); background:var(--v-faint); }
+.lab .v-lane>span.v-over { background:var(--v-peach); color:var(--v-rust); }
+.lab .v-lane>span.v-empty { color:#8a867f; background:transparent; }
+.lab .v-spots {
+  display:grid; grid-template-columns:repeat(9,1fr); gap:1.5%; max-width:510px; margin:22px auto;
+}
+.lab .v-spots span { color:var(--muted); background:var(--v-grain); border:1px solid #ddd9d1; border-radius:50%; aspect-ratio:1; display:grid; place-items:center; font:500 16px/1 var(--mono); }
+.lab .v-spots .v-last { background:var(--v-sea); color:var(--v-good); border-color:var(--v-seam); }
+.lab .v-spots .v-free { background:#fff; border:1px dashed var(--teal); }
+.lab .v-spots .v-extra { color:var(--v-rust); border:1px dashed var(--v-rust); background:var(--v-peach); }
+.lab .v-slider { gap:10px 18px; margin:18px 0 0; }
+.lab .v-slider label { cursor:pointer; }
+.lab .v-slider input[type=range] { flex:1; min-width:115px; height:32px; margin:0; accent-color:var(--blue); }
+.lab .v-slider output { min-width:8em; color:var(--v-dark); text-align:right; font-variant-numeric:tabular-nums; }
+
+/* The fourth arrival and its two answers. */
+.lab .v-journal { list-style:none; padding:0 4%; margin:14px 0 22px; }
+.lab .v-journal li { position:relative; display:grid; grid-template-columns:22% 40% 38%; padding:10px 0 10px 25px; align-items:center; }
+.lab .v-journal li::before { content:''; position:absolute; width:10px; height:10px; top:calc(50% - 5px); left:1px; border-radius:50%; background:var(--teal); }
+.lab .v-journal li:not(:last-child)::after { content:''; position:absolute; height:calc(100% - 10px); top:calc(50% + 5px); left:5px; width:2px; background:var(--v-seam); }
+.lab .v-journal b { color:var(--v-dark); font:600 16px/1.5 var(--mono); }
+.lab .v-journal strong { justify-self:end; font-weight:500; }
+.lab .v-arrival { background:var(--v-faint); color:var(--v-dark); }
+.lab .v-arrival b { color:var(--blue); }
+.lab .v-answers { padding-top:20px; }
+.lab .v-answers>div { display:grid; justify-items:center; gap:3px; color:var(--muted); font-size:15px; }
+.lab .v-answers strong { font-size:18px; color:var(--v-dark); font-weight:600; }
+.lab .v-answers strong.v-canceled { color:var(--v-rust); }
+.lab .v-answers>div+div strong { color:var(--v-good); }
+@media (max-width:680px) {
+  .lab .v-checks { grid-template-columns:1fr; margin:14px auto; }
+  .lab .v-checks li { grid-template-columns:1fr 1.2fr; justify-items:start; align-items:center; padding:10px 0 10px 38px; font-size:14px; }
+  .lab .v-checks strong { font-size:14px; text-align:left; }
+  .lab .v-checks li::before { left:14px; top:calc(50% - 9px); }
+  .lab .v-checks li:not(:last-child)::after { width:2px; height:100%; left:13px; top:50%; }
+  .lab .v-entries,.lab .v-intent,.lab .v-arrival,.lab .v-journal,.lab .v-answers>div,.lab .v-steps { font-size:14px; }
+  .lab .v-lane { grid-template-columns:15% 42.5% 42.5%; }
+  .lab .v-lane>* { padding-inline:3px; min-height:4em; }
+  .lab .v-lane b { min-height:0; }
+  .lab .v-spots span { font-size:14px; }
+  .lab .v-slider { gap:2px 10px; }
+  .lab .v-slider input[type=range] { order:1; flex:1 0 100%; }
+  .lab .v-slider output { margin-left:auto; }
+  .lab .v-journal li { grid-template-columns:19% 42% 39%; }
+  .lab .v-answers strong { font-size:16px; }
+}

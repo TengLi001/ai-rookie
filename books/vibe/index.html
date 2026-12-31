@@ -258,6 +258,154 @@ GET   /api/s/1            →  200  你、阿宁</code></pre>
     <p class="source">SQLite 的<a href="https://www.sqlite.org/uri.html">文件打开方式</a>里，<code>mode=rw</code> 要求文件存在，<code>mode=rwc</code> 则允许新建。</p>
     <p>名字总算存牢了。接着试取消，阿宁发现群里还有一个人也叫阿宁。照第一版的写法，按名字从名单里划掉「阿宁」，两个人都会消失。</p>
   </section>
+
+  <section class="chapter" id="ch05" data-title="同名的人怎么取消">
+    <h2>两个阿宁，只取消一个</h2>
+    <p>给其中一位改个备注，叫「阿宁 2」，球友当然能分清她们。可阿宁报名时用手机，周五想取消，恰好坐在电脑前。她在电脑上又打了一遍「阿宁」两个字。光凭这件事，服务能放心地把上次那个位置让给别人吗？</p>
+    <p>你们还是想沿用群里的昵称。约球时大家关心的是谁来，没必要为这场球再收一遍真实姓名和手机号。真正要认出来的，是<strong>今天来取消的这个账号，当初报了哪一次名。</strong></p>
+
+    <h3 id="who-signed-up">给报名加上一列</h3>
+    <p>先给两位阿宁各准备一个测试账号。登录这部分用现成的账号服务，报名页只接它已经核验过的登录结果。第一位阿宁登录以后，服务认出她的账号是 U17。她报第一场时，服务把 U17 记到 R42 这一行。另一位阿宁是 U32，报名号是 R43。为了看得清楚，这里把编号都写短了。</p>
+    <p>刚才试用时留下的记录还没有账号。哪怕昵称完全对得上，也别请 AI 按名字把记录分给新账号。那些是假数据，在隔离的试用库里重新用账号报一遍，就有了两条能说清来历的记录。</p>
+    <p>登录成功以后，网站和浏览器可以维持一段<span data-term="会话">会话</span>。比如浏览器下次发请求，会按约定带上网站发给它的会话凭据。服务查过凭据是否还有效，才知道这一趟是哪个账号来的。阿宁换到电脑，重新登录同一个账号，仍然是 U17。她把昵称改成「周五加班」，原来那条报名照样归她。</p>
+    <p>确认你是谁，叫<span data-term="身份验证">身份验证</span>。确认你能对这条报名做什么，叫<span data-term="授权">授权</span>。你们给这个小工具定的规矩是，只有组织者确认过的本群成员能看名单。报名开放时，每个人可以报自己，也只能取消自己的那条。群聊本身和这个工具还没打通，谁进群、谁退群，得有人在工具里把资格更新好。</p>
+
+    <figure class="lab" id="same-name">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="谁提交取消 R42 的请求">
+          <button type="button" data-v-choice="other" aria-pressed="true">阿宁 · U32</button>
+          <button type="button" data-v-choice="owner" aria-pressed="false">阿宁 · U17</button>
+          <button type="button" data-v-choice="former" aria-pressed="false">U17 已退群</button>
+          <button type="button" data-v-choice="expired" aria-pressed="false">登录已过期</button>
+        </div>
+        <div class="v-intent">申请取消 <b>第 1 场 · R42</b></div>
+        <ol class="v-checks">
+          <li class="v-pass" data-v-out="step1"><span>登录还有效吗</span><strong data-v-out="identity">有效 · U32</strong></li>
+          <li class="v-pass" data-v-out="step2"><span>还是群成员吗</span><strong data-v-out="member">是</strong></li>
+          <li class="v-fail" data-v-out="step3"><span>报名归谁</span><strong data-v-out="owner">U17，和 U32 不同</strong></li>
+        </ol>
+        <div class="v-entries">
+          <div class="v-highlight"><b>R42</b><span>阿宁</span><span>U17</span><strong data-v-out="r42">有效</strong></div>
+          <div><b>R43</b><span>阿宁</span><span>U32</span><strong>有效</strong></div>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">改动 0 条。U32 也叫阿宁，能取消的是 R43。两条报名都还在。</div>
+      </div>
+      <figcaption>图 5.1　每次都从两条有效报名出发，向服务提交同一个目标。图中展开的是服务内部的核对过程，给申请人的回复用不着带上别人的账号。</figcaption>
+    </figure>
+
+    <h3 id="cancel-one-record">把「自己的」这三个字写到哪儿</h3>
+    <p>在网页上，只给自己的名字旁边放一个取消按钮，挺体贴的。就是有个时间差。上星期打开的页面，一直没关，退群以后那颗按钮可能还在。于是你请 AI 把服务收到取消请求后，真正改动记录的几行也找出来。</p>
+    <pre><code>UPDATE entries SET active = 0
+WHERE id = :entry
+  AND event_id = :game
+  AND user_id = :me
+  AND active = 1</code></pre>
+    <p>这几行是写给数据库的指令。第一行说，把报名表里选中的记录标成不再有效。后面每多一个 <code>AND</code>，就多一道必须同时符合的条件。报名号要对，场次要对，账号要对，这条报名还得有效。这样找中的最多只有一条。原来的记录留下来，以后还能查出那次取消办过没有。</p>
+    <p>几个冒号后面是等程序填进去的值。最值得追问的是 <code>:me</code> 从哪儿来。报名号可以由页面告诉服务，账号得从服务核验过的会话里取。请求里即便另写了一个「我是谁」，也不能拿来替这一步做主。</p>
+    <p>上面只摘了最后改记录的部分。同一次办理中，服务还要先核对群成员资格和场次是否开放，再按条件修改，检查实际改了几条。没改到就别宣布取消成功，也别为了解释原因把另一位阿宁的资料发出去。查名单的地方同样要验资格，退出账号以后也要收起上一个人的名单。</p>
+    <p class="source">OWASP 的<a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">授权指南</a>专门谈到每次请求都要查权限，以及为什么不能单凭记录编号放行。</p>
+    <p>两位阿宁先后取消又报回来，互不影响。你们在试用库里又添了几个人，把人数凑到七。还剩最后一个位置，两个窗口上的「报名」按钮都亮着。</p>
+  </section>
+
+  <section class="chapter" id="ch06" data-title="第八个名额">
+    <h2>还差一人，两个人都报上了</h2>
+    <p>群里接龙时，一下冒出两个「8」，大家还可以往上翻，看哪条消息排在前头。报名页里，两个人各自收到一句「报名成功」，再刷新一下，明明白白列了九个人。这时候再去跟其中一位解释场地坐不下，已经晚了。</p>
+    <p>你请 AI 把检查人数的地方找出来。网页读到八个人，就把按钮变灰。服务收到报名，自己也会数一遍，够八个就不收。单独请第九个人来试，确实报不上去。</p>
+    <p>换个试法。准备两个不同的账号，都还没报过名。让 AI 在试用版里临时加个停顿，甲查到七人时先停在那里，把机会让给乙。乙也查到了七人。现在甲继续，往表里添了一行。轮到乙继续，它拿来做决定的，还是刚才那个七。</p>
+
+    <figure class="lab" id="last-place">
+      <div class="lab-stage">
+        <div class="v-tools" role="group" aria-label="两次报名怎样查人数、写记录">
+          <button type="button" data-v-choice="apart" aria-pressed="true">分开查和写</button>
+          <button type="button" data-v-choice="together" aria-pressed="false">先取得写入机会</button>
+          <label class="v-switch"><input type="checkbox" data-v-out="reverse">乙先到</label>
+        </div>
+        <div class="v-steps">
+          <div class="v-lane"><b>顺序</b><b>甲的请求</b><b>乙的请求</b></div>
+          <div class="v-lane"><span>1</span><span data-v-out="a1">读到 7 人</span><span data-v-out="b1">—</span></div>
+          <div class="v-lane"><span>2</span><span data-v-out="a2">—</span><span data-v-out="b2">读到 7 人</span></div>
+          <div class="v-lane"><span>3</span><span data-v-out="a3">写入，成为第 8 人</span><span data-v-out="b3">—</span></div>
+          <div class="v-lane"><span>4</span><span data-v-out="a4">—</span><span class="v-over" data-v-out="b4">写入，成为第 9 人</span></div>
+        </div>
+        <div class="v-spots" aria-hidden="true">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+          <span class="v-last" data-v-out="eighth">甲</span><span class="v-extra" data-v-out="ninth">乙</span>
+        </div>
+        <div class="v-tools v-slider">
+          <label for="v-race-step">停在第几步</label>
+          <input id="v-race-step" data-v-out="step" type="range" min="0" max="4" step="1" value="4">
+          <output for="v-race-step" data-v-out="count">第 4 步 · 9 人</output>
+        </div>
+        <div class="v-note" data-v-out="note" aria-live="polite">乙写入时，甲已经报上了。两次写入一前一后，两次决定却都依据同一个 7。最后有 9 人。</div>
+      </div>
+      <figcaption>图 6.1　从七条有效报名开始。每行往下走一步，横着看同一刻的两次请求。先取得写入机会的一方先数人，另一方等到可以写入才重新数。</figcaption>
+    </figure>
+
+    <p>这就是<span data-term="并发">并发</span>带来的麻烦。两件事的办理时间有重叠，并不要求两次写入发生在同一瞬间。哪怕是一个只准轮流写的数据库，查人数时看见的七，和轮到自己写入时实际有几个人，中间照样能岔开。</p>
+
+    <h3 id="write-first">把排队的地方往前挪</h3>
+    <p>在这份 SQLite 数据库里，可以请 AI 把查人数和写报名放进同一个<span data-term="事务">事务</span>。把一件事要改的几处一起办理，成功时一并提交，办到一半出错就一起撤销。这里还要特意交代，<strong>在数人以前就取得写入的机会。</strong></p>
+    <p>落实到这一版，开头那句叫 <code>BEGIN IMMEDIATE</code>。甲取得写事务，再核对资格、场次和已有报名，数到七，写入，最后用 <code>COMMIT</code> 提交。提交成功才回「报名成功」。这段时间里，乙不能也取得同一份库的写事务。等轮到乙，它从头检查，数到的是八，回的就是「满员」。</p>
+    <p>乙也可能没等到。数据库忙，开头那句就可能失败。这时候连人数都没查过，不能跟乙说满了。可以短暂等一等，有限次地重新尝试，始终忙就告诉页面稍后再试。途中出错要清理尚未结束的事务，不能沿用上一次查到的数字。等网络回信这样费时的事，尽量别夹在占着写入机会的这几步里。</p>
+    <p>有时 AI 在改动说明里只写了「已加事务」。不妨让它拿图里的两条请求，标出各自在哪一行必须等，等完从哪一行接着做。换成别的数据库，可能允许两边同时开始写事务，光把这几个词搬过去就不管用了。</p>
+
+    <h3 id="one-active-entry">一个人也可能按两次</h3>
+    <p>要是同一个人开了两个页面呢？他第一次报完，才有六个人。第二次再数，确实还有空位。你和球友得再定一条规矩，每个账号在同一场里，最多只能有一条有效报名。</p>
+    <pre><code>CREATE UNIQUE INDEX one_active
+ON entries(event_id, user_id)
+WHERE active = 1</code></pre>
+    <p>这是让数据库帮着守的一个<span data-term="唯一约束">唯一约束</span>。只拿有效记录里的「场次号、账号」这对值来比，已经有相同的一对，就不许再添。取消之后，旧记录还在，因它已经不再有效，就可以重新报名。这里两列都要求有值，不能留空。</p>
+    <p>这条约束挡得住一个人占两个位置，九个不同的人却能有九对不同的值。所以所有能往名单里添人的入口，包括以后可能加的组织者补录，都要守住同一套查人数和写入的顺序。</p>
+    <p class="source">SQLite 文档分别说明了<a href="https://www.sqlite.org/lang_transaction.html">什么时候取得写事务</a>和<a href="https://www.sqlite.org/partialindex.html">只要求一部分记录唯一的办法</a>。</p>
+    <p>你把两个账号抢一席、一个账号点两次都试了一遍。临到收工，阿宁提起球馆门口的信号。要是她正好走到那里，按下报名，转了半天也没收到回话，还能再按一下吗？</p>
+  </section>
+
+  <section class="chapter" id="ch07" data-title="没收到回信">
+    <h2>那一下到底算不算</h2>
+    <p>阿宁手机上一直转圈，有两种完全不同的可能。第一种，消息没送到服务，等再久也不会多出一条报名。第二种，消息送到了，服务已经办好，回信没能送到阿宁手上。站在球馆门口看那只转圈的手机，实在分不清是哪一种。</p>
+    <p>好在刚才加过一条规矩，一个人不能同时占两个位置。再按一遍，哪怕第一次已经办成，也不会多占一席。看起来可以放心了。</p>
+    <p>把时间稍微拉长一点。还是用试报名的第 1 场和 U17，从阿宁第一次报上 R42 那里往后看。手机没收到成功回信，准备过会儿自动再发。阿宁回到电脑旁，看见自己已经在名单上。偏偏周六要加班，她在电脑上取消了 R42。过了一会儿，<strong>手机替她把最早那次报名又送到了一遍。</strong></p>
+    <p>这回，数据库里确实没有她的有效报名。只靠上一章那条约束，手机就能把她刚取消掉的位置又占回来。</p>
+
+    <h3 id="one-intention">分清「再送一次」和「我又想来了」</h3>
+    <p>你请 AI 让页面在阿宁头一次点报名时，就给这件事取个<span data-term="操作号">操作号</span>，这里简写成 K7。先把这个号和待办的内容记好，再往外发。没收到答复，重送的还是 K7。服务在同一份数据库里留一笔，U17 的 K7 办的是第 1 场报名，办成的那条叫 R42。</p>
+    <p>后来取消是另一件事，叫 K8，指明取消 R42。手机上迟到的 K7 真来了，服务查到已经办过，给回原来那次的结果，名单一笔也不动。这种同一件事再送一遍，效果仍然只有一份的做法，叫<span data-term="幂等">幂等</span>。</p>
+    <p>等到周五，加班取消，阿宁自己又想来了。她和上回报的是同一场，用的也是同一个账号。这次得给她一个新号 K9。恰好还有位置，办好了，给她一条新的报名 R44。R43 还留给另一位阿宁。</p>
+
+    <figure class="lab" id="late-message">
+      <div class="lab-stage">
+        <div class="v-intent">第 1 场 · U17 <b>已经办好的三件事</b></div>
+        <ol class="v-journal">
+          <li><b>K7</b><span>报名</span><strong>建了 R42</strong></li>
+          <li><b>K8</b><span>取消 R42</span><strong>R42 失效</strong></li>
+          <li><b>K9</b><span>重新报名</span><strong>建了 R44</strong></li>
+        </ol>
+        <div class="v-tools" role="group" aria-label="在三件事办完以后再到达的请求">
+          <button type="button" data-v-choice="again" aria-pressed="true">重发 K7</button>
+          <button type="button" data-v-choice="cancel" aria-pressed="false">重发 K8</button>
+          <button type="button" data-v-choice="old" aria-pressed="false">另一页取消 R42</button>
+          <button type="button" data-v-choice="changed" aria-pressed="false">拿 K8 取消 R44</button>
+          <button type="button" data-v-choice="now" aria-pressed="false">现在取消 R44</button>
+        </div>
+        <div class="v-arrival"><span>接着又收到</span><b data-v-out="message">K7 · 报名</b></div>
+        <div class="v-pair v-answers">
+          <div>这次答复<strong data-v-out="answer">当时建了 R42</strong></div>
+          <div>现在的有效报名<strong data-v-out="active">R44</strong></div>
+        </div>
+        <div class="v-note" aria-live="polite" data-v-out="note">旧回执说的是 K7 办成时的事。现在查名单，R42 已经取消，阿宁占的位置叫 R44。</div>
+      </div>
+      <figcaption>图 7.1　把第四次来信换掉，前面三件事保持不变。操作号认出曾经办过的事，报名号认出这一次要改的记录。</figcaption>
+    </figure>
+
+    <p>还有一封容易漏掉的消息。阿宁之前在两个页面都点过取消。其中一个是 K8，早就办好了。另一个页面发出的那次有自己的新号，直到 R44 建好才第一次送到。服务查不到它的旧回执，照样得去办。幸好第五章那几行写的是「取消 R42」，能改动的记录为零。如果写成「取消 U17 现在的报名」，这一封就会把 R44 划掉。</p>
+
+    <h3 id="one-commit">两笔记录一起留下</h3>
+    <p>这一次看 AI 改的代码，可以让它指出两笔写入中间要是突然停电会怎样。一笔是名单，另一笔是操作号、原先要办的内容和办理结果。只留下前一笔，重发时认不出旧事。只留下后一笔，就会有人拿着成功回执却始终找不到报名。让它们在上一章那个写事务里一起提交，才好对账。</p>
+    <p>每封来信都先核验账号和当前权限。再按「账号、操作号」找旧结果，这一对也得唯一。找到就核对场次、动作和目标，内容换了要拒绝。没有旧结果，才按现在的名额和报名状态办理。你们还约定，明确答过「满员」也记下来。后来有人退出，阿宁想补位，点的是一次新的报名。</p>
+    <p>这些号至少留到该场关闭、约好的重试期过去。旧场关闭后不再接受新的改动。页面遇到超时，先显示「还没确认」，带原号有限次重试，再取一次当前名单。要是换了账号，别接着替上一个人发。连原号也找不回了，先查记录，请本人确认下一步。</p>
+    <p class="source">Amazon Builders’ Library 的<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">安全重试设计</a>也讨论了迟到的消息、同号不同内容和结果保留多久。</p>
+    <p>到这里，你们试过的几种意外，光靠两个人拿手机轮流点，已经不容易再凑齐一遍了。下一次 AI 改动报名页，最好还能把它们原样请回来。</p>
+  </section>
   <dl class="glossary">
     <dt>localStorage</dt><dd>浏览器按来源保存的一小块本地空间，可以拿名字存取文字。普通窗口关掉再开，内容通常还在。换设备、换浏览器配置或清除网站数据，未必找得到。</dd>
     <dt>同源</dt><dd>比较两个常见的网页地址，看协议、主机名和有效端口能否一一对上。路径和问号后面的参数不参与这次比较。</dd>
@@ -270,6 +418,14 @@ GET   /api/s/1            →  200  你、阿宁</code></pre>
     <dt>内存</dt><dd>运行中的程序临时存放工作内容的地方。这个服务若只把名字记在自己的内存里，停掉再开就找不回那份名单了。</dd>
     <dt>数据库</dt><dd>按一定结构保存、查找和修改一组数据的地方。这本书用 SQLite 的磁盘数据库。SQLite 也能只在内存里工作，选哪种要看打开方式和实际路径。</dd>
     <dt>实例</dt><dd>托管平台为程序启动的一份运行环境。换一个实例可以运行同一版程序，原实例的临时磁盘却未必跟过来。</dd>
+    <dt>会话</dt><dd>网站把前后几次访问联系起来的一种办法。登录后，服务能借助经过验证的会话凭据认出账号。凭据会过期，也可能被撤销。</dd>
+    <dt>身份验证</dt><dd>确认当前来访者以哪个身份办事。服务核验过的账号可以用来认人，页面里自己填的昵称不能。</dd>
+    <dt>授权</dt><dd>根据当前身份、要做的事和要动的那条记录，判断是否允许。这本书里两位阿宁都能登录，彼此不能取消对方的报名。</dd>
+    <dt>并发</dt><dd>几件事从开始到结束的时间互相重叠。即使每个小步骤都轮流执行，中间的状态也可能被另一件事改掉。</dd>
+    <dt>事务</dt><dd>数据库把一组操作作为一个整体提交或撤销。几组操作并发时能看到彼此哪些变化，还要看数据库和事务的具体设置。</dd>
+    <dt>唯一约束</dt><dd>要求指定的一列或几列值不重复。这里只在有效报名中检查场次和账号这一对，保留过去的取消记录。</dd>
+    <dt>操作号</dt><dd>用来认出同一次操作的标记。这里由页面第一次提交前生成，重送时沿用，真正再次报名时另取一个。</dd>
+    <dt>幂等</dt><dd>同一个操作执行多次，预期效果和执行一次相同。这里把操作号和结果一起保留，让迟到的重发也不会重新占位。</dd>
   </dl>
 </main>
 </body>
