@@ -214,6 +214,7 @@ body:has(.rb-panel[open]) { overflow:hidden; }
   :root { --paper:white; --margin:0px; --wide:100%; --measure:100%; --bar:0; }
   .rb-nav,.rb-begin,.rb-tip,.rb-skip,.rb-footer,.rb-panel { display:none!important; }
   .rb-ready .book-intro { display:block; padding:0 0 1cm; border:none; }
+  .book-intro h1 span { display:inline; }
   .rb-plate { width:102mm; margin:13mm auto 0; }
   .rb-print-list { display:block; list-style:none; columns:2; column-gap:10mm; padding:4mm 0 0; margin:9mm 0 0; border-top:1px solid var(--line); font:11pt/1.85 var(--sans); }
   .rb-print-list li { break-inside:avoid; }
