@@ -35,20 +35,20 @@
     const shared = choice === 'tabs';
     const phones = choice === 'phones';
     const notes = {
-      phones: '两人先后报名，各自刷新。打开的是同一个网址，手机里各存了一份名单。',
-      tabs: '同一份浏览器配置，同一个来源。第二页接着第一页的名单往下写，两边刷新后都有两个人。',
-      ports: '协议和主机名都一样。左边用 HTTPS 的默认端口 443，右边用 8443，两页又各读各的。'
+      phones: '两部手机打开同一个网址。两边都把名单存成了 roster，手机 A 里的内容只有甲，手机 B 里只有乙。',
+      tabs: '标签页 B 打开时能读到甲，添上乙再保存。两个标签页刷新后都能读到甲、乙。',
+      ports: '两个标签页都用 HTTPS。A 使用默认端口 443，B 使用 8443，浏览器为它们分别保存数据。'
     };
     fields.drawerB.hidden = shared;
     fields.drawerA.classList.toggle('v-both', shared);
     fields.wire.setAttribute('d', shared ? 'M96 0V22H304V0M200 22V44' : 'M96 0V44M304 0V44');
     show({
-      left: phones ? '你的手机' : '标签页一',
-      right: phones ? '阿宁的手机' : '标签页二',
+      left: phones ? '手机 A' : '标签页 A',
+      right: phones ? '手机 B' : '标签页 B',
       domain: choice === 'ports' ? 'try.example:8443' : 'try.example',
-      listA: shared ? '你、阿宁' : '你',
-      listB: shared ? '你、阿宁' : '阿宁',
-      storeA: shared ? '["你","阿宁"]' : '["你"]',
+      listA: shared ? '甲、乙' : '甲',
+      listB: shared ? '甲、乙' : '乙',
+      storeA: shared ? '["甲","乙"]' : '["甲"]',
       note: notes[choice]
     });
   });
@@ -58,14 +58,14 @@
     const file = choice === 'original' ? 'app.js' : 'join.js';
     const ref = choice === 'linked' ? 'join.js' : 'app.js';
     const notes = {
-      original: '网页要找的脚本就在目录里。脚本顺利加载，按钮能收到点击动作。',
-      renamed: '网页和样式都在。浏览器找的是旧文件名，给按钮安排点击动作的代码一直没有运行。',
-      linked: '网页跟着改了引用，浏览器找到了脚本。Git 另外记下了网页本身的修改。'
+      original: '浏览器按网页里的路径找到了 app.js。这里负责处理点击的代码可以正常运行。',
+      renamed: '标题和按钮都能显示。浏览器请求的仍是 app.js，负责处理点击的脚本没有加载。',
+      linked: '浏览器可以加载 join.js。Git 在 index.html 前标了 M，表示网页文件的内容也改过。'
     };
     fields.status.classList.toggle('v-ok', !broken);
     show({
       file, src: './' + ref, get: 'GET /' + ref,
-      status: broken ? '404　找不到' : '200　已送出',
+      status: broken ? '404　文件不存在' : '200　读取成功',
       diff: choice === 'original' ? '（没有改动）'
         : ' D web/app.js\n' + (broken ? '' : ' M web/index.html\n') + '?? web/join.js',
       note: notes[choice]
@@ -74,10 +74,10 @@
 
   experiment('shared-roster', ({ choice, fields, show }) => {
     const scenes = {
-      read: ['你', '你', '你', '上次读到 1 人', '↓ 收到 1 人', '你先报了名。阿宁打开页面，读到服务里已经有一个人。'],
-      post: ['你、阿宁', '你', '你', '上次读到 1 人', '↑ 提交阿宁', '服务已经记下第二个人，回信还在路上。这里的页面等收到确认再更新。'],
-      reply: ['你、阿宁', '你', '你、阿宁', '上次读到 1 人', '↓ 收到 2 人', '阿宁收到成功回信，页面又取了一次名单。你这边从上次打开到现在，一直没再问过。'],
-      refresh: ['你、阿宁', '你、阿宁', '你、阿宁', '↓ 收到 2 人', '上次读到 2 人', '你这边刷新时再问一次，同一个服务把两个人的名字都送了回来。']
+      read: ['甲', '甲', '甲', '上次读到 1 人', '↓ 收到 1 人', 'A 已提交甲的报名。B 打开网页时，向服务器请求名单，读到甲。'],
+      post: ['甲、乙', '甲', '甲', '上次读到 1 人', '↑ 提交乙', '服务器已经保存了乙的报名。B 还在等待确认，屏幕上仍然显示甲一个人。'],
+      reply: ['甲、乙', '甲', '甲、乙', '上次读到 1 人', '↓ 收到 2 人', 'B 提交成功后重新读取了名单，显示两个人。A 没有再发请求，显示的仍是甲。'],
+      refresh: ['甲、乙', '甲、乙', '甲、乙', '↓ 收到 2 人', '上次读到 2 人', 'A 刷新时向同一个接口请求名单，响应里也有甲、乙两个名字。']
     };
     const [roster, listA, listB, tripA, tripB, note] = scenes[choice];
     fields.tripA.classList.toggle('v-on', choice === 'refresh');
@@ -89,18 +89,18 @@
     const before = choice === 'before';
     const replaced = choice === 'replace';
     const notes = {
-      before: '同一条报名分别试三种存法。刚保存完，无论放在哪儿，读出来的都是 R42。',
-      restart: '只停程序，实例还在。两种磁盘都能找回 R42，这次试验还分不出它们。',
-      replace: '旧实例和临时盘一起退掉了。只有那块单独保留、重新接回的盘上能找到 R42。'
+      before: '分别用三种方式保存 R42。程序仍在运行，三种方式都能读到这条记录。',
+      restart: '程序重新启动后，原来的内存已释放。只要仍使用原实例，这两种磁盘上的数据库文件都能保留。',
+      replace: '这个平台会随旧实例一起清除临时盘。新实例接上原来的持久盘后，可以从上面读到 R42。'
     };
     fields.ram.classList.toggle('v-lost', !before);
     fields.temp.classList.toggle('v-lost', replaced);
     show({
-      label: replaced ? '新建的运行实例' : '原来的运行实例',
-      process: before ? '原程序的内存' : '新程序的内存',
+      label: replaced ? '新运行实例' : '原运行实例',
+      process: before ? '程序内存' : '重启后的内存',
       temporary: replaced ? '新实例的临时盘' : '实例的临时盘',
-      ram: before ? 'R42　阿宁' : '没有 R42',
-      temp: replaced ? '没有 R42' : 'R42　阿宁',
+      ram: before ? 'R42　乙' : '没有 R42',
+      temp: replaced ? '没有 R42' : 'R42　乙',
       note: notes[choice]
     });
   });
@@ -110,10 +110,10 @@
     const former = choice === 'former';
     const owns = choice === 'owner';
     const notes = {
-      other: '改动 0 条。U32 也叫阿宁，能取消的是 R43。两条报名都还在。',
-      owner: '改动 1 条。U17 的 R42 已取消。同名的另一位球友 U32 仍有 R43。',
-      former: '改动 0 条。U17 仍能登录，但组织者已移除她的群成员资格。原报名如何处理，要另外核实。',
-      expired: '改动 0 条。先请申请人重新登录。旧页面上还留着名字，也没法据此认出账号。'
+      other: 'U32 可以取消自己的 R43，不能取消同名账号的 R42。两条记录都保持有效。',
+      owner: 'U17 只能取消自己的 R42。修改了一条记录，R43 仍然有效。',
+      former: 'U17 仍能登录，但成员资格已撤销，不能再修改名单。原有报名需要由组织者另行核实。',
+      expired: '登录过期，服务器要求重新登录，不会根据页面上的昵称修改记录。'
     };
     const checks = [!expired, expired ? null : !former, expired || former ? null : owns];
     checks.forEach((result, i) => {
@@ -124,8 +124,8 @@
     fields.r42.classList.toggle('v-canceled', owns);
     show({
       identity: expired ? '已过期' : '有效 · ' + (choice === 'other' ? 'U32' : 'U17'),
-      member: expired ? '未继续' : (former ? '否' : '是'),
-      owner: (expired || former) ? '未继续' : owns ? 'U17，本人' : 'U17，和 U32 不同',
+      member: expired ? '未检查' : (former ? '已撤销' : '有效'),
+      owner: (expired || former) ? '未检查' : owns ? 'U17，与登录账号相符' : 'U17，与登录账号不符',
       r42: owns ? '已取消' : '有效',
       note: notes[choice]
     });
@@ -138,7 +138,7 @@
     const step = Number(fields.step.value);
     const count = 7 + Number(step >= 3) + Number(step === 4 && !together);
     const rows = together
-      ? [['取得写入，读到 7 人', '—'], ['—', '等候写入机会'], ['提交，成为第 8 人', '—'], ['—', '读到 8 人，已满']]
+      ? [['开始写事务，读到 7 人', '—'], ['—', '等待写事务'], ['提交，成为第 8 人', '—'], ['—', '读到 8 人，已满']]
       : [['读到 7 人', '—'], ['—', '读到 7 人'], ['写入，成为第 8 人', '—'], ['—', '写入，成为第 9 人']];
     rows.forEach((row, i) => {
       if (swap) row.reverse();
@@ -150,12 +150,12 @@
       });
     });
     const captions = [
-      '已经有 7 人。两次报名还没开始，最后一个位置空着。',
-      first + (together ? '先取得写入机会，再查到 7 人。' : '读到 7 人，暂时停在写入之前。'),
-      together ? second + '在等。现在还没有轮到它数人。' : second + '也读到 7 人。两次检查都判断还有空位。',
-      first + '报上第 8 个位置。' + (together ? '下一位可以取得写入机会了。' : second + '手上那个 7 已经过时了。'),
-      together ? second + '取得写入机会，数到 8 人。这次没有继续添加。' + first + '拿到最后一个位置。'
-        : second + '写入时，' + first + '已经报上了。两次写入一前一后，两次决定却都依据同一个 7。最后有 9 人。'
+      '已有 7 条有效报名。甲、乙此前都没有报过这一场。',
+      first + (together ? '开始写事务，查到 7 人。在这个事务结束前，另一个请求还不能开始写事务。' : '读到 7 人。查询已经结束，报名还没写入。'),
+      together ? second + '在等第一个写事务结束，还没有查人数。' : second + '也读到 7 人。两边都判断还有一个名额。',
+      first + '提交成功，已有 8 人。' + (together ? second + '可以开始写事务了。' : second + '此前查到的人数是 7。'),
+      together ? second + '开始写事务后查到 8 人，收到满员提示。' + first + '的报名有效。'
+        : first + '、' + second + '查询人数时都读到 7 人。' + second + '写入前没有重新检查，名单里有了第 9 人。'
     ];
     fields.ninth.hidden = count < 9;
     fields.eighth.classList.toggle('v-free', count === 7);
@@ -169,11 +169,11 @@
 
   experiment('late-message', ({ choice, fields, show }) => {
     const variants = {
-      again: ['K7 · 报名', '当时建了 R42', '旧回执说的是 K7 办成时的事。现在查名单，R42 已经取消，阿宁占的位置叫 R44。'],
-      cancel: ['K8 · 取消 R42', '当时取消了 R42', '操作号和内容都一样，直接取回取消 R42 的回执。没有再办一次取消。'],
-      old: ['K10 · 取消 R42', 'R42 已失效', '这封来信头一次到。它指名取消 R42，当前找不到有效的 R42，所以没有碰到 R44。'],
-      changed: ['K8 · 取消 R44', '同号内容不符', 'K8 曾经要取消的是 R42。操作号沿用，目标却变了。拒绝这次请求，保留原来的回执。'],
-      now: ['K11 · 取消 R44', '已取消 R44', '阿宁决定这回也不去了。用新的操作号，指明现在的 R44，才会交还这个位置。']
+      again: ['K7 · 报名', 'K7 已创建 R42', '重发 K7，服务器返回原来的结果。它曾经创建的 R42 已经取消，U17 当前的报名号是 R44。'],
+      cancel: ['K8 · 取消 R42', 'K8 已取消 R42', '服务器找到 K8 的回执，记录的是 R42 已取消。重试不会改变 R44。'],
+      old: ['K10 · 取消 R42', 'R42 已失效', '服务器首次收到 K10。修改条件只匹配有效的 R42，符合条件的有 0 条，R44 仍然有效。'],
+      changed: ['K8 · 取消 R44', '同号内容不符', 'K8 原先申请取消 R42，新请求的目标变成了 R44。服务器拒绝请求，保留原回执。'],
+      now: ['K11 · 取消 R44', '已取消 R44', '新操作 K11 指定取消当前有效的 R44。取消成功，U17 在本场没有有效报名。']
     };
     const [message, answer, note] = variants[choice];
     fields.answer.classList.toggle('v-canceled', choice === 'changed');
@@ -205,12 +205,12 @@
       });
     });
     const note = tests[2]
-      ? '按图中的次序争一席，只有先取得写入机会再数人的一版通过。这一项还没检查越权取消和迟到的重发。'
-      : tests[0] && tests[1] ? '两种写到持久盘上的版本都通过了。要分出它们，还得请两个人来争最后一席。'
-      : tests[1] ? '换实例只淘汰了服务内存那一版。自己手机里的名字跟着原浏览器走，换掉服务也不会消失。'
-      : tests[0] ? '能互相看见，淘汰了最早那一版。服务重启和争一席都还没试。'
-      : '只验自己在原浏览器上刷新，四版全部通过。最早只存本机的版本也在其中。';
-    show({ passed: '通过的有 ' + total + ' 版', note });
+      ? '在这个并发顺序下，只有在写事务里查人数的版本能把人数限制在八人。取消权限和重试仍需另测。'
+      : tests[0] && tests[1] ? '两种使用持久盘的版本都通过了所选检查。两人同时报最后一个名额时，它们的结果才会不同。'
+      : tests[1] ? '只有服务端内存里的名单丢失了。更换实例不影响原浏览器里的本地数据。'
+      : tests[0] ? '三个由服务器保存名单的版本都能跨设备使用。还没检查数据能否保留和人数能否限制。'
+      : '同一个浏览器里报名后刷新，四版都能读到自己的名字，包括只存本地的版本。';
+    show({ passed: '所选检查通过 ' + total + ' 版', note });
   });
 
   experiment('reply-order', ({ fields, show }) => {
@@ -221,11 +221,11 @@
     fields.bar.classList.toggle('v-discard', discarded);
     fields.last.classList.toggle('v-canceled', stale);
     const note = stale
-      ? '第 320 毫秒，N33 画出五人。第 ' + time + ' 毫秒，N31 把旧的四人名单又画在了上面。库里仍然有五人。'
-      : discarded ? '第 110 毫秒开始报名，N31 随即作废。即使四人名单后来才到，也不能再改屏幕。最后显示五人。'
-      : time < 110 ? 'N31 在报名开始前就到了，四人名单没有过时。报名成功后的 N33 又画出五人。'
-      : 'N31 虽然迟到，仍赶在 N33 前面画了四人。这一次屏幕最后是五人，换一种到达顺序还可能出错。';
-    show({ first: time + ' ms', delayLabel: time + ' 毫秒', last: '屏幕上 ' + (stale ? 4 : 5) + ' 人', note });
+      ? '第 320 毫秒，页面显示 N33 返回的五人名单。第 ' + time + ' 毫秒，N31 的旧名单覆盖了它。服务器上仍是五人。'
+      : discarded ? '第 110 毫秒发起报名。此后页面会忽略 N31 的结果，只显示 N33 返回的五人名单。'
+      : time < 110 ? 'N31 在报名前返回，页面先显示四人。报名成功后，N33 返回五人名单。'
+      : 'N31 比 N33 先完成，先显示四人，最后显示五人。当前做法仍受响应先后顺序影响。';
+    show({ first: time + ' ms', delayLabel: time + ' 毫秒', last: '显示 ' + (stale ? 4 : 5) + ' 人', note });
   });
 
   experiment('mixed-versions', ({ choice, figure, fields, show }) => {
@@ -234,9 +234,9 @@
     const back = choice === 'back';
     const caps = [mixed ? 8 : 10, 10];
     const labels = {
-      mixed: ['原版 · 一律按 8 人', '兼容版 · 读到 10 人'],
-      ready: ['兼容版 · 读到 10 人', '新版 · 读到 10 人'],
-      back: ['退回的兼容版 · 读到 10 人', '兼容版 · 读到 10 人']
+      mixed: ['旧版 · 固定上限 8 人', '兼容版 · 本场上限 10 人'],
+      ready: ['兼容版 · 本场上限 10 人', '新版 · 本场上限 10 人'],
+      back: ['兼容版 · 本场上限 10 人', '兼容版 · 本场上限 10 人']
     };
     figure.querySelectorAll('.v-seats').forEach((set, row) => {
       const full = joined >= caps[row];
@@ -249,26 +249,26 @@
       fields['decision' + tag].classList.toggle('v-canceled', full);
       show({
         ['version' + tag]: labels[choice][row],
-        ['decision' + tag]: full ? '答复已满' : '接收第 ' + (joined + 1) + ' 人'
+        ['decision' + tag]: full ? '已满员' : '可报第 ' + (joined + 1) + ' 人'
       });
     });
     const note = mixed
-      ? joined === 7 ? '第 8 人两边都能收。只试到这里，看不出两版对容量的理解不同。'
-        : joined === 10 ? '十人都到了，两边都答满员。原版仍按八人算，前两位补进来时它就已经答满了。'
-        : '第 ' + (joined + 1) + ' 人能不能来，取决于请求落到哪一版。正式开放东馆以前，得先让所有还在接报名的程序都读得懂容量。'
-      : back ? '退掉新版，两个接请求的程序现在都运行兼容版。东馆仍按十人收，已办好的报名继续有效。'
-      : '兼容版和新版都从场次里读容量。即使换版期间两边都在接请求，也按同一个十人上限办理。';
+      ? joined === 7 ? '第 8 人提交时，两个版本都允许报名。仅凭这个结果还不知道哪一版会接受第 9 人。'
+        : joined === 10 ? '两个版本都会拒绝第 11 人。旧版按八人限制，连第 9 人和第 10 人也会被拒绝。'
+        : '第 ' + (joined + 1) + ' 人报名，旧版答复已满，兼容版允许报名。两种程序共用同一份库，采用的人数上限不同。'
+      : back ? '回滚后两个服务进程都运行兼容版，仍按本场十人的上限接收报名，已有报名保留。'
+      : '兼容版和新版都读取场次表，使用相同的十人上限。';
     show({ total: joined + ' 人已报', note });
   });
 
   experiment('restore-copy', ({ choice, figure, fields, show }) => {
     const left = choice !== 'snapshot';
     const joined = choice === 'fill';
-    const times = { snapshot: '20:00', leave: '20:07', fill: '20:12' };
+    const times = { snapshot: '备份时原库', leave: '7 分钟后', fill: '12 分钟后' };
     const notes = {
-      snapshot: '备份完成时，名单和副本逐条相同。这一刻之后的事不会自动写进刚保存的副本。',
-      leave: '原库里的 R78 已取消。副本仍算八人，眼下少了一人的差别很容易发现。',
-      fill: '两边都是八个人。直接拿副本顶上去，R78 会被算回来，后来补位的 R79 反倒找不到了。'
+      snapshot: '备份完成时，两边都有 R71 到 R78 这八条有效报名。后续变化只写入原库。',
+      leave: '取消 R78 后，原库剩七条有效报名。备份里仍有八条。',
+      fill: '两份名单都有八人。原库中 R78 已取消，R79 有效。如果只恢复这份备份，名额就会留给已经取消的人。'
     };
     figure.querySelectorAll('.v-stamp').forEach((stamp, i) => {
       stamp.classList.toggle('v-future', i > Number(left) + Number(joined));
@@ -276,7 +276,7 @@
     fields.row78.classList.toggle('v-mismatch', left);
     fields.row79.classList.toggle('v-mismatch', joined);
     show({
-      live: times[choice] + ' 的原库',
+      live: times[choice],
       old: left ? '已取消' : '有效',
       newer: joined ? '有效' : '还没有',
       total: left && !joined ? '7 人' : '8 人',
