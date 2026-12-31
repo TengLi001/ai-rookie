@@ -4,9 +4,9 @@
   'use strict';
   const book = document.body.dataset.book;
   const editions = {
-    vibe: { for: '写给第一次让 AI 帮忙做软件的你', wrap: '好了', alt: '羽毛球场上方，两扇浏览器窗口各自存着一份报名表。' },
+    vibe: { for: '写给第一次用 AI 写程序的你', wrap: '做', alt: '羽毛球场上方，两扇浏览器窗口各自存着一份报名表。' },
     decisions: { for: '写给常用 AI 查资料、拿主意的你', alt: '一间出租屋的剖面图，房间旁放着钥匙和标明尺寸的图纸。' },
-    writing: { for: '写给常请 AI 润色文章的你', wrap: '，', alt: '一封留有手改痕迹的短笺，一支铅笔和两颗衣扣。' }
+    writing: { for: '写给常请 AI 润色文章的你', alt: '一封改过的邮件，旁边有一支红铅笔和一只指到十五分钟的计时表。' }
   };
   const edition = editions[book];
   if (!edition) return;
