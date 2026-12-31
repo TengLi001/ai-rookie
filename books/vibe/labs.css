@@ -1,0 +1,110 @@
+/* All drawings are part of the text. Controls appear only when the
+   corresponding experiment is ready. */
+.lab[id] {
+  --v-good:#08665d;
+  --v-sea:#e9f6f2;
+  --v-seam:#9accc3;
+  --v-dark:#284774;
+  --v-faint:#edf3ff;
+  --v-link:#93addc;
+  --v-rust:#a74314;
+  --v-peach:#fff2e8;
+  --v-grain:#f8f6f1;
+}
+.lab:not([data-v-live]) .v-tools { display:none; }
+.lab .v-tools {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  margin-bottom:24px; font:500 15px/1.5 var(--sans);
+}
+.lab .v-tools button { min-height:41px; padding:6px 14px; color:#514b43; }
+.lab .v-tools button:hover { border-color:#93addc; color:var(--blue); }
+.lab .v-tools button[aria-pressed="true"] {
+  background:var(--v-faint); color:#143c9c; border-color:var(--v-link);
+  box-shadow:inset 0 -2px 0 #b1c7f0;
+}
+.lab .v-note { margin-top:20px; color:#423c36; line-height:1.8; text-wrap:pretty; }
+.lab .v-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4%; }
+.lab .v-both { grid-column:1/-1; }
+.lab .v-browser { border:1px solid #abc1e2; border-radius:8px; overflow:hidden; }
+.lab .v-address {
+  position:relative; text-align:center; color:var(--v-dark); background:var(--v-faint);
+  font:500 14px/1.6 var(--mono); padding:8px 4px; overflow-wrap:anywhere;
+}
+.lab .v-address::before {
+  content:''; position:absolute; top:calc(50% - 3px); left:12px; border-radius:50%;
+  width:6px; height:6px; background:#91abd8; box-shadow:10px 0 #a8bfdf,20px 0 #c1cfe6;
+}
+.lab .v-display,.lab .v-drawer,.lab .v-shared-list {
+  display:grid; gap:2px; padding:17px 6px; justify-items:center; color:var(--muted); font-size:15px;
+}
+.lab .v-display strong,.lab .v-shared-list strong { font-size:21px; color:var(--v-dark); font-weight:650; }
+.lab .v-wires { display:block; width:100%; height:38px; fill:none; }
+.lab .v-wires path { stroke:#658998; stroke-width:1.6; vector-effect:non-scaling-stroke; }
+.lab .v-drawer,.lab .v-shared-list {
+  border:1px solid var(--v-seam); border-radius:6px; background:var(--v-sea);
+  box-shadow:0 4px 0 -1px #fff,0 4px 0 0 var(--v-seam); color:var(--v-good);
+  padding:13px 6px;
+}
+.lab .v-drawer b { font:600 17px/1.6 var(--mono); color:#114942; }
+
+/* The script path and its reported Git status. */
+.lab .v-file-map { display:grid; grid-template-columns:1fr 1.55fr; gap:6%; align-items:center; padding:8px 4% 24px; }
+.lab .v-tree { display:grid; color:var(--v-dark); font:500 16px/1.65 var(--mono); }
+.lab .v-tree span { position:relative; padding-left:2.3em; line-height:2.1; }
+.lab .v-tree span::before {
+  content:''; position:absolute; left:.62em; top:0; width:1.25em; height:1.1em;
+  border-left:1px solid #829dba; border-bottom:1px solid #829dba;
+}
+.lab .v-tree span:not(:last-child)::after {
+  content:''; position:absolute; bottom:0; left:.62em; border-left:1px solid #829dba; height:1em;
+}
+.lab .v-tree span:last-child { color:var(--blue); font-weight:700; }
+.lab .v-path-flow { display:grid; border-block:1px solid var(--line); }
+.lab .v-path-flow>div,.lab .v-git { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 1em; padding:9px 4px; }
+.lab .v-path-flow>div+div { border-top:1px dashed var(--line); }
+.lab .v-path-flow b { font:600 15px/1.6 var(--mono); color:var(--v-dark); }
+.lab .v-path-flow>div:last-child b { color:var(--v-rust); }
+.lab .v-path-flow>div:last-child b.v-ok { color:var(--v-good); }
+.lab .v-git { font:450 14px/1.7 var(--mono); color:var(--muted); background:var(--v-grain); padding:14px 4%; border-radius:6px; gap:10px; }
+.lab .v-git code { white-space:pre-wrap; min-width:50%; color:#393d45; }
+
+/* A single server and two views. */
+.lab .v-shared-list { box-shadow:none; }
+.lab .v-shared-list strong { color:#134f49; }
+.lab .v-trip {
+  display:flex; justify-content:center; align-items:center; min-height:69px;
+  color:var(--muted); font-size:15px; text-align:center;
+}
+.lab .v-trip.v-on { color:var(--blue); font-weight:600; background:linear-gradient(90deg,transparent 35%,#eff4ff 50%,transparent 65%); }
+
+/* Replace a running instance while keeping a mounted volume. */
+.lab .v-host { position:relative; border:1px dashed #90a0b4; border-radius:8px; padding:26px 4% 20px; margin-top:34px; }
+.lab .v-legend { position:absolute; top:-14px; left:50%; transform:translateX(-50%); white-space:nowrap; padding-inline:12px; background:white; color:var(--v-dark); font-size:15px; }
+.lab .v-bay,.lab .v-volume { padding:13px 6px; display:grid; gap:10px; justify-items:center; color:#383e49; background:#f5f7fb; border-radius:6px; }
+.lab .v-record { display:block; min-width:9em; border:1px solid var(--v-seam); background:var(--v-sea); color:var(--v-good); border-radius:4px; padding:7px; font:600 16px/1.6 var(--mono); text-align:center; }
+.lab .v-record.v-lost { border:1px dashed #d8a78f; color:var(--v-rust); background:var(--v-peach); }
+.lab .v-cable { width:1px; background:#82a7a2; height:26px; margin:auto; }
+.lab .v-volume { margin:auto; max-width:65%; background:white; border:1px solid var(--v-seam); box-shadow:0 4px 0 -1px #fff,0 4px 0 0 var(--v-seam); }
+
+@media (max-width:680px) {
+  .lab .v-tools { margin-bottom:18px; gap:7px; font-size:14px; }
+  .lab .v-tools button { padding:6px 10px; }
+  .lab .v-address::before { display:none; }
+  .lab .v-address { font-size:13px; }
+  .lab .v-display,.lab .v-drawer,.lab .v-shared-list,.lab .v-trip { font-size:14px; }
+  .lab .v-drawer b { font-size:15px; }
+  .lab .v-display strong,.lab .v-shared-list strong { font-size:19px; }
+  .lab .v-note { font-size:15px; margin-top:16px; }
+  .lab .v-file-map { grid-template-columns:.95fr 1.1fr; gap:6%; padding:0 0 16px; font-size:14px; }
+  .lab .v-tree { font-size:14px; }
+  .lab .v-path-flow b,.lab .v-git { font-size:13px; }
+  .lab .v-tree span { padding-left:1.8em; }
+  .lab .v-tree span::before { left:.35em; width:1em; }
+  .lab .v-tree span:not(:last-child)::after { left:.35em; }
+  .lab .v-path-flow>div { padding:6px 0; }
+  .lab .v-host { padding:22px 6px 9px; }
+  .lab .v-record { min-width:0; width:95%; font-size:14px; }
+  .lab .v-bay,.lab .v-volume { font-size:14px; }
+  .lab .v-volume { max-width:78%; }
+}
+@media print { .lab .v-tools { display:none; } }
