@@ -200,6 +200,9 @@ body:has(.rb-panel[open]) { overflow:hidden; }
   .rb-action { padding-inline:7px; }
   .book-intro h1 { font-size:32px; }
 }
+@media (max-width:319px) {
+  .rb-nav-actions .rb-icon { display:none; }
+}
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }
