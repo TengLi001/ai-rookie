@@ -53,11 +53,6 @@
     if (label) btn.append(create('span', '', label));
     return btn;
   }
-  const favicon = create('link');
-  favicon.rel = 'icon';
-  favicon.href = '../../assets/mark.svg';
-  document.head.append(favicon);
-
   // Use section and paragraph anchors. A pixel offset breaks as soon as type
   // reflows on a smaller screen or a figure is expanded.
   const stops = [];
@@ -84,7 +79,7 @@
       return stops.find(stop => stop.node.id === saved);
     } catch { return null; }
   }
-  const bookmark = lastStop();
+  let activeStop = lastStop();
   const header = create('nav', 'rb-nav');
   header.setAttribute('aria-label', '阅读导航');
   const inner = create('div', 'rb-nav-in');
@@ -125,10 +120,12 @@
     heading.append(fragment);
   }
   const begin = create('div', 'rb-begin');
-  const start = bookmark
-    ? link('#' + bookmark.node.id, '继续读' + chapterName(bookmark.chapter), 'rb-start')
-    : link('#' + chapters[0].id, '从头读起', 'rb-start');
-  start.append(icon('arrow'));
+  const start = create('a', 'rb-start');
+  function setStart(stop) {
+    start.href = '#' + (stop ? stop.node : chapters[0]).id;
+    start.textContent = stop ? '继续读' + chapterName(stop.chapter) : '从头读起';
+    start.append(icon('arrow'));
+  }
   const showContents = button('book', '全书目录');
   begin.append(start, showContents);
   copy.append(begin);
@@ -197,6 +194,7 @@
   for (const btn of [showContents, contentsButton]) controls(btn, contents, showToc);
   function changeChapter(i) {
     current = i;
+    if (i < 0) setStart(activeStop);
     crumb.textContent = i < 0 ? title : chapterName(i) + '　' + chapters[i].dataset.title;
     number.textContent = i < 0 ? pad(chapters.length) + ' 章' : pad(i + 1) + '/' + pad(chapters.length);
     entries.forEach(({ anchor, subsections }, n) => {
@@ -357,12 +355,19 @@
     openDictionary();
   });
 
-  let activeStop = bookmark;
   let saveTimer, scheduled = false;
   function save() {
-    if (!activeStop) return;
+    if (!saveTimer || !activeStop) return;
+    clearTimeout(saveTimer);
+    saveTimer = undefined;
     try { localStorage.setItem(storageKey, activeStop.node.id); }
     catch { /* Private browsing can disable storage. Reading remains available. */ }
+  }
+  function restoreStart() {
+    if (current < 0 && !saveTimer) {
+      activeStop = lastStop();
+      setStart(activeStop);
+    }
   }
   function refresh() {
     scheduled = false;
@@ -395,7 +400,8 @@
   }
   addEventListener('scroll', schedule, { passive:true });
   addEventListener('resize', schedule);
-  addEventListener('pageshow', schedule);
+  addEventListener('pageshow', () => { restoreStart(); schedule(); });
+  addEventListener('storage', e => { if (!e.key || e.key === storageKey) restoreStart(); });
   addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
   if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.querySelector('main'));
