@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 486" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>一份手改过的稿子，旁边搁着针线和两颗衣扣</title>
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="16" height="16"><circle cx="7" cy="6" r=".9" fill="#b99c82"/></pattern>
+    <pattern id="ruled" patternUnits="userSpaceOnUse" width="16" height="35"><path d="M0 34.5H16" stroke="#c4d6ee" stroke-width="1"/></pattern>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="6" patternTransform="rotate(34)"><path d="M0 0V6" stroke="#d9dff4" stroke-width="2"/></pattern>
+    <pattern id="wood" patternUnits="userSpaceOnUse" width="5" height="7"><path d="M0 2H5" stroke="#ca5b20" opacity=".4"/></pattern>
+    <radialGradient id="fade"><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="paper"><ellipse cx="310" cy="240" rx="332" ry="263" fill="url(#fade)"/></mask>
+    <filter id="f" x="-.35" y="-.35" width="1.7" height="1.7"><feGaussianBlur stdDeviation="7"/></filter>
+    <g id="holes" fill="#fffdfa" stroke="#24478c" stroke-width="1">
+      <circle cx="-8" cy="-8" r="3.7"/><circle cx="8" cy="-8" r="3.7"/>
+      <circle cx="-8" cy="8" r="3.7"/><circle cx="8" cy="8" r="3.7"/>
+    </g>
+    <g id="button" stroke="#174392" stroke-width="1.3">
+      <circle cy="4" r="35" fill="#14397e"/>
+      <circle r="35" fill="currentColor"/><circle r="29" fill="none" stroke="#fffdf3" stroke-width=".9"/>
+      <circle r="25" fill="#fffbef" fill-opacity=".13"/>
+      <path d="M-31-9Q-26-27-7-31M29 12Q24 25 8 30" stroke="#edfbff" stroke-width="1.5"/>
+      <use href="#holes"/>
+    </g>
+  </defs>
+  <rect width="620" height="486" mask="url(#paper)" fill="url(#dots)" opacity=".72"/>
+  <g stroke="#c5a589" stroke-width="1" stroke-dasharray="5 5">
+    <path d="M54 139 514 48M133 454 554 372M78 100 141 428M506 66 566 366"/>
+  </g>
+  <!-- A blue folder and offset sheets -->
+  <g transform="rotate(7 312 245)">
+    <rect x="155" y="81" width="314" height="358" rx="9" fill="#836746" opacity=".17" filter="url(#f)"/>
+    <path d="M149 426V77Q149 67 159 67H244L262 80H456Q466 80 466 90V426Z" stroke="#123c91" stroke-width="1.4" fill="#3767d2"/>
+    <rect x="162" y="88" width="288" height="325" fill="#e7f0ff" stroke="#234da2" stroke-width="1.3"/>
+    <rect x="173" y="93" width="282" height="316" fill="#fffefa" stroke="#3d66ac"/>
+    <rect x="180" y="100" width="268" height="302" fill="url(#hatch)"/>
+  </g>
+  <g transform="rotate(-9.5 289 243)">
+    <path d="M154 72H455V404L424 435H154Z" fill="#2b4983" opacity=".22" filter="url(#f)"/>
+    <path d="M134 59H455V390L422 423H134Z" fill="#dee9fa" stroke="#21488d" stroke-width="1.5"/>
+    <path d="M134 54H455V385L422 418H134Z" fill="#fbfaf4" stroke="#21488d"/>
+    <path d="M134 49H455V380L422 413H134Z" fill="#fffef9" stroke="#21488d" stroke-width="1.4"/>
+    <path d="M422 413V380H455Z" fill="#cfdef8" stroke="#21488d" stroke-width="1.2"/>
+    <rect x="149" y="83" width="291" height="295" fill="url(#ruled)"/>
+    <path d="M174 64V399" stroke="#ffb897"/>
+    <path d="M187 86H292" stroke="#244692" stroke-width="8"/>
+    <path d="M363 84H401M412 84H425" stroke="#85a3d1" stroke-width="2.5"/>
+    <path d="M188 123H303M315 123H416M188 158H261M271 158H371M188 297H316M328 297H415M188 332H220M229 332H374M188 367H307" stroke="#89a8d6" stroke-width="4.2"/>
+    <g font-family="'Noto Serif CJK SC',STSong,Songti SC,serif" font-size="21" font-weight="bold">
+      <text x="187" y="199" fill="#123b8b">周五前交付完整方案。</text>
+      <text x="184" y="265" fill="#b04117" font-size="20">周五先把能定的几项发你。</text>
+    </g>
+    <g stroke="#e2551e" stroke-width="2.3">
+      <path d="M226 193Q320 186 380 189M229 222Q311 240 393 214m-18-1 19 1-11 14"/>
+      <path d="M225 277Q306 270 362 274"/>
+      <path d="M297 148q58-13 85 4c14 23-82 27-89 9q-3-10 19-14" stroke-width="1.6"/>
+    </g>
+    <path d="M155 39V96a10 10 0 0 0 20 0V32a15 15 0 0 0-30 0V79" stroke="#304e8c" stroke-width="5"/>
+    <path d="M155 39V96a10 10 0 0 0 20 0V32a15 15 0 0 0-30 0V79" stroke="#adc9f1" stroke-width="2.5"/>
+    <path d="M144 60V79" stroke="#fffefa" stroke-width="8"/>
+  </g>
+  <!-- A red pencil -->
+  <g transform="translate(401 331) rotate(-59)">
+    <path d="M10 9 60-6H326V27H60Z" fill="#57310f" opacity=".23" filter="url(#f)"/>
+    <g stroke="#933710" stroke-width="1.25">
+      <path d="M0 0 55-16H291V16H55Z" fill="#ffce93"/>
+      <path d="M0 0 55 5V16Z" fill="#eda963"/>
+      <path d="M46-13Q65-11 52-5L49-3Q65 3 52 8Q64 12 55 16H288V-16H55Z" fill="#fe762e"/>
+      <path d="M51-4H288V-16H55L46-13Q65-11 51-4" fill="#ffab57"/>
+      <path d="M52 8H288V16H55Q64 12 52 8Z" fill="#d24716"/>
+      <path d="M2 0 19-5Q23 0 19 5Z" fill="#dd3122"/>
+      <path d="M78 1h143" stroke="#fffcc6" stroke-width="1.8"/>
+      <path d="M224 5h53V-2H224Z" stroke="none" fill="url(#wood)"/>
+    </g>
+    <path d="M286-16H319Q327-16 327-7V8Q327 16 319 16H286Z" fill="#fff1d8" stroke="#183e86" stroke-width="1.5"/>
+    <path d="M288-16H312V16H288Z" fill="#749fe5" stroke="#183e86" stroke-width="1.4"/>
+    <path d="M289-6H311M289-3H311" stroke="#bbdbff" stroke-width="2.1"/>
+    <path d="M293-16V16M297-16V16M304-16V16M308-16V16" stroke="#1a458d"/>
+  </g>
+  <!-- Two loose buttons, a sewing needle and its thread -->
+  <g transform="translate(107 281) rotate(12)">
+    <circle cx="5" cy="7" r="37" fill="#223a66" opacity=".18" filter="url(#f)"/>
+    <use href="#button" color="#2860cc"/>
+    <path d="M-8-8 8 8M-8 8 8-8" stroke="#fff6da" stroke-width="3.2"/>
+  </g>
+  <path d="M102 286C96 330 35 329 50 362S132 377 151 359" stroke="#bc4e25" stroke-width="2"/>
+  <g transform="translate(136 363) rotate(-22) scale(.86)">
+    <circle cx="6" cy="9" r="37" fill="#223a66" opacity=".15" filter="url(#f)"/>
+    <use href="#button" color="#ff9a54"/>
+    <path d="M-8-8H8M-8 8H8" stroke="#fff6da" stroke-width="4"/>
+  </g>
+  <path d="M145 366C174 356 202 378 193 410Q183 434 143 419C100 402 139 386 180 402C263 446 318 417 343 394" stroke="#d64b18" stroke-width="2"/>
+  <g transform="translate(344 393) rotate(-20)" stroke="#274c8f" stroke-width="1">
+    <path d="M-7 0Q-7-3 0-3L59-2 174 0 60 2 0 3Q-7 3-7 0" fill="#c3d8fa"/>
+    <ellipse cx="2" rx="5" ry="1.5" fill="#fffbef"/>
+    <path d="M1 0Q0-8 12-14" stroke="#dc571e" stroke-width="2"/>
+  </g>
+</svg>
